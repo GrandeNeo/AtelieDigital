@@ -326,16 +326,36 @@
       content: "";
     }
 
-    .product-art .emoji {
-      z-index: 1;
+    .product-photo {
+      width: 100%;
+      height: 100%;
       display: block;
-      filter: drop-shadow(0 11px 8px rgba(73, 52, 33, .18));
-      font-size: 76px;
-      transform: translateY(3px);
+      position: absolute;
+      inset: 0;
+      object-fit: cover;
       transition: transform .25s ease;
     }
 
-    .product-card:hover .emoji { transform: translateY(-2px) rotate(-4deg) scale(1.05); }
+    .product-card:hover .product-photo { transform: scale(1.035); }
+
+    .photo-credit {
+      position: absolute;
+      z-index: 3;
+      right: 9px;
+      bottom: 10px;
+      padding: 4px 7px;
+      border: 1px solid rgba(255, 255, 255, .55);
+      border-radius: 20px;
+      color: #3e3933;
+      background: rgba(255, 254, 250, .88);
+      font-size: 8px;
+      font-weight: 650;
+      text-decoration: none;
+      backdrop-filter: blur(7px);
+    }
+
+    .photo-credit:hover { background: white; text-decoration: underline; text-underline-offset: 2px; }
+
     .product-open {
       display: grid;
       position: absolute;
@@ -629,24 +649,6 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
-
-    .prototype-options-link {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-top: 12px;
-      padding: 11px 13px;
-      border: 1px solid #e8d7c8;
-      border-radius: 12px;
-      color: #654538;
-      background: #fffaf3;
-      font-size: 11px;
-      text-decoration: none;
-    }
-
-    .prototype-options-link strong { font-weight: 650; }
-    .prototype-options-link:hover { border-color: #c99d85; }
   </style>
 </head>
 <body>
@@ -678,11 +680,6 @@
         </button>
       </div>
     </header>
-
-    <a class="prototype-options-link" href="modelos.html">
-      <strong>Conheça os 2 novos modelos do menu principal</strong>
-      <span aria-hidden="true">→</span>
-    </a>
 
     <main>
       <p class="welcome">Olá, <strong>que bom ter você por aqui.</strong></p>
@@ -726,7 +723,7 @@
         <div class="section-heading">
           <div>
             <h2 id="products-title">Achados especiais</h2>
-            <p>Peças escolhidas com carinho para você.</p>
+            <p>Peças escolhidas com carinho · fotos ilustrativas via Pexels.</p>
           </div>
           <button class="text-link" type="button" data-action="all-products">Ver todos <span aria-hidden="true">→</span></button>
         </div>
@@ -820,12 +817,12 @@
   <script>
     (() => {
       const products = [
-        { id: "vaso", name: "Vaso orgânico em cerâmica", maker: "Fernanda Souza · Campinas, SP", price: 89.9, category: "Casa & decoração", art: "art-ceramic", emoji: "🏺", label: "Feito à mão", description: "Vaso moldado e esmaltado à mão, com formas orgânicas e pequenas variações que tornam cada peça única." },
-        { id: "bolsa", name: "Bolsa de crochê Aurora", maker: "Lia Martins · Salvador, BA", price: 148, category: "Acessórios", art: "art-crochet", emoji: "👜", label: "Peça única", description: "Bolsa de crochê feita ponto a ponto com fio de algodão. Uma peça leve, colorida e feita para acompanhar seus dias." },
-        { id: "vela", name: "Vela botânica de lavanda", maker: "Caio Nascimento · Curitiba, PR", price: 56, category: "Velas & aromas", art: "art-candle", emoji: "🕯️", label: "Feito em pequenos lotes", description: "Vela artesanal de cera vegetal com aroma suave de lavanda, produzida em pequenos lotes." },
-        { id: "brincos", name: "Brincos Folha dourada", maker: "Lia Martins · Salvador, BA", price: 72, category: "Acessórios", art: "art-jewelry", emoji: "🍂", label: "Design autoral", description: "Brincos leves com desenho inspirado nas formas da natureza, finalizados à mão." },
-        { id: "caderno", name: "Caderno artesanal Botânica", maker: "Fernanda Souza · Campinas, SP", price: 64, category: "Papelaria", art: "art-paper", emoji: "📔", label: "Feito à mão", description: "Caderno artesanal com capa ilustrada, encadernação manual e papel de alta gramatura." },
-        { id: "manta", name: "Manta de algodão Raízes", maker: "Caio Nascimento · Curitiba, PR", price: 219, category: "Casa & decoração", art: "art-textile", emoji: "🧶", label: "Feito sob encomenda", description: "Manta de algodão produzida em tear manual. Cores e pequenos detalhes podem variar de uma peça para outra." }
+        { id: "vaso", name: "Vaso orgânico em cerâmica", maker: "Fernanda Souza · Campinas, SP", price: 89.9, category: "Casa & decoração", art: "art-ceramic", image: "https://images.pexels.com/photos/7119222/pexels-photo-7119222.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Dois vasos de cerâmica artesanal com textura", photoPage: "https://www.pexels.com/photo/ceramic-vases-on-a-white-surface-7119222/", photoAuthor: "Ivan S", label: "Feito à mão", description: "Vaso moldado e esmaltado à mão, com formas orgânicas e pequenas variações que tornam cada peça única." },
+        { id: "bolsa", name: "Bolsa de crochê Aurora", maker: "Lia Martins · Salvador, BA", price: 148, category: "Acessórios", art: "art-crochet", image: "https://images.pexels.com/photos/30224898/pexels-photo-30224898.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Bolsa de crochê com bordado floral sobre uma manta", photoPage: "https://www.pexels.com/photo/handmade-crochet-bag-on-picnic-blanket-30224898/", photoAuthor: "Nur Tok", label: "Peça única", description: "Bolsa de crochê feita ponto a ponto com fio de algodão. Uma peça leve, colorida e feita para acompanhar seus dias." },
+        { id: "vela", name: "Vela botânica de lavanda", maker: "Caio Nascimento · Curitiba, PR", price: 56, category: "Velas & aromas", art: "art-candle", image: "https://images.pexels.com/photos/39277498/pexels-photo-39277498.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Velas aromáticas de lavanda com flores artificiais", photoPage: "https://www.pexels.com/photo/lavender-themed-aromatherapy-candle-arrangement-39277498/", photoAuthor: "Tamanna Rumee", label: "Feito em pequenos lotes", description: "Vela artesanal de cera vegetal com aroma suave de lavanda, produzida em pequenos lotes." },
+        { id: "brincos", name: "Brincos Folha dourada", maker: "Lia Martins · Salvador, BA", price: 72, category: "Acessórios", art: "art-jewelry", image: "https://images.pexels.com/photos/33737455/pexels-photo-33737455.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Brincos artesanais em exposição sobre tecido escuro", photoPage: "https://www.pexels.com/photo/handcrafted-bohemian-earrings-display-on-black-velvet-33737455/", photoAuthor: "Engin Akyurt", label: "Design autoral", description: "Brincos leves com desenho inspirado nas formas da natureza, finalizados à mão." },
+        { id: "caderno", name: "Caderno artesanal Botânica", maker: "Fernanda Souza · Campinas, SP", price: 64, category: "Papelaria", art: "art-paper", image: "https://images.pexels.com/photos/7657386/pexels-photo-7657386.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Caderno aberto com caneta e carimbo de madeira", photoPage: "https://www.pexels.com/photo/close-up-shot-of-a-ballpen-on-a-notebook-7657386/", photoAuthor: "Cup of Couple", label: "Feito à mão", description: "Caderno artesanal com capa ilustrada, encadernação manual e papel de alta gramatura." },
+        { id: "manta", name: "Manta de algodão Raízes", maker: "Caio Nascimento · Curitiba, PR", price: 219, category: "Casa & decoração", art: "art-textile", image: "https://images.pexels.com/photos/29610590/pexels-photo-29610590.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Detalhe de tecido bege com textura e franjas", photoPage: "https://www.pexels.com/photo/close-up-of-soft-beige-textile-with-fringes-29610590/", photoAuthor: "Wolf Art", label: "Feito sob encomenda", description: "Manta de algodão produzida em tear manual. Cores e pequenos detalhes podem variar de uma peça para outra." }
       ];
 
       const artisans = [
@@ -840,10 +837,10 @@
       const categoryRow = document.getElementById("category-row");
       const toastElement = document.getElementById("toast");
       const modalBackdrop = document.getElementById("modal-backdrop");
-      const saved = new Set();
+      const saved = new Set(JSON.parse(localStorage.getItem("atelie-digital-favorites") || "[]"));
+      const cartItems = JSON.parse(localStorage.getItem("atelie-digital-cart") || "{}");
       let activeCategory = "Todos";
       let favoritesOnly = false;
-      let cartCount = 0;
       let toastTimer;
       let previousFocus;
 
@@ -853,6 +850,18 @@
       };
 
       const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+
+      function updateCartCount() {
+        const count = Object.values(cartItems).reduce((total, quantity) => total + quantity, 0);
+        document.getElementById("cart-count").textContent = String(count);
+      }
+
+      function addToCart(product) {
+        cartItems[product.id] = (cartItems[product.id] || 0) + 1;
+        localStorage.setItem("atelie-digital-cart", JSON.stringify(cartItems));
+        updateCartCount();
+        announce(`${product.name} adicionada à sacola.`);
+      }
 
       function renderProducts() {
         const query = searchInput.value.trim().toLocaleLowerCase("pt-BR");
@@ -867,10 +876,11 @@
           <article class="product-card">
             <div class="product-art ${product.art}">
               <button class="product-open" type="button" data-product="${product.id}" aria-label="Ver detalhes de ${product.name}">
-                <span class="emoji" aria-hidden="true">${product.emoji}</span>
+                <img class="product-photo" src="${product.image}" alt="${product.imageAlt}" loading="lazy" decoding="async">
                 <span class="art-label">${product.label}</span>
               </button>
               <button class="favorite ${saved.has(product.id) ? "is-saved" : ""}" type="button" data-favorite="${product.id}" aria-label="${saved.has(product.id) ? "Remover dos" : "Adicionar aos"} favoritos" aria-pressed="${saved.has(product.id)}">${icons.heart}</button>
+              <a class="photo-credit" href="${product.photoPage}" target="_blank" rel="noopener noreferrer" aria-label="Foto de ${product.photoAuthor}, no Pexels">Pexels</a>
             </div>
             <div class="product-info">
               <p class="product-title">${product.name}</p>
@@ -935,7 +945,7 @@
       }
 
       function openProduct(product) {
-        openModal(product.name, product.description, `${product.category} · ${currency.format(product.price)}`);
+        window.location.href = `produto-detalhe.html?id=${encodeURIComponent(product.id)}`;
       }
 
       function handleAction(action) {
@@ -964,7 +974,7 @@
           updateNavigation("profile");
           openModal("Seu espaço no Ateliê", "Entre para acompanhar seus pedidos, guardar suas peças favoritas e conhecer ainda mais quem cria cada produto.", "Uma experiência próxima de quem faz.");
         } else if (action === "cart") {
-          openModal("Sua sacola", cartCount ? `Você adicionou ${cartCount} ${cartCount === 1 ? "peça" : "peças"} à sacola. Este protótipo apresenta a jornada inicial da loja.` : "Sua sacola está esperando por uma peça feita com carinho.", "A compra é uma demonstração de navegação.");
+          window.location.href = "carrinho.html";
         } else if (action === "explore" || action === "all-products") {
           setCategory("Todos");
         } else if (action === "artisans") {
@@ -992,6 +1002,7 @@
           const id = favoriteTarget.dataset.favorite;
           if (saved.has(id)) saved.delete(id);
           else saved.add(id);
+          localStorage.setItem("atelie-digital-favorites", JSON.stringify([...saved]));
           renderProducts();
           return;
         }
@@ -999,9 +1010,7 @@
         const addTarget = event.target.closest("[data-add]");
         if (addTarget) {
           const product = products.find((item) => item.id === addTarget.dataset.add);
-          cartCount += 1;
-          document.getElementById("cart-count").textContent = String(cartCount);
-          announce(`${product.name} adicionada à sacola.`);
+          addToCart(product);
           return;
         }
 
@@ -1032,6 +1041,7 @@
         renderProducts();
       });
 
+      updateCartCount();
       renderProducts();
       renderArtisans();
     })();

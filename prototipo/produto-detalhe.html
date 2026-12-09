@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbf8f2">
+  <title>Detalhe do produto — Ateliê Digital</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #292a25;
+      --muted: #77776d;
+      --paper: #fbf8f2;
+      --surface: #fffefa;
+      --line: #e9e4da;
+      --terracotta: #bb6248;
+      --terracotta-dark: #954a36;
+      --olive: #65704d;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: "Segoe UI", Arial, sans-serif;
+      font-family: var(--sans);
+      color: var(--ink);
+      background: var(--paper);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: radial-gradient(ellipse at 2% 2%, rgba(234, 215, 187, .22), transparent 30rem), var(--paper); }
+    button, input { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #d39270; outline-offset: 3px; }
+    .app-shell { max-width: 980px; margin: 0 auto; padding: 0 24px 48px; }
+    .topbar { height: 76px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(219, 211, 199, .72); }
+    .brand { display: inline-flex; gap: 10px; align-items: center; color: inherit; text-decoration: none; }
+    .brand-mark { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 14px 14px 14px 5px; color: white; background: var(--terracotta); box-shadow: 0 4px 12px rgba(145, 75, 52, .16); }
+    .brand-mark svg { width: 23px; height: 23px; }
+    .brand-name { font: 600 19px/1 var(--serif); letter-spacing: -.5px; }
+    .brand-caption { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; letter-spacing: .9px; text-transform: uppercase; }
+    .icon-button { width: 42px; height: 42px; display: grid; position: relative; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); background: rgba(255, 254, 250, .85); text-decoration: none; }
+    .icon-button svg { width: 19px; height: 19px; }
+    .cart-count { position: absolute; top: -4px; right: -3px; min-width: 18px; height: 18px; display: grid; place-items: center; padding: 0 4px; border: 2px solid var(--paper); border-radius: 99px; color: white; background: var(--terracotta); font-size: 10px; font-weight: 700; }
+    main { padding-top: 22px; }
+    .breadcrumb { margin: 0 0 18px; color: var(--muted); font-size: 12px; }
+    .breadcrumb a, .back-link { color: var(--terracotta-dark); text-decoration: none; }
+    .breadcrumb a:hover, .back-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .detail-layout { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(300px, .92fr); gap: clamp(24px, 5vw, 56px); align-items: start; }
+    .gallery { min-width: 0; }
+    .gallery-stage { aspect-ratio: 1 / .88; position: relative; overflow: hidden; border: 1px solid #eee8df; border-radius: 23px; background: #e9e0d4; box-shadow: 0 7px 22px rgba(68, 51, 35, .06); }
+    .gallery-stage img { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .gallery-control { width: 39px; height: 39px; display: grid; position: absolute; top: 50%; place-items: center; transform: translateY(-50%); border: 1px solid rgba(255, 255, 255, .8); border-radius: 50%; color: var(--ink); background: rgba(255, 254, 250, .9); cursor: pointer; }
+    .gallery-control:hover { background: white; }
+    .gallery-control svg { width: 18px; height: 18px; }
+    .gallery-control.previous { left: 12px; }
+    .gallery-control.next { right: 12px; }
+    .photo-credit { position: absolute; right: 12px; bottom: 12px; padding: 5px 8px; border: 1px solid rgba(255, 255, 255, .6); border-radius: 20px; color: #3e3933; background: rgba(255, 254, 250, .9); font-size: 9px; font-weight: 650; text-decoration: none; backdrop-filter: blur(7px); }
+    .gallery-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+    .gallery-caption { margin: 0; color: var(--muted); font-size: 11px; }
+    .gallery-dots { display: flex; align-items: center; gap: 7px; }
+    .gallery-dot { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: #d7d0c4; cursor: pointer; }
+    .gallery-dot[aria-current="true"] { width: 19px; border-radius: 9px; background: var(--terracotta); }
+    .details { padding-top: 8px; }
+    .eyebrow { margin: 0 0 9px; color: var(--olive); font-size: 10px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; }
+    h1 { margin: 0; font: 400 clamp(27px, 4vw, 37px)/1.12 var(--serif); letter-spacing: -.5px; }
+    .maker { margin: 9px 0 0; color: var(--muted); font-size: 12px; }
+    .rating { margin: 12px 0 20px; color: #8c6841; font-size: 11px; }
+    .price { margin: 0; font-size: 29px; font-weight: 700; letter-spacing: -.7px; }
+    .installments { margin: 4px 0 20px; color: var(--muted); font-size: 11px; }
+    .description { padding: 17px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: #57574f; font-size: 13px; line-height: 1.65; }
+    .description strong { display: block; margin-bottom: 5px; color: var(--ink); font-size: 12px; }
+    .shipping { margin-top: 20px; padding: 15px; border: 1px solid var(--line); border-radius: 15px; background: rgba(255, 254, 250, .76); }
+    .shipping h2 { margin: 0 0 5px; font-size: 13px; }
+    .shipping-note { margin: 0 0 12px; color: var(--muted); font-size: 10px; line-height: 1.45; }
+    .cep-form { display: flex; gap: 8px; }
+    .cep-input { min-width: 0; height: 42px; flex: 1; padding: 0 12px; border: 1px solid #e4ded3; border-radius: 10px; color: var(--ink); background: white; font-size: 13px; }
+    .cep-submit { padding: 0 14px; border: 0; border-radius: 10px; color: white; background: var(--olive); cursor: pointer; font-size: 11px; font-weight: 650; }
+    .shipping-result { min-height: 0; margin: 0; color: var(--olive); font-size: 12px; line-height: 1.45; }
+    .shipping-result:not(:empty) { margin-top: 11px; }
+    .shipping-result.is-error { color: #a44037; }
+    .visually-hidden { width: 1px; height: 1px; position: absolute; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+    .actions { display: grid; grid-template-columns: 1fr 48px; gap: 10px; margin-top: 17px; }
+    .add-button { min-height: 49px; display: flex; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: 12px; color: white; background: var(--terracotta); cursor: pointer; font-size: 13px; font-weight: 700; transition: background .16s ease, transform .16s ease; }
+    .add-button:hover { transform: translateY(-1px); background: var(--terracotta-dark); }
+    .add-button svg { width: 19px; height: 19px; }
+    .favorite-button { display: grid; place-items: center; border: 1px solid #e8cbbd; border-radius: 12px; color: var(--terracotta-dark); background: #fff9f3; cursor: pointer; }
+    .favorite-button svg { width: 20px; height: 20px; }
+    .favorite-button.is-saved { color: #b94d48; }
+    .favorite-button.is-saved svg { fill: currentColor; }
+    .favorite-button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+    .back-link { display: inline-block; margin-top: 16px; font-size: 11px; }
+    .toast { position: fixed; z-index: 5; right: 18px; bottom: 18px; left: 18px; width: max-content; max-width: calc(100% - 36px); margin: 0 auto; padding: 12px 16px; transform: translateY(14px); border: 1px solid rgba(255, 255, 255, .2); border-radius: 12px; opacity: 0; color: white; background: #33352f; box-shadow: 0 8px 25px rgba(33, 30, 25, .18); font-size: 12px; pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
+    .toast.is-visible { transform: translateY(0); opacity: 1; }
+    .not-found { max-width: 540px; margin: 70px auto; padding: 28px; border: 1px solid var(--line); border-radius: 18px; text-align: center; background: var(--surface); }
+    .not-found h1 { font-size: 27px; }
+    .not-found p { color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .not-found a { color: var(--terracotta-dark); font-size: 12px; }
+    @media (max-width: 700px) {
+      .app-shell { max-width: 560px; padding: 0 18px 34px; }
+      .topbar { height: 68px; }
+      .brand-caption { font-size: 8px; letter-spacing: .45px; white-space: nowrap; }
+      main { padding-top: 17px; }
+      .breadcrumb { margin-bottom: 13px; }
+      .detail-layout { grid-template-columns: 1fr; gap: 20px; }
+      .gallery-stage { aspect-ratio: 1 / .84; border-radius: 19px; }
+      .details { padding-top: 0; }
+      .rating { margin: 9px 0 15px; }
+      .price { font-size: 27px; }
+      .description { padding: 14px 0; }
+    }
+    @media (max-width: 380px) {
+      .app-shell { padding-right: 14px; padding-left: 14px; }
+      .gallery-stage { aspect-ratio: 1 / .92; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="Ateliê Digital, início">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c2.4 3.1 3.8 5.4 3.8 7.3a3.8 3.8 0 1 1-7.6 0c0-1.9 1.4-4.2 3.8-7.3Z"/><path d="M5.2 15.1c1.8-1 3.1-1 4.1-.1m5.4 0c1-.9 2.3-.9 4.1.1M7.1 19.7h9.8"/></svg>
+        </span>
+        <span><span class="brand-name">Ateliê Digital</span><span class="brand-caption">feito por mãos brasileiras</span></span>
+      </a>
+      <a class="icon-button" href="carrinho.html" aria-label="Abrir sacola de compras">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1.2 12H3.8L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
+        <span class="cart-count" id="cart-count">0</span>
+      </a>
+    </header>
+
+    <main id="product-content">
+      <p class="breadcrumb"><a href="index.html">Início</a> <span aria-hidden="true">/</span> <span id="breadcrumb-name">Produto</span></p>
+      <div class="detail-layout">
+        <section class="gallery" aria-label="Fotos do produto">
+          <div class="gallery-stage">
+            <img id="product-image" src="" alt="">
+            <button class="gallery-control previous" type="button" aria-label="Foto anterior">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button class="gallery-control next" type="button" aria-label="Próxima foto">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <a class="photo-credit" id="photo-credit" href="#" target="_blank" rel="noopener noreferrer">Foto via Pexels</a>
+          </div>
+          <div class="gallery-footer">
+            <p class="gallery-caption" id="gallery-caption" aria-live="polite"></p>
+            <div class="gallery-dots" id="gallery-dots" aria-label="Selecionar foto"></div>
+          </div>
+        </section>
+
+        <section class="details" aria-labelledby="product-name">
+          <p class="eyebrow" id="product-category"></p>
+          <h1 id="product-name"></h1>
+          <p class="maker" id="product-maker"></p>
+          <p class="rating">★ 4,9 <span aria-hidden="true">·</span> Feito com cuidado, peça por peça</p>
+          <p class="price" id="product-price"></p>
+          <p class="installments">ou em até 3x sem juros no protótipo</p>
+          <div class="description"><strong>Sobre a peça</strong><span id="product-description"></span></div>
+
+          <section class="shipping" aria-labelledby="shipping-title">
+            <h2 id="shipping-title">Calcule o frete e o prazo</h2>
+            <p class="shipping-note">Informe seu CEP para ver uma estimativa demonstrativa. Valores e prazos não consultam transportadoras.</p>
+            <form class="cep-form" id="cep-form">
+              <label for="cep" class="visually-hidden">CEP de entrega</label>
+              <input class="cep-input" id="cep" name="cep" type="text" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9" aria-describedby="shipping-result">
+              <button class="cep-submit" type="submit">Calcular</button>
+            </form>
+            <p class="shipping-result" id="shipping-result" role="status" aria-live="polite"></p>
+          </section>
+
+          <div class="actions">
+            <button class="add-button" id="add-to-cart" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              Adicionar à sacola
+            </button>
+            <button class="favorite-button" id="favorite-button" type="button" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 8.8c0 5-8.5 10-8.5 10s-8.5-5-8.5-10a4.3 4.3 0 0 1 8.5-1 4.3 4.3 0 0 1 8.5 1Z"/></svg>
+              <span id="favorite-label">Adicionar aos favoritos</span>
+            </button>
+          </div>
+          <a class="back-link" href="index.html">← Continuar explorando</a>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const products = [
+        { id: "vaso", name: "Vaso orgânico em cerâmica", maker: "Fernanda Souza · Campinas, SP", price: 89.9, category: "Casa & decoração", image: "https://images.pexels.com/photos/7119222/pexels-photo-7119222.jpeg?auto=compress&w=1000&h=900&dpr=1", imageAlt: "Vasos de cerâmica artesanal com textura", photoPage: "https://www.pexels.com/photo/ceramic-vases-on-a-white-surface-7119222/", description: "Vaso moldado e esmaltado à mão, com formas orgânicas e pequenas variações que tornam cada peça única.", photos: [{ src: "https://images.pexels.com/photos/7119222/pexels-photo-7119222.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Vasos de cerâmica artesanal com textura", credit: "https://www.pexels.com/photo/ceramic-vases-on-a-white-surface-7119222/", caption: "Vasos artesanais em cerâmica" }, { src: "https://images.pexels.com/photos/29286721/pexels-photo-29286721.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Vasos de cerâmica artesanal expostos em um ateliê", credit: "https://www.pexels.com/search/handmade%20ceramic%20vase/", caption: "Cerâmicas em um ateliê artesanal" }] },
+        { id: "bolsa", name: "Bolsa de crochê Aurora", maker: "Lia Martins · Salvador, BA", price: 148, category: "Acessórios", image: "https://images.pexels.com/photos/30224898/pexels-photo-30224898.jpeg?auto=compress&w=1000&h=900&dpr=1", imageAlt: "Bolsa de crochê com bordado floral sobre uma manta", photoPage: "https://www.pexels.com/photo/handmade-crochet-bag-on-picnic-blanket-30224898/", description: "Bolsa de crochê feita ponto a ponto com fio de algodão. Uma peça leve, colorida e feita para acompanhar seus dias.", photos: [{ src: "https://images.pexels.com/photos/30224898/pexels-photo-30224898.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Bolsa de crochê com bordado floral sobre uma manta", credit: "https://www.pexels.com/photo/handmade-crochet-bag-on-picnic-blanket-30224898/", caption: "Bolsa artesanal de crochê" }, { src: "https://images.pexels.com/photos/10820406/pexels-photo-10820406.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Bolsa de crochê feita à mão com detalhes em couro", credit: "https://www.pexels.com/search/handmade%20crochet%20bag/", caption: "Detalhes de uma bolsa feita à mão" }] },
+        { id: "vela", name: "Vela botânica de lavanda", maker: "Caio Nascimento · Curitiba, PR", price: 56, category: "Velas & aromas", image: "https://images.pexels.com/photos/39277498/pexels-photo-39277498.jpeg?auto=compress&w=1000&h=900&dpr=1", imageAlt: "Velas aromáticas de lavanda com flores artificiais", photoPage: "https://www.pexels.com/photo/lavender-themed-aromatherapy-candle-arrangement-39277498/", description: "Vela artesanal de cera vegetal com aroma suave de lavanda, produzida em pequenos lotes.", photos: [{ src: "https://images.pexels.com/photos/39277498/pexels-photo-39277498.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Velas aromáticas de lavanda com flores artificiais", credit: "https://www.pexels.com/photo/lavender-themed-aromatherapy-candle-arrangement-39277498/", caption: "Vela botânica de lavanda" }, { src: "https://images.pexels.com/photos/16039589/pexels-photo-16039589.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Duas velas roxas sobre uma bandeja", credit: "https://www.pexels.com/search/lavender%20candle/", caption: "Velas aromáticas em tons de lavanda" }] },
+        { id: "brincos", name: "Brincos Folha dourada", maker: "Lia Martins · Salvador, BA", price: 72, category: "Acessórios", image: "https://images.pexels.com/photos/33737455/pexels-photo-33737455.jpeg?auto=compress&w=1000&h=900&dpr=1", imageAlt: "Brincos artesanais em exposição sobre tecido escuro", photoPage: "https://www.pexels.com/photo/handcrafted-bohemian-earrings-display-on-black-velvet-33737455/", description: "Brincos leves com desenho inspirado nas formas da natureza, finalizados à mão.", photos: [{ src: "https://images.pexels.com/photos/33737455/pexels-photo-33737455.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Brincos artesanais em exposição sobre tecido escuro", credit: "https://www.pexels.com/photo/handcrafted-bohemian-earrings-display-on-black-velvet-33737455/", caption: "Brincos artesanais em exposição" }, { src: "https://images.pexels.com/photos/9704263/pexels-photo-9704263.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Close de brincos feitos à mão com contas", credit: "https://www.pexels.com/search/handmade%20earrings/", caption: "Detalhe de brincos com contas" }] },
+        { id: "caderno", name: "Caderno artesanal Botânica", maker: "Fernanda Souza · Campinas, SP", price: 64, category: "Papelaria", image: "https://images.pexels.com/photos/7657386/pexels-photo-7657386.jpeg?auto=compress&w=1000&h=900&dpr=1", imageAlt: "Caderno aberto com caneta e carimbo de madeira", photoPage: "https://www.pexels.com/photo/close-up-shot-of-a-ballpen-on-a-notebook-7657386/", description: "Caderno artesanal com capa ilustrada, encadernação manual e papel de alta gramatura.", photos: [{ src: "https://images.pexels.com/photos/7657386/pexels-photo-7657386.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Caderno aberto com caneta e carimbo de madeira", credit: "https://www.pexels.com/photo/close-up-shot-of-a-ballpen-on-a-notebook-7657386/", caption: "Caderno e materiais de papelaria" }, { src: "https://images.pexels.com/photos/5861185/pexels-photo-5861185.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Pessoa escrevendo em um caderno", credit: "https://www.pexels.com/search/handmade%20notebook/", caption: "Caderno em uso" }] },
+        { id: "manta", name: "Manta de algodão Raízes", maker: "Caio Nascimento · Curitiba, PR", price: 219, category: "Casa & decoração", image: "https://images.pexels.com/photos/29610590/pexels-photo-29610590.jpeg?auto=compress&w=1000&h=900&dpr=1", imageAlt: "Detalhe de tecido bege com textura e franjas", photoPage: "https://www.pexels.com/photo/close-up-of-soft-beige-textile-with-fringes-29610590/", description: "Manta de algodão produzida em tear manual. Cores e pequenos detalhes podem variar de uma peça para outra.", photos: [{ src: "https://images.pexels.com/photos/29610590/pexels-photo-29610590.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Detalhe de tecido bege com textura e franjas", credit: "https://www.pexels.com/photo/close-up-of-soft-beige-textile-with-fringes-29610590/", caption: "Textura de tecido com franjas" }, { src: "https://images.pexels.com/photos/16805285/pexels-photo-16805285.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Manta texturizada em uma cesta ao lado de uma planta", credit: "https://www.pexels.com/search/cotton%20throw%20blanket/", caption: "Manta de algodão em composição de decoração" }] }
+      ];
+
+      const product = products.find((item) => item.id === new URLSearchParams(window.location.search).get("id"));
+      const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+      const toast = document.getElementById("toast");
+      let toastTimer;
+
+      function getCart() {
+        return JSON.parse(localStorage.getItem("atelie-digital-cart") || "{}");
+      }
+
+      function updateCartCount() {
+        const count = Object.values(getCart()).reduce((total, quantity) => total + quantity, 0);
+        document.getElementById("cart-count").textContent = String(count);
+      }
+
+      function announce(message) {
+        toast.textContent = message;
+        toast.classList.add("is-visible");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 2300);
+      }
+
+      if (!product) {
+        document.title = "Produto não encontrado — Ateliê Digital";
+        document.getElementById("product-content").innerHTML = '<section class="not-found"><h1>Não encontramos essa peça</h1><p>Volte à vitrine para escolher outro produto feito à mão.</p><a href="index.html">Ir para o menu principal</a></section>';
+      } else {
+        document.title = `${product.name} — Ateliê Digital`;
+        document.getElementById("breadcrumb-name").textContent = product.name;
+        document.getElementById("product-category").textContent = product.category;
+        document.getElementById("product-name").textContent = product.name;
+        document.getElementById("product-maker").textContent = `Feito por ${product.maker}`;
+        document.getElementById("product-price").textContent = currency.format(product.price);
+        document.getElementById("product-description").textContent = product.description;
+
+        const image = document.getElementById("product-image");
+        const photoCredit = document.getElementById("photo-credit");
+        const caption = document.getElementById("gallery-caption");
+        const dots = document.getElementById("gallery-dots");
+        let currentPhoto = 0;
+
+        function showPhoto(index) {
+          currentPhoto = (index + product.photos.length) % product.photos.length;
+          const photo = product.photos[currentPhoto];
+          image.src = photo.src;
+          image.alt = photo.alt;
+          photoCredit.href = photo.credit;
+          caption.textContent = `${photo.caption} · foto ilustrativa`;
+          dots.querySelectorAll(".gallery-dot").forEach((dot, dotIndex) => {
+            dot.setAttribute("aria-current", String(dotIndex === currentPhoto));
+          });
+        }
+
+        dots.innerHTML = product.photos.map((photo, index) => `<button class="gallery-dot" type="button" aria-label="Mostrar foto ${index + 1}" aria-current="${index === 0}"></button>`).join("");
+        dots.addEventListener("click", (event) => {
+          const dot = event.target.closest(".gallery-dot");
+          if (dot) showPhoto(Number(dot.getAttribute("aria-label").replace(/\D/g, "")) - 1);
+        });
+        document.querySelector(".gallery-control.previous").addEventListener("click", () => showPhoto(currentPhoto - 1));
+        document.querySelector(".gallery-control.next").addEventListener("click", () => showPhoto(currentPhoto + 1));
+        showPhoto(0);
+
+        const favoriteButton = document.getElementById("favorite-button");
+        const favoriteLabel = document.getElementById("favorite-label");
+        const favorites = new Set(JSON.parse(localStorage.getItem("atelie-digital-favorites") || "[]"));
+
+        function updateFavorite() {
+          const isSaved = favorites.has(product.id);
+          favoriteButton.classList.toggle("is-saved", isSaved);
+          favoriteButton.setAttribute("aria-pressed", String(isSaved));
+          favoriteLabel.textContent = isSaved ? "Remover dos favoritos" : "Adicionar aos favoritos";
+        }
+
+        favoriteButton.addEventListener("click", () => {
+          if (favorites.has(product.id)) favorites.delete(product.id);
+          else favorites.add(product.id);
+          localStorage.setItem("atelie-digital-favorites", JSON.stringify([...favorites]));
+          updateFavorite();
+          announce(favorites.has(product.id) ? "Peça salva nos favoritos." : "Peça removida dos favoritos.");
+        });
+
+        document.getElementById("add-to-cart").addEventListener("click", () => {
+          const cart = getCart();
+          cart[product.id] = (cart[product.id] || 0) + 1;
+          localStorage.setItem("atelie-digital-cart", JSON.stringify(cart));
+          updateCartCount();
+          announce(`${product.name} adicionada à sacola.`);
+        });
+        updateFavorite();
+
+        const cepInput = document.getElementById("cep");
+        const shippingResult = document.getElementById("shipping-result");
+        cepInput.addEventListener("input", () => {
+          const digits = cepInput.value.replace(/\D/g, "").slice(0, 8);
+          cepInput.value = digits.length > 5 ? `${digits.slice(0, 5)}-${digits.slice(5)}` : digits;
+        });
+        document.getElementById("cep-form").addEventListener("submit", (event) => {
+          event.preventDefault();
+          const cep = cepInput.value.replace(/\D/g, "");
+          shippingResult.classList.remove("is-error");
+          if (cep.length !== 8) {
+            shippingResult.textContent = "Digite um CEP válido com 8 números.";
+            shippingResult.classList.add("is-error");
+            cepInput.focus();
+            return;
+          }
+          const region = Number(cep[0]);
+          const shipping = 12.9 + region * 1.6;
+          const days = 3 + region;
+          shippingResult.textContent = `Frete estimado: ${currency.format(shipping)} · prazo estimado: ${days} a ${days + 3} dias úteis.`;
+        });
+      }
+
+      updateCartCount();
+    })();
+  </script>
+</body>
+</html>
