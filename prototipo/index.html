@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbf8f2">
-  <title>Ateliê Digital — feito por mãos brasileiras</title>
+  <title>Ateliê Digital — feed infinito experimental</title>
   <style>
     :root {
       color-scheme: light;
@@ -253,49 +253,37 @@
 
     .section-heading p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
 
-    .text-link {
-      flex: 0 0 auto;
-      padding: 5px 0;
-      border: 0;
-      color: var(--terracotta-dark);
-      background: transparent;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 650;
-    }
-
-    .text-link:hover { text-decoration: underline; text-underline-offset: 3px; }
-
-    .category-row {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 2px 1px 5px;
-      scrollbar-width: none;
-    }
-
-    .category-row::-webkit-scrollbar { display: none; }
-
-    .category-chip {
-      flex: 0 0 auto;
-      padding: 9px 14px;
-      border: 1px solid #e9e2d7;
-      border-radius: 30px;
-      color: #57574f;
-      background: rgba(255, 254, 250, .8);
-      cursor: pointer;
-      font-size: 11px;
-      transition: color .16s ease, background .16s ease, border-color .16s ease;
-    }
-
-    .category-chip:hover { border-color: #cf9a80; }
-    .category-chip[aria-pressed="true"] { border-color: var(--terracotta); color: white; background: var(--terracotta); }
-
     .product-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 15px;
     }
+
+    .feed-more {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 22px 10px 4px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 11px;
+    }
+
+    .feed-more[hidden] { display: none; }
+
+    .feed-more button {
+      padding: 9px 16px;
+      border: 1px solid #e8cbbd;
+      border-radius: 20px;
+      color: var(--terracotta-dark);
+      background: #fff9f3;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 650;
+    }
+
+    .feed-more button:hover { background: #f8ece3; }
 
     .product-card {
       min-width: 0;
@@ -441,73 +429,6 @@
       font-size: 13px;
     }
 
-    .artisan-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
-
-    .artisan-card {
-      display: flex;
-      min-width: 0;
-      align-items: center;
-      gap: 12px;
-      padding: 14px;
-      border: 1px solid #eee8df;
-      border-radius: 15px;
-      background: rgba(255, 254, 250, .86);
-      text-align: left;
-      cursor: pointer;
-      transition: transform .18s ease, border-color .18s ease;
-    }
-
-    .artisan-card:hover { transform: translateY(-2px); border-color: #d7b7a4; }
-
-    .artisan-avatar {
-      width: 47px;
-      height: 47px;
-      display: grid;
-      flex: 0 0 auto;
-      place-items: center;
-      border: 2px solid #fffdfa;
-      border-radius: 50%;
-      color: #fffaf1;
-      font: 500 15px var(--serif);
-      box-shadow: 0 0 0 1px #e6ddd0;
-    }
-
-    .avatar-fernanda { background: linear-gradient(140deg, #977451, #bd8f68); }
-    .avatar-lia { background: linear-gradient(140deg, #77805d, #a5a078); }
-    .avatar-caio { background: linear-gradient(140deg, #8b5e56, #bb8872); }
-    .artisan-details { min-width: 0; }
-    .artisan-name { display: block; overflow: hidden; font-size: 12px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
-    .artisan-specialty { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
-    .artisan-rating { display: block; margin-top: 5px; color: #8c6841; font-size: 10px; }
-
-    .discovery-grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 13px; }
-
-    .discovery-card {
-      min-height: 122px;
-      display: flex;
-      position: relative;
-      overflow: hidden;
-      align-items: end;
-      padding: 16px;
-      border: 0;
-      border-radius: 16px;
-      color: var(--ink);
-      background: #ece1ce;
-      text-align: left;
-      cursor: pointer;
-      transition: transform .18s ease;
-    }
-
-    .discovery-card:hover { transform: translateY(-2px); }
-    .discovery-card:first-child { color: #fffaf1; background: linear-gradient(130deg, #737c5b, #9a9d72); }
-    .discovery-card:nth-child(2) { background: linear-gradient(135deg, #eee3d2, #dfc5a5); }
-    .discovery-card:nth-child(3) { background: linear-gradient(135deg, #edddd3, #d8b8a5); }
-    .discovery-card::after { position: absolute; top: -26px; right: -16px; font-size: 67px; opacity: .31; content: attr(data-icon); }
-    .discovery-copy { position: relative; z-index: 1; }
-    .discovery-kicker { display: block; margin-bottom: 5px; font-size: 9px; letter-spacing: 1.1px; opacity: .8; text-transform: uppercase; }
-    .discovery-title { display: block; font: 400 18px/1.1 var(--serif); }
-    .discovery-arrow { display: inline-block; margin-top: 8px; font-size: 10px; font-weight: 650; }
-
     .trust-note {
       display: flex;
       align-items: center;
@@ -628,13 +549,9 @@
       .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
       .product-art { height: clamp(135px, 41vw, 190px); }
       .product-art .emoji { font-size: 72px; }
-      .artisan-grid { grid-template-columns: 1fr; gap: 9px; }
-      .artisan-card { padding: 11px 13px; }
-      .discovery-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
-      .discovery-card:first-child { grid-column: 1 / -1; min-height: 112px; }
-      .discovery-card { min-height: 104px; padding: 13px; }
       .bottom-nav { display: flex; }
       .toast { bottom: 82px; }
+      .feed-more { padding-bottom: 20px; }
     }
 
     @media (max-width: 380px) {
@@ -703,73 +620,17 @@
         <div class="hero-art" aria-hidden="true">🧶</div>
       </section>
 
-      <section class="section" aria-labelledby="categories-title">
-        <div class="section-heading">
-          <div>
-            <h2 id="categories-title">Explore por categoria</h2>
-            <p>Encontre seu próximo feito à mão favorito.</p>
-          </div>
-        </div>
-        <div class="category-row" id="category-row" aria-label="Filtrar produtos por categoria">
-          <button class="category-chip" type="button" data-category="Todos" aria-pressed="true">Todos</button>
-          <button class="category-chip" type="button" data-category="Casa & decoração" aria-pressed="false">Casa & decoração</button>
-          <button class="category-chip" type="button" data-category="Acessórios" aria-pressed="false">Acessórios</button>
-          <button class="category-chip" type="button" data-category="Velas & aromas" aria-pressed="false">Velas & aromas</button>
-          <button class="category-chip" type="button" data-category="Papelaria" aria-pressed="false">Papelaria</button>
-        </div>
-      </section>
-
       <section class="section" id="products-section" aria-labelledby="products-title">
         <div class="section-heading">
           <div>
-            <h2 id="products-title">Achados especiais</h2>
-            <p>Peças escolhidas com carinho · fotos ilustrativas via Pexels.</p>
+            <h2 id="products-title">Para você</h2>
+            <p>Feed experimental com uma seleção demonstrativa de seis produtos · fotos via Pexels.</p>
           </div>
-          <button class="text-link" type="button" data-action="all-products">Ver todos <span aria-hidden="true">→</span></button>
         </div>
         <div class="product-grid" id="product-grid" aria-live="polite"></div>
-      </section>
-
-      <section class="section" id="artisans-section" aria-labelledby="artisans-title">
-        <div class="section-heading">
-          <div>
-            <h2 id="artisans-title">Quem faz com carinho</h2>
-            <p>Conheça as pessoas por trás de cada peça.</p>
-          </div>
-          <button class="text-link" type="button" data-action="artisans">Ver artesãos <span aria-hidden="true">→</span></button>
-        </div>
-        <div class="artisan-grid" id="artisan-grid"></div>
-      </section>
-
-      <section class="section" aria-labelledby="inspiration-title">
-        <div class="section-heading">
-          <div>
-            <h2 id="inspiration-title">Um mundo de possibilidades</h2>
-            <p>Inspire-se e encontre algo feito para durar.</p>
-          </div>
-        </div>
-        <div class="discovery-grid">
-          <button class="discovery-card" type="button" data-category="Casa & decoração" data-icon="🪴">
-            <span class="discovery-copy">
-              <span class="discovery-kicker">Para deixar com a sua cara</span>
-              <span class="discovery-title">Casa & decoração</span>
-              <span class="discovery-arrow">Explorar peças →</span>
-            </span>
-          </button>
-          <button class="discovery-card" type="button" data-category="Acessórios" data-icon="🧵">
-            <span class="discovery-copy">
-              <span class="discovery-kicker">Detalhes que contam</span>
-              <span class="discovery-title">Acessórios</span>
-              <span class="discovery-arrow">Ver coleção →</span>
-            </span>
-          </button>
-          <button class="discovery-card" type="button" data-category="Velas & aromas" data-icon="🕯️">
-            <span class="discovery-copy">
-              <span class="discovery-kicker">Um respiro no seu dia</span>
-              <span class="discovery-title">Velas & aromas</span>
-              <span class="discovery-arrow">Encontrar aromas →</span>
-            </span>
-          </button>
+        <div class="feed-more" id="feed-sentinel">
+          <span id="feed-status" role="status" aria-live="polite">Continue rolando para descobrir mais peças.</span>
+          <button type="button" data-action="load-more">Ver mais peças</button>
         </div>
       </section>
 
@@ -825,22 +686,16 @@
         { id: "manta", name: "Manta de algodão Raízes", maker: "Caio Nascimento · Curitiba, PR", price: 219, category: "Casa & decoração", art: "art-textile", image: "https://images.pexels.com/photos/29610590/pexels-photo-29610590.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Detalhe de tecido bege com textura e franjas", photoPage: "https://www.pexels.com/photo/close-up-of-soft-beige-textile-with-fringes-29610590/", photoAuthor: "Wolf Art", label: "Feito sob encomenda", description: "Manta de algodão produzida em tear manual. Cores e pequenos detalhes podem variar de uma peça para outra." }
       ];
 
-      const artisans = [
-        { name: "Fernanda Souza", specialty: "Cerâmica & papelaria", location: "Campinas, SP", initials: "FS", avatar: "avatar-fernanda", rating: "★ 4,9 · 38 peças", story: "Fernanda transforma seu ateliê em Campinas em um espaço de criação e afeto. Faz cerâmica e papelaria artesanal em pequenas coleções." },
-        { name: "Lia Martins", specialty: "Crochê contemporâneo", location: "Salvador, BA", initials: "LM", avatar: "avatar-lia", rating: "★ 5,0 · 26 peças", story: "Lia cria acessórios de crochê com cores brasileiras, misturando técnicas tradicionais e um olhar contemporâneo." },
-        { name: "Caio Nascimento", specialty: "Aromas & têxteis", location: "Curitiba, PR", initials: "CN", avatar: "avatar-caio", rating: "★ 4,8 · 31 peças", story: "Caio reúne aromas botânicos e trabalhos em tear no seu pequeno estúdio, com produção cuidadosa e em lotes reduzidos." }
-      ];
-
       const productGrid = document.getElementById("product-grid");
-      const artisanGrid = document.getElementById("artisan-grid");
       const searchInput = document.getElementById("search");
-      const categoryRow = document.getElementById("category-row");
+      const feedSentinel = document.getElementById("feed-sentinel");
+      const feedStatus = document.getElementById("feed-status");
       const toastElement = document.getElementById("toast");
       const modalBackdrop = document.getElementById("modal-backdrop");
       const saved = new Set(JSON.parse(localStorage.getItem("atelie-digital-favorites") || "[]"));
       const cartItems = JSON.parse(localStorage.getItem("atelie-digital-cart") || "{}");
-      let activeCategory = "Todos";
       let favoritesOnly = false;
+      let nextFeedIndex = 0;
       let toastTimer;
       let previousFocus;
 
@@ -863,17 +718,17 @@
         announce(`${product.name} adicionada à sacola.`);
       }
 
-      function renderProducts() {
+      function getFilteredProducts() {
         const query = searchInput.value.trim().toLocaleLowerCase("pt-BR");
-        const filtered = products.filter((product) => {
-          const matchesCategory = activeCategory === "Todos" || product.category === activeCategory;
+        return products.filter((product) => {
           const matchesQuery = !query || [product.name, product.maker, product.category].join(" ").toLocaleLowerCase("pt-BR").includes(query);
-          const matchesSaved = !favoritesOnly || saved.has(product.id);
-          return matchesCategory && matchesQuery && matchesSaved;
+          return matchesQuery && (!favoritesOnly || saved.has(product.id));
         });
+      }
 
-        productGrid.innerHTML = filtered.length ? filtered.map((product) => `
-          <article class="product-card">
+      function createProductCard(product) {
+        return `
+          <article class="product-card" data-card-product="${product.id}">
             <div class="product-art ${product.art}">
               <button class="product-open" type="button" data-product="${product.id}" aria-label="Ver detalhes de ${product.name}">
                 <img class="product-photo" src="${product.image}" alt="${product.imageAlt}" loading="lazy" decoding="async">
@@ -890,19 +745,40 @@
                 <button class="add-button" type="button" data-add="${product.id}" aria-label="Adicionar ${product.name} à sacola">${icons.plus}</button>
               </div>
             </div>
-          </article>`).join("") : '<p class="empty-state">Não encontramos peças com esses filtros. Experimente outra busca ou categoria.</p>';
+          </article>`;
       }
 
-      function renderArtisans() {
-        artisanGrid.innerHTML = artisans.map((artisan) => `
-          <button class="artisan-card" type="button" data-artisan="${artisan.name}">
-            <span class="artisan-avatar ${artisan.avatar}" aria-hidden="true">${artisan.initials}</span>
-            <span class="artisan-details">
-              <span class="artisan-name">${artisan.name}</span>
-              <span class="artisan-specialty">${artisan.specialty} · ${artisan.location}</span>
-              <span class="artisan-rating">${artisan.rating}</span>
-            </span>
-          </button>`).join("");
+      function renderProducts(resetFeed) {
+        if (resetFeed) {
+          nextFeedIndex = 0;
+          productGrid.innerHTML = "";
+        }
+
+        const filtered = getFilteredProducts();
+        if (!filtered.length) {
+          productGrid.innerHTML = '<p class="empty-state">Não encontramos peças com essa busca. Experimente outro termo.</p>';
+          feedSentinel.hidden = true;
+          return;
+        }
+
+        const batchSize = 8;
+        const isInfiniteFeed = !favoritesOnly && !searchInput.value.trim();
+        const batch = isInfiniteFeed
+          ? Array.from({ length: batchSize }, (_, index) => filtered[(nextFeedIndex + index) % filtered.length])
+          : filtered.slice(nextFeedIndex, nextFeedIndex + batchSize);
+
+        if (!batch.length) {
+          feedStatus.textContent = "Você chegou ao fim dos resultados.";
+          feedSentinel.hidden = true;
+          return;
+        }
+
+        productGrid.insertAdjacentHTML("beforeend", batch.map(createProductCard).join(""));
+        nextFeedIndex += batch.length;
+        feedStatus.textContent = isInfiniteFeed
+          ? "Mais peças da seleção carregadas. Continue rolando para descobrir."
+          : "Mais peças encontradas.";
+        feedSentinel.hidden = !isInfiniteFeed && nextFeedIndex >= filtered.length;
       }
 
       function announce(message) {
@@ -910,17 +786,6 @@
         toastElement.classList.add("is-visible");
         window.clearTimeout(toastTimer);
         toastTimer = window.setTimeout(() => toastElement.classList.remove("is-visible"), 2300);
-      }
-
-      function setCategory(category) {
-        activeCategory = category;
-        favoritesOnly = false;
-        document.querySelectorAll(".category-chip").forEach((chip) => {
-          chip.setAttribute("aria-pressed", String(chip.dataset.category === category));
-        });
-        updateNavigation("home");
-        renderProducts();
-        document.getElementById("products-section").scrollIntoView({ behavior: "smooth", block: "start" });
       }
 
       function updateNavigation(active) {
@@ -950,11 +815,9 @@
 
       function handleAction(action) {
         if (action === "home") {
-          activeCategory = "Todos";
           favoritesOnly = false;
           searchInput.value = "";
-          categoryRow.querySelectorAll(".category-chip").forEach((chip) => chip.setAttribute("aria-pressed", String(chip.dataset.category === "Todos")));
-          renderProducts();
+          renderProducts(true);
           updateNavigation("home");
           window.scrollTo({ top: 0, behavior: "smooth" });
         } else if (action === "search") {
@@ -963,10 +826,8 @@
           searchInput.scrollIntoView({ behavior: "smooth", block: "center" });
         } else if (action === "favorites") {
           favoritesOnly = true;
-          activeCategory = "Todos";
           searchInput.value = "";
-          categoryRow.querySelectorAll(".category-chip").forEach((chip) => chip.setAttribute("aria-pressed", String(chip.dataset.category === "Todos")));
-          renderProducts();
+          renderProducts(true);
           updateNavigation("favorites");
           document.getElementById("products-section").scrollIntoView({ behavior: "smooth", block: "start" });
           if (!saved.size) announce("Toque no coração de uma peça para salvá-la aqui.");
@@ -975,10 +836,10 @@
           openModal("Seu espaço no Ateliê", "Entre para acompanhar seus pedidos, guardar suas peças favoritas e conhecer ainda mais quem cria cada produto.", "Uma experiência próxima de quem faz.");
         } else if (action === "cart") {
           window.location.href = "carrinho.html";
-        } else if (action === "explore" || action === "all-products") {
-          setCategory("Todos");
-        } else if (action === "artisans") {
-          document.getElementById("artisans-section").scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (action === "explore") {
+          document.getElementById("products-section").scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (action === "load-more") {
+          renderProducts();
         } else if (action === "close-modal") {
           closeModal();
         }
@@ -991,19 +852,22 @@
           return;
         }
 
-        const categoryTarget = event.target.closest("[data-category]");
-        if (categoryTarget) {
-          setCategory(categoryTarget.dataset.category);
-          return;
-        }
-
         const favoriteTarget = event.target.closest("[data-favorite]");
         if (favoriteTarget) {
           const id = favoriteTarget.dataset.favorite;
           if (saved.has(id)) saved.delete(id);
           else saved.add(id);
           localStorage.setItem("atelie-digital-favorites", JSON.stringify([...saved]));
-          renderProducts();
+          if (favoritesOnly) {
+            renderProducts(true);
+          } else {
+            productGrid.querySelectorAll(`[data-card-product="${id}"] .favorite`).forEach((button) => {
+              const isSaved = saved.has(id);
+              button.classList.toggle("is-saved", isSaved);
+              button.setAttribute("aria-pressed", String(isSaved));
+              button.setAttribute("aria-label", `${isSaved ? "Remover dos" : "Adicionar aos"} favoritos`);
+            });
+          }
           return;
         }
 
@@ -1011,13 +875,6 @@
         if (addTarget) {
           const product = products.find((item) => item.id === addTarget.dataset.add);
           addToCart(product);
-          return;
-        }
-
-        const artisanTarget = event.target.closest("[data-artisan]");
-        if (artisanTarget) {
-          const artisan = artisans.find((item) => item.name === artisanTarget.dataset.artisan);
-          openModal(artisan.name, artisan.story, `${artisan.specialty} · ${artisan.location} · ${artisan.rating}`);
           return;
         }
 
@@ -1038,12 +895,22 @@
 
       searchInput.addEventListener("input", () => {
         favoritesOnly = false;
-        renderProducts();
+        renderProducts(true);
       });
 
+      if ("IntersectionObserver" in window) {
+        const feedObserver = new IntersectionObserver((entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) renderProducts();
+        }, { rootMargin: "0px 0px 250px 0px" });
+        feedObserver.observe(feedSentinel);
+      } else {
+        window.addEventListener("scroll", () => {
+          if (feedSentinel.getBoundingClientRect().top < window.innerHeight + 500) renderProducts();
+        }, { passive: true });
+      }
+
       updateCartCount();
-      renderProducts();
-      renderArtisans();
+      renderProducts(true);
     })();
   </script>
 </body>
