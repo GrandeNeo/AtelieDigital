@@ -629,6 +629,24 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
+
+    .prototype-options-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      padding: 11px 13px;
+      border: 1px solid #e8d7c8;
+      border-radius: 12px;
+      color: #654538;
+      background: #fffaf3;
+      font-size: 11px;
+      text-decoration: none;
+    }
+
+    .prototype-options-link strong { font-weight: 650; }
+    .prototype-options-link:hover { border-color: #c99d85; }
   </style>
 </head>
 <body>
@@ -660,6 +678,11 @@
         </button>
       </div>
     </header>
+
+    <a class="prototype-options-link" href="modelos.html">
+      <strong>Conheça os 2 novos modelos do menu principal</strong>
+      <span aria-hidden="true">→</span>
+    </a>
 
     <main>
       <p class="welcome">Olá, <strong>que bom ter você por aqui.</strong></p>

@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbf8f2">
+  <title>Ateliê Digital — Modelo 2: Descoberta rápida</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #292a25;
+      --muted: #77776d;
+      --paper: #fbf8f2;
+      --surface: #fffefa;
+      --line: #e9e4da;
+      --terracotta: #bb6248;
+      --terracotta-dark: #954a36;
+      --olive: #65704d;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: "Segoe UI", Arial, sans-serif;
+      font-family: var(--sans);
+      color: var(--ink);
+      background: var(--paper);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(ellipse at 2% 2%, rgba(234, 215, 187, .22), transparent 30rem),
+        var(--paper);
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, a:focus-visible {
+      outline: 3px solid #d39270;
+      outline-offset: 3px;
+    }
+
+    .app-shell { max-width: 1120px; margin: 0 auto; padding: 0 24px 96px; }
+
+    .topbar {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(219, 211, 199, .72);
+    }
+
+    .brand {
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 14px 14px 14px 5px;
+      color: white;
+      background: var(--terracotta);
+      box-shadow: 0 4px 12px rgba(145, 75, 52, .16);
+    }
+
+    .brand-mark svg { width: 23px; height: 23px; }
+    .brand-name { font: 600 19px/1 var(--serif); letter-spacing: -.5px; }
+    .brand-caption { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; letter-spacing: .9px; text-transform: uppercase; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+
+    .icon-button {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: rgba(255, 254, 250, .85);
+      cursor: pointer;
+      transition: transform .18s ease, border-color .18s ease;
+    }
+
+    .icon-button:hover { transform: translateY(-2px); border-color: #c9a18e; }
+    .icon-button svg { width: 19px; height: 19px; }
+
+    .cart-count {
+      position: absolute;
+      top: -4px;
+      right: -3px;
+      min-width: 18px;
+      height: 18px;
+      display: grid;
+      place-items: center;
+      padding: 0 4px;
+      border: 2px solid var(--paper);
+      border-radius: 99px;
+      color: white;
+      background: var(--terracotta);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    main { padding-top: 26px; }
+
+    .welcome {
+      margin: 0 0 7px;
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: .15px;
+    }
+
+    .welcome strong { color: var(--ink); font-weight: 600; }
+
+    .search-wrap { position: relative; margin-bottom: 23px; }
+    .search-wrap svg {
+      position: absolute;
+      top: 50%;
+      left: 16px;
+      width: 19px;
+      height: 19px;
+      transform: translateY(-50%);
+      color: #77776d;
+      pointer-events: none;
+    }
+
+    .search {
+      width: 100%;
+      height: 51px;
+      padding: 0 18px 0 47px;
+      border: 1px solid #e4ded3;
+      border-radius: 15px;
+      color: var(--ink);
+      background: rgba(255, 254, 250, .92);
+      box-shadow: 0 3px 12px rgba(74, 58, 39, .025);
+      font-size: 14px;
+    }
+
+    .search::placeholder { color: #97958c; }
+
+    .hero {
+      min-height: 216px;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+      align-items: center;
+      padding: 29px clamp(22px, 5vw, 52px);
+      border-radius: 24px;
+      color: #fffaf1;
+      background: linear-gradient(111deg, #9d5140 0%, #b9654b 52%, #cb815e 100%);
+      isolation: isolate;
+    }
+
+    .hero::before, .hero::after {
+      position: absolute;
+      z-index: -1;
+      content: "";
+      border: 1px solid rgba(255, 239, 211, .2);
+      border-radius: 50%;
+    }
+
+    .hero::before { width: 330px; height: 330px; right: -68px; top: -150px; }
+    .hero::after { width: 235px; height: 235px; right: 8px; bottom: -156px; }
+    .hero-copy { max-width: 500px; }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: #f2d5be;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      max-width: 390px;
+      margin: 0;
+      font: 400 clamp(29px, 5vw, 43px)/1.08 var(--serif);
+      letter-spacing: -.8px;
+    }
+
+    .hero p:not(.eyebrow) { margin: 9px 0 17px; color: #fae7d8; font-size: 13px; }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 15px;
+      border: 0;
+      border-radius: 10px;
+      color: #58382d;
+      background: #fff7ec;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      transition: transform .18s ease, background .18s ease;
+    }
+
+    .hero-cta:hover { transform: translateY(-2px); background: white; }
+    .hero-cta svg { width: 15px; height: 15px; }
+
+    .hero-art {
+      width: 150px;
+      height: 150px;
+      display: grid;
+      position: absolute;
+      right: clamp(24px, 7vw, 76px);
+      bottom: 5px;
+      place-items: center;
+      border: 1px solid rgba(255, 244, 223, .18);
+      border-radius: 50%;
+      background: rgba(255, 237, 215, .12);
+      color: #ffe6c8;
+      font-size: 83px;
+      transform: rotate(-8deg);
+    }
+
+    .hero-art::after {
+      position: absolute;
+      width: 132px;
+      height: 132px;
+      border: 1px dashed rgba(255, 244, 223, .38);
+      border-radius: 50%;
+      content: "";
+    }
+
+    .section { margin-top: 34px; }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font: 400 24px/1.1 var(--serif);
+      letter-spacing: -.35px;
+    }
+
+    .section-heading p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+
+    .text-link {
+      flex: 0 0 auto;
+      padding: 5px 0;
+      border: 0;
+      color: var(--terracotta-dark);
+      background: transparent;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .text-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+    .category-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 1px 5px;
+      scrollbar-width: none;
+    }
+
+    .category-row::-webkit-scrollbar { display: none; }
+
+    .category-chip {
+      flex: 0 0 auto;
+      padding: 9px 14px;
+      border: 1px solid #e9e2d7;
+      border-radius: 30px;
+      color: #57574f;
+      background: rgba(255, 254, 250, .8);
+      cursor: pointer;
+      font-size: 11px;
+      transition: color .16s ease, background .16s ease, border-color .16s ease;
+    }
+
+    .category-chip:hover { border-color: #cf9a80; }
+    .category-chip[aria-pressed="true"] { border-color: var(--terracotta); color: white; background: var(--terracotta); }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    .product-card {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid #eee8df;
+      border-radius: 17px;
+      background: var(--surface);
+      box-shadow: 0 4px 16px rgba(68, 51, 35, .035);
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .product-card:hover { transform: translateY(-3px); box-shadow: 0 9px 24px rgba(68, 51, 35, .09); }
+
+    .product-art {
+      height: 174px;
+      display: grid;
+      position: relative;
+      overflow: hidden;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .product-art::before {
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(255, 255, 255, .4);
+      border-radius: 50%;
+      content: "";
+    }
+
+    .product-art .emoji {
+      z-index: 1;
+      display: block;
+      filter: drop-shadow(0 11px 8px rgba(73, 52, 33, .18));
+      font-size: 76px;
+      transform: translateY(3px);
+      transition: transform .25s ease;
+    }
+
+    .product-card:hover .emoji { transform: translateY(-2px) rotate(-4deg) scale(1.05); }
+    .product-open {
+      display: grid;
+      position: absolute;
+      inset: 0;
+      place-items: center;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .art-ceramic { background: radial-gradient(ellipse at 50% 70%, #f5ddc3 0%, #e7c6a9 48%, #d7b395 100%); }
+    .art-crochet { background: radial-gradient(ellipse at 50% 50%, #eadbc1, #d6c3a5 78%); }
+    .art-candle { background: radial-gradient(ellipse at 50% 54%, #f1e7c5, #dacb9b 78%); }
+    .art-jewelry { background: radial-gradient(ellipse at 50% 52%, #f4dfd4, #e1bdae 80%); }
+    .art-paper { background: radial-gradient(ellipse at 50% 52%, #f1e7dc, #dbcec0 80%); }
+    .art-textile { background: radial-gradient(ellipse at 50% 52%, #d8e0cd, #b6c3a6 80%); }
+
+    .art-label {
+      position: absolute;
+      bottom: 11px;
+      left: 12px;
+      padding: 5px 8px;
+      border: 1px solid rgba(255, 255, 255, .38);
+      border-radius: 20px;
+      color: #59473a;
+      background: rgba(255, 253, 247, .78);
+      font-size: 9px;
+      font-weight: 650;
+      backdrop-filter: blur(7px);
+    }
+
+    .favorite {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      position: absolute;
+      z-index: 2;
+      top: 10px;
+      right: 10px;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      color: #5a514a;
+      background: rgba(255, 254, 250, .84);
+      cursor: pointer;
+      transition: transform .18s ease, color .18s ease;
+    }
+
+    .favorite:hover { transform: scale(1.08); }
+    .favorite svg { width: 17px; height: 17px; }
+    .favorite.is-saved { color: #b94d48; }
+    .favorite.is-saved svg { fill: currentColor; }
+
+    .product-info { padding: 11px 12px 12px; }
+    .product-title { margin: 0; overflow: hidden; font-size: 12px; font-weight: 620; text-overflow: ellipsis; white-space: nowrap; }
+    .product-maker { margin: 5px 0 9px; color: var(--muted); font-size: 10px; }
+    .product-bottom { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+    .product-price { font-size: 14px; font-weight: 700; }
+
+    .add-button {
+      min-width: 29px;
+      height: 29px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #e8cbbd;
+      border-radius: 9px;
+      color: var(--terracotta-dark);
+      background: #fff9f3;
+      cursor: pointer;
+      transition: color .16s ease, background .16s ease;
+    }
+
+    .add-button:hover { color: white; background: var(--terracotta); }
+    .add-button svg { width: 15px; height: 15px; }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: 32px 16px;
+      border: 1px dashed #ded4c6;
+      border-radius: 16px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .artisan-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+
+    .artisan-card {
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid #eee8df;
+      border-radius: 15px;
+      background: rgba(255, 254, 250, .86);
+      text-align: left;
+      cursor: pointer;
+      transition: transform .18s ease, border-color .18s ease;
+    }
+
+    .artisan-card:hover { transform: translateY(-2px); border-color: #d7b7a4; }
+
+    .artisan-avatar {
+      width: 47px;
+      height: 47px;
+      display: grid;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 2px solid #fffdfa;
+      border-radius: 50%;
+      color: #fffaf1;
+      font: 500 15px var(--serif);
+      box-shadow: 0 0 0 1px #e6ddd0;
+    }
+
+    .avatar-fernanda { background: linear-gradient(140deg, #977451, #bd8f68); }
+    .avatar-lia { background: linear-gradient(140deg, #77805d, #a5a078); }
+    .avatar-caio { background: linear-gradient(140deg, #8b5e56, #bb8872); }
+    .artisan-details { min-width: 0; }
+    .artisan-name { display: block; overflow: hidden; font-size: 12px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .artisan-specialty { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .artisan-rating { display: block; margin-top: 5px; color: #8c6841; font-size: 10px; }
+
+    .discovery-grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 13px; }
+
+    .discovery-card {
+      min-height: 122px;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+      align-items: end;
+      padding: 16px;
+      border: 0;
+      border-radius: 16px;
+      color: var(--ink);
+      background: #ece1ce;
+      text-align: left;
+      cursor: pointer;
+      transition: transform .18s ease;
+    }
+
+    .discovery-card:hover { transform: translateY(-2px); }
+    .discovery-card:first-child { color: #fffaf1; background: linear-gradient(130deg, #737c5b, #9a9d72); }
+    .discovery-card:nth-child(2) { background: linear-gradient(135deg, #eee3d2, #dfc5a5); }
+    .discovery-card:nth-child(3) { background: linear-gradient(135deg, #edddd3, #d8b8a5); }
+    .discovery-card::after { position: absolute; top: -26px; right: -16px; font-size: 67px; opacity: .31; content: attr(data-icon); }
+    .discovery-copy { position: relative; z-index: 1; }
+    .discovery-kicker { display: block; margin-bottom: 5px; font-size: 9px; letter-spacing: 1.1px; opacity: .8; text-transform: uppercase; }
+    .discovery-title { display: block; font: 400 18px/1.1 var(--serif); }
+    .discovery-arrow { display: inline-block; margin-top: 8px; font-size: 10px; font-weight: 650; }
+
+    .trust-note {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-top: 28px;
+      padding: 14px 16px;
+      border: 1px solid #e9e1d5;
+      border-radius: 13px;
+      color: #55554a;
+      background: rgba(255, 254, 250, .6);
+      font-size: 11px;
+    }
+
+    .trust-note svg { width: 19px; height: 19px; flex: 0 0 auto; color: var(--olive); }
+    .trust-note strong { color: var(--ink); }
+
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      z-index: 10;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      justify-content: space-around;
+      padding: 9px 14px max(10px, env(safe-area-inset-bottom));
+      border-top: 1px solid rgba(222, 214, 203, .85);
+      background: rgba(255, 254, 250, .96);
+      box-shadow: 0 -7px 22px rgba(62, 49, 37, .045);
+      backdrop-filter: blur(14px);
+    }
+
+    .nav-item {
+      min-width: 60px;
+      display: grid;
+      justify-items: center;
+      gap: 4px;
+      padding: 2px;
+      border: 0;
+      color: #858176;
+      background: transparent;
+      cursor: pointer;
+      font-size: 9px;
+    }
+
+    .nav-item svg { width: 20px; height: 20px; }
+    .nav-item[aria-current="page"] { color: var(--terracotta-dark); font-weight: 700; }
+
+    .toast {
+      position: fixed;
+      z-index: 30;
+      right: 50%;
+      bottom: 25px;
+      max-width: calc(100vw - 32px);
+      padding: 12px 17px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 11px;
+      color: white;
+      background: #37372f;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .17);
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(50%, 8px);
+      transition: opacity .2s ease, transform .2s ease;
+    }
+
+    .toast.is-visible { opacity: 1; transform: translate(50%, 0); }
+
+    .modal-backdrop {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgba(39, 35, 29, .45);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.is-open { display: grid; }
+
+    .modal {
+      width: min(100%, 410px);
+      position: relative;
+      padding: 25px;
+      border: 1px solid #eee7dc;
+      border-radius: 20px;
+      background: var(--surface);
+      box-shadow: 0 18px 65px rgba(36, 29, 20, .2);
+      animation: appear .18s ease-out;
+    }
+
+    @keyframes appear { from { opacity: 0; transform: translateY(7px) scale(.98); } to { opacity: 1; transform: none; } }
+    .modal-close { position: absolute; top: 12px; right: 12px; }
+    .modal h2 { margin: 0 34px 8px 0; font: 400 25px/1.1 var(--serif); }
+    .modal p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .modal-meta { margin-top: 13px !important; color: #8c6841 !important; font-size: 11px !important; }
+    .modal-action {
+      margin-top: 20px;
+      padding: 11px 15px;
+      border: 0;
+      border-radius: 10px;
+      color: white;
+      background: var(--terracotta);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    @media (max-width: 760px) {
+      .app-shell { max-width: 560px; padding: 0 18px 95px; }
+      .topbar { height: 68px; }
+      .brand-caption { font-size: 8px; letter-spacing: .45px; white-space: nowrap; }
+      main { padding-top: 20px; }
+      .hero { min-height: 193px; }
+      .hero-art { right: 16px; width: 118px; height: 118px; font-size: 67px; opacity: .88; }
+      .hero-art::after { width: 102px; height: 102px; }
+      .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+      .product-art { height: clamp(135px, 41vw, 190px); }
+      .product-art .emoji { font-size: 72px; }
+      .artisan-grid { grid-template-columns: 1fr; gap: 9px; }
+      .artisan-card { padding: 11px 13px; }
+      .discovery-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .discovery-card:first-child { grid-column: 1 / -1; min-height: 112px; }
+      .discovery-card { min-height: 104px; padding: 13px; }
+      .bottom-nav { display: flex; }
+      .toast { bottom: 82px; }
+    }
+
+    @media (max-width: 380px) {
+      .app-shell { padding-right: 14px; padding-left: 14px; }
+      .hero { min-height: 184px; padding: 22px 18px; }
+      .hero h1 { max-width: 250px; font-size: 29px; }
+      .hero-art { right: -15px; width: 100px; height: 100px; font-size: 58px; opacity: .65; }
+      .section-heading h2 { font-size: 22px; }
+      .product-info { padding: 10px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+
+    .variant-discovery { background: #f6f7f0; }
+    .variant-discovery .hero {
+      min-height: 165px;
+      padding: 22px 26px;
+      border-radius: 20px;
+      color: #30362c;
+      background: linear-gradient(115deg, #e2e4d4, #c7d0b8);
+    }
+
+    .variant-discovery .hero::before,
+    .variant-discovery .hero::after { border-color: rgba(91, 105, 70, .2); }
+    .variant-discovery .eyebrow { color: #626d4c; }
+    .variant-discovery .hero h1 { max-width: 290px; font-size: clamp(26px, 4vw, 35px); }
+    .variant-discovery .hero p:not(.eyebrow) { max-width: 250px; color: #575e4b; }
+    .variant-discovery .hero-cta { color: white; background: #65704d; }
+    .variant-discovery .hero-cta:hover { background: #4f5c3c; }
+    .variant-discovery .hero-art {
+      right: 24px;
+      bottom: 20px;
+      width: 104px;
+      height: 104px;
+      border-color: rgba(91, 105, 70, .2);
+      color: #65704d;
+      font-size: 58px;
+      transform: none;
+    }
+
+    .variant-discovery .hero-art::after { width: 88px; height: 88px; border-color: rgba(91, 105, 70, .3); }
+    .variant-discovery .section { margin-top: 27px; }
+    .variant-discovery .section-heading h2 { font-family: var(--sans); font-size: 19px; font-weight: 650; }
+    .variant-discovery .category-selector { display: grid; gap: 8px; }
+    .variant-discovery .category-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .variant-discovery .category-chip {
+      width: 100%;
+      min-height: 69px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 9px;
+      border-radius: 13px;
+      font-size: 10px;
+    }
+
+    .variant-discovery .category-chip[aria-pressed="true"] { border-color: #65704d; background: #65704d; }
+    .variant-discovery .category-all { min-height: 40px; flex-direction: row; }
+    .category-icon { font-size: 20px; line-height: 1; }
+    .variant-discovery .product-card { border-radius: 14px; }
+    .variant-discovery .product-art { height: 153px; }
+    .variant-discovery .artisan-card { border-radius: 12px; }
+
+    .variant-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .variant-bar a { color: #566341; font-weight: 650; text-decoration: none; }
+    .variant-bar a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+    @media (max-width: 760px) {
+      .variant-discovery .hero { min-height: 155px; padding: 20px; }
+      .variant-discovery .hero-art { right: 12px; width: 82px; height: 82px; font-size: 47px; opacity: .8; }
+      .variant-discovery .hero-art::after { width: 70px; height: 70px; }
+      .variant-discovery .hero h1 { max-width: 245px; font-size: 29px; }
+      .variant-discovery .product-art { height: clamp(128px, 38vw, 170px); }
+    }
+  </style>
+</head>
+<body class="variant-discovery">
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="brand" type="button" data-action="home" aria-label="Ateliê Digital, início">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3.5c2.4 3.1 3.8 5.4 3.8 7.3a3.8 3.8 0 1 1-7.6 0c0-1.9 1.4-4.2 3.8-7.3Z"/>
+            <path d="M5.2 15.1c1.8-1 3.1-1 4.1-.1m5.4 0c1-.9 2.3-.9 4.1.1M7.1 19.7h9.8"/>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-name">Ateliê Digital</span>
+          <span class="brand-caption">feito por mãos brasileiras</span>
+        </span>
+      </button>
+      <div class="top-actions">
+        <button class="icon-button" type="button" data-action="profile" aria-label="Minha conta">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.3"/><path d="M5.5 20c.5-3.5 2.7-5.3 6.5-5.3s6 1.8 6.5 5.3"/>
+          </svg>
+        </button>
+        <button class="icon-button" type="button" data-action="cart" aria-label="Sacola de compras">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 8h14l1.2 12H3.8L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/>
+          </svg>
+          <span class="cart-count" id="cart-count">0</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="variant-bar">
+      <a href="modelos.html">← Comparar modelos</a>
+      <span>Modelo 2 · Descoberta rápida</span>
+    </div>
+
+    <main>
+      <p class="welcome">Olá, <strong>encontre sua próxima peça única.</strong></p>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/>
+        </svg>
+        <input class="search" id="search" type="search" placeholder="O que você está procurando?" autocomplete="off" aria-label="Buscar produtos, artesãos ou categorias">
+      </div>
+
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">Para presentear com afeto</p>
+          <h1 id="hero-title">Encontre algo só seu.</h1>
+          <p>Escolhas especiais, feitas por pequenos ateliês.</p>
+          <button class="hero-cta" type="button" data-action="explore">
+            Ver ideias de presente
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5"/></svg>
+          </button>
+        </div>
+        <div class="hero-art" aria-hidden="true">🎁</div>
+      </section>
+
+      <section class="section" aria-labelledby="categories-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="categories-title">O que você procura?</h2>
+            <p>Explore por tipo de produto.</p>
+          </div>
+        </div>
+        <div class="category-selector" id="category-row" aria-label="Filtrar produtos por categoria">
+          <button class="category-chip category-all" type="button" data-category="Todos" aria-pressed="true">
+            <span class="category-icon" aria-hidden="true">✦</span><span>Todas as peças</span>
+          </button>
+          <div class="category-grid">
+            <button class="category-chip" type="button" data-category="Casa & decoração" aria-pressed="false"><span class="category-icon" aria-hidden="true">🏡</span><span>Casa</span></button>
+            <button class="category-chip" type="button" data-category="Acessórios" aria-pressed="false"><span class="category-icon" aria-hidden="true">👜</span><span>Acessórios</span></button>
+            <button class="category-chip" type="button" data-category="Velas & aromas" aria-pressed="false"><span class="category-icon" aria-hidden="true">🕯️</span><span>Aromas</span></button>
+            <button class="category-chip" type="button" data-category="Papelaria" aria-pressed="false"><span class="category-icon" aria-hidden="true">📔</span><span>Papelaria</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="products-section" aria-labelledby="products-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="products-title">Em alta na comunidade</h2>
+            <p>Favoritos de quem ama o feito à mão.</p>
+          </div>
+          <button class="text-link" type="button" data-action="all-products">Ver todos <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="product-grid" id="product-grid" aria-live="polite"></div>
+      </section>
+
+      <section class="section" id="artisans-section" aria-labelledby="artisans-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="artisans-title">Ateliês por perto</h2>
+            <p>Conheça os criadores e suas histórias.</p>
+          </div>
+          <button class="text-link" type="button" data-action="artisans">Ver artesãos <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="artisan-grid" id="artisan-grid"></div>
+      </section>
+
+      <section class="section" aria-labelledby="inspiration-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="inspiration-title">Um mundo de possibilidades</h2>
+            <p>Inspire-se e encontre algo feito para durar.</p>
+          </div>
+        </div>
+        <div class="discovery-grid">
+          <button class="discovery-card" type="button" data-category="Casa & decoração" data-icon="🪴">
+            <span class="discovery-copy">
+              <span class="discovery-kicker">Para deixar com a sua cara</span>
+              <span class="discovery-title">Casa & decoração</span>
+              <span class="discovery-arrow">Explorar peças →</span>
+            </span>
+          </button>
+          <button class="discovery-card" type="button" data-category="Acessórios" data-icon="🧵">
+            <span class="discovery-copy">
+              <span class="discovery-kicker">Detalhes que contam</span>
+              <span class="discovery-title">Acessórios</span>
+              <span class="discovery-arrow">Ver coleção →</span>
+            </span>
+          </button>
+          <button class="discovery-card" type="button" data-category="Velas & aromas" data-icon="🕯️">
+            <span class="discovery-copy">
+              <span class="discovery-kicker">Um respiro no seu dia</span>
+              <span class="discovery-title">Velas & aromas</span>
+              <span class="discovery-arrow">Encontrar aromas →</span>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <aside class="trust-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m12 3 7 3v5c0 4.7-2.9 8-7 10-4.1-2-7-5.3-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/>
+        </svg>
+        <span><strong>Feito com propósito.</strong> Cada compra fortalece quem transforma criatividade em sustento.</span>
+      </aside>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Navegação principal">
+    <button class="nav-item" type="button" data-action="home" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 10.5 8.5-7 8.5 7v9a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 3.5 19.5v-9Z"/><path d="M9 21v-7h6v7"/></svg>
+      <span>Início</span>
+    </button>
+    <button class="nav-item" type="button" data-action="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg>
+      <span>Buscar</span>
+    </button>
+    <button class="nav-item" type="button" data-action="favorites">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 8.8c0 5-8.5 10-8.5 10s-8.5-5-8.5-10a4.3 4.3 0 0 1 8.5-1 4.3 4.3 0 0 1 8.5 1Z"/></svg>
+      <span>Salvos</span>
+    </button>
+    <button class="nav-item" type="button" data-action="profile">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.3"/><path d="M5.5 20c.5-3.5 2.7-5.3 6.5-5.3s6 1.8 6.5 5.3"/></svg>
+      <span>Minha conta</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop" id="modal-backdrop" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-description">
+      <button class="icon-button modal-close" type="button" data-action="close-modal" aria-label="Fechar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+      <h2 id="modal-title"></h2>
+      <p id="modal-description"></p>
+      <p class="modal-meta" id="modal-meta"></p>
+      <button class="modal-action" type="button" data-action="close-modal">Continuar explorando</button>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const products = [
+        { id: "vaso", name: "Vaso orgânico em cerâmica", maker: "Fernanda Souza · Campinas, SP", price: 89.9, category: "Casa & decoração", art: "art-ceramic", emoji: "🏺", label: "Feito à mão", description: "Vaso moldado e esmaltado à mão, com formas orgânicas e pequenas variações que tornam cada peça única." },
+        { id: "bolsa", name: "Bolsa de crochê Aurora", maker: "Lia Martins · Salvador, BA", price: 148, category: "Acessórios", art: "art-crochet", emoji: "👜", label: "Peça única", description: "Bolsa de crochê feita ponto a ponto com fio de algodão. Uma peça leve, colorida e feita para acompanhar seus dias." },
+        { id: "vela", name: "Vela botânica de lavanda", maker: "Caio Nascimento · Curitiba, PR", price: 56, category: "Velas & aromas", art: "art-candle", emoji: "🕯️", label: "Feito em pequenos lotes", description: "Vela artesanal de cera vegetal com aroma suave de lavanda, produzida em pequenos lotes." },
+        { id: "brincos", name: "Brincos Folha dourada", maker: "Lia Martins · Salvador, BA", price: 72, category: "Acessórios", art: "art-jewelry", emoji: "🍂", label: "Design autoral", description: "Brincos leves com desenho inspirado nas formas da natureza, finalizados à mão." },
+        { id: "caderno", name: "Caderno artesanal Botânica", maker: "Fernanda Souza · Campinas, SP", price: 64, category: "Papelaria", art: "art-paper", emoji: "📔", label: "Feito à mão", description: "Caderno artesanal com capa ilustrada, encadernação manual e papel de alta gramatura." },
+        { id: "manta", name: "Manta de algodão Raízes", maker: "Caio Nascimento · Curitiba, PR", price: 219, category: "Casa & decoração", art: "art-textile", emoji: "🧶", label: "Feito sob encomenda", description: "Manta de algodão produzida em tear manual. Cores e pequenos detalhes podem variar de uma peça para outra." }
+      ];
+
+      const artisans = [
+        { name: "Fernanda Souza", specialty: "Cerâmica & papelaria", location: "Campinas, SP", initials: "FS", avatar: "avatar-fernanda", rating: "★ 4,9 · 38 peças", story: "Fernanda transforma seu ateliê em Campinas em um espaço de criação e afeto. Faz cerâmica e papelaria artesanal em pequenas coleções." },
+        { name: "Lia Martins", specialty: "Crochê contemporâneo", location: "Salvador, BA", initials: "LM", avatar: "avatar-lia", rating: "★ 5,0 · 26 peças", story: "Lia cria acessórios de crochê com cores brasileiras, misturando técnicas tradicionais e um olhar contemporâneo." },
+        { name: "Caio Nascimento", specialty: "Aromas & têxteis", location: "Curitiba, PR", initials: "CN", avatar: "avatar-caio", rating: "★ 4,8 · 31 peças", story: "Caio reúne aromas botânicos e trabalhos em tear no seu pequeno estúdio, com produção cuidadosa e em lotes reduzidos." }
+      ];
+
+      const productGrid = document.getElementById("product-grid");
+      const artisanGrid = document.getElementById("artisan-grid");
+      const searchInput = document.getElementById("search");
+      const categoryRow = document.getElementById("category-row");
+      const toastElement = document.getElementById("toast");
+      const modalBackdrop = document.getElementById("modal-backdrop");
+      const saved = new Set();
+      let activeCategory = "Todos";
+      let favoritesOnly = false;
+      let cartCount = 0;
+      let toastTimer;
+      let previousFocus;
+
+      const icons = {
+        heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 8.8c0 5-8.5 10-8.5 10s-8.5-5-8.5-10a4.3 4.3 0 0 1 8.5-1 4.3 4.3 0 0 1 8.5 1Z"/></svg>',
+        plus: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>'
+      };
+
+      const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+
+      function renderProducts() {
+        const query = searchInput.value.trim().toLocaleLowerCase("pt-BR");
+        const filtered = products.filter((product) => {
+          const matchesCategory = activeCategory === "Todos" || product.category === activeCategory;
+          const matchesQuery = !query || [product.name, product.maker, product.category].join(" ").toLocaleLowerCase("pt-BR").includes(query);
+          const matchesSaved = !favoritesOnly || saved.has(product.id);
+          return matchesCategory && matchesQuery && matchesSaved;
+        });
+
+        productGrid.innerHTML = filtered.length ? filtered.map((product) => `
+          <article class="product-card">
+            <div class="product-art ${product.art}">
+              <button class="product-open" type="button" data-product="${product.id}" aria-label="Ver detalhes de ${product.name}">
+                <span class="emoji" aria-hidden="true">${product.emoji}</span>
+                <span class="art-label">${product.label}</span>
+              </button>
+              <button class="favorite ${saved.has(product.id) ? "is-saved" : ""}" type="button" data-favorite="${product.id}" aria-label="${saved.has(product.id) ? "Remover dos" : "Adicionar aos"} favoritos" aria-pressed="${saved.has(product.id)}">${icons.heart}</button>
+            </div>
+            <div class="product-info">
+              <p class="product-title">${product.name}</p>
+              <p class="product-maker">${product.maker}</p>
+              <div class="product-bottom">
+                <span class="product-price">${currency.format(product.price)}</span>
+                <button class="add-button" type="button" data-add="${product.id}" aria-label="Adicionar ${product.name} à sacola">${icons.plus}</button>
+              </div>
+            </div>
+          </article>`).join("") : '<p class="empty-state">Não encontramos peças com esses filtros. Experimente outra busca ou categoria.</p>';
+      }
+
+      function renderArtisans() {
+        artisanGrid.innerHTML = artisans.map((artisan) => `
+          <button class="artisan-card" type="button" data-artisan="${artisan.name}">
+            <span class="artisan-avatar ${artisan.avatar}" aria-hidden="true">${artisan.initials}</span>
+            <span class="artisan-details">
+              <span class="artisan-name">${artisan.name}</span>
+              <span class="artisan-specialty">${artisan.specialty} · ${artisan.location}</span>
+              <span class="artisan-rating">${artisan.rating}</span>
+            </span>
+          </button>`).join("");
+      }
+
+      function announce(message) {
+        toastElement.textContent = message;
+        toastElement.classList.add("is-visible");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toastElement.classList.remove("is-visible"), 2300);
+      }
+
+      function setCategory(category) {
+        activeCategory = category;
+        favoritesOnly = false;
+        document.querySelectorAll(".category-chip").forEach((chip) => {
+          chip.setAttribute("aria-pressed", String(chip.dataset.category === category));
+        });
+        updateNavigation("home");
+        renderProducts();
+        document.getElementById("products-section").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function updateNavigation(active) {
+        document.querySelectorAll(".nav-item").forEach((item) => {
+          if (item.dataset.action === active) item.setAttribute("aria-current", "page");
+          else item.removeAttribute("aria-current");
+        });
+      }
+
+      function openModal(title, description, meta) {
+        previousFocus = document.activeElement;
+        document.getElementById("modal-title").textContent = title;
+        document.getElementById("modal-description").textContent = description;
+        document.getElementById("modal-meta").textContent = meta || "";
+        modalBackdrop.classList.add("is-open");
+        modalBackdrop.querySelector(".modal-close").focus();
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove("is-open");
+        if (previousFocus && typeof previousFocus.focus === "function") previousFocus.focus();
+      }
+
+      function openProduct(product) {
+        openModal(product.name, product.description, `${product.category} · ${currency.format(product.price)}`);
+      }
+
+      function handleAction(action) {
+        if (action === "home") {
+          activeCategory = "Todos";
+          favoritesOnly = false;
+          searchInput.value = "";
+          categoryRow.querySelectorAll(".category-chip").forEach((chip) => chip.setAttribute("aria-pressed", String(chip.dataset.category === "Todos")));
+          renderProducts();
+          updateNavigation("home");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else if (action === "search") {
+          updateNavigation("search");
+          searchInput.focus();
+          searchInput.scrollIntoView({ behavior: "smooth", block: "center" });
+        } else if (action === "favorites") {
+          favoritesOnly = true;
+          activeCategory = "Todos";
+          searchInput.value = "";
+          categoryRow.querySelectorAll(".category-chip").forEach((chip) => chip.setAttribute("aria-pressed", String(chip.dataset.category === "Todos")));
+          renderProducts();
+          updateNavigation("favorites");
+          document.getElementById("products-section").scrollIntoView({ behavior: "smooth", block: "start" });
+          if (!saved.size) announce("Toque no coração de uma peça para salvá-la aqui.");
+        } else if (action === "profile") {
+          updateNavigation("profile");
+          openModal("Seu espaço no Ateliê", "Entre para acompanhar seus pedidos, guardar suas peças favoritas e conhecer ainda mais quem cria cada produto.", "Uma experiência próxima de quem faz.");
+        } else if (action === "cart") {
+          openModal("Sua sacola", cartCount ? `Você adicionou ${cartCount} ${cartCount === 1 ? "peça" : "peças"} à sacola. Este protótipo apresenta a jornada inicial da loja.` : "Sua sacola está esperando por uma peça feita com carinho.", "A compra é uma demonstração de navegação.");
+        } else if (action === "explore" || action === "all-products") {
+          setCategory("Todos");
+        } else if (action === "artisans") {
+          document.getElementById("artisans-section").scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (action === "close-modal") {
+          closeModal();
+        }
+      }
+
+      document.addEventListener("click", (event) => {
+        const actionTarget = event.target.closest("[data-action]");
+        if (actionTarget) {
+          handleAction(actionTarget.dataset.action);
+          return;
+        }
+
+        const categoryTarget = event.target.closest("[data-category]");
+        if (categoryTarget) {
+          setCategory(categoryTarget.dataset.category);
+          return;
+        }
+
+        const favoriteTarget = event.target.closest("[data-favorite]");
+        if (favoriteTarget) {
+          const id = favoriteTarget.dataset.favorite;
+          if (saved.has(id)) saved.delete(id);
+          else saved.add(id);
+          renderProducts();
+          return;
+        }
+
+        const addTarget = event.target.closest("[data-add]");
+        if (addTarget) {
+          const product = products.find((item) => item.id === addTarget.dataset.add);
+          cartCount += 1;
+          document.getElementById("cart-count").textContent = String(cartCount);
+          announce(`${product.name} adicionada à sacola.`);
+          return;
+        }
+
+        const artisanTarget = event.target.closest("[data-artisan]");
+        if (artisanTarget) {
+          const artisan = artisans.find((item) => item.name === artisanTarget.dataset.artisan);
+          openModal(artisan.name, artisan.story, `${artisan.specialty} · ${artisan.location} · ${artisan.rating}`);
+          return;
+        }
+
+        const productTarget = event.target.closest("[data-product]");
+        if (productTarget) {
+          const product = products.find((item) => item.id === productTarget.dataset.product);
+          openProduct(product);
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && modalBackdrop.classList.contains("is-open")) closeModal();
+      });
+
+      modalBackdrop.addEventListener("click", (event) => {
+        if (event.target === modalBackdrop) closeModal();
+      });
+
+      searchInput.addEventListener("input", () => {
+        favoritesOnly = false;
+        renderProducts();
+      });
+
+      renderProducts();
+      renderArtisans();
+    })();
+  </script>
+</body>
+</html>
