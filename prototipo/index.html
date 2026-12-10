@@ -95,6 +95,33 @@
     .icon-button:hover { transform: translateY(-2px); border-color: #c9a18e; }
     .icon-button svg { width: 19px; height: 19px; }
 
+    .account-menu {
+      position: fixed;
+      z-index: 25;
+      min-width: 150px;
+      padding: 6px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      box-shadow: 0 10px 28px rgba(36, 29, 20, .16);
+    }
+
+    .account-menu[hidden] { display: none; }
+    .account-menu button {
+      width: 100%;
+      min-height: 40px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 8px;
+      color: var(--ink);
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      font: inherit;
+      font-size: 13px;
+    }
+    .account-menu button:hover, .account-menu button:focus-visible { background: #f5eee7; }
+
     .cart-count {
       position: absolute;
       top: -4px;
@@ -526,8 +553,23 @@
     .modal h2 { margin: 0 34px 8px 0; font: 400 25px/1.1 var(--serif); }
     .modal p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
     .modal-meta { margin-top: 13px !important; color: #8c6841 !important; font-size: 11px !important; }
+    .login-form { display: grid; gap: 8px; margin-top: 16px; }
+    .login-form label { margin-top: 4px; color: var(--ink); font-size: 12px; font-weight: 650; }
+    .login-form input {
+      width: 100%;
+      min-height: 43px;
+      padding: 0 12px;
+      border: 1px solid #e4ded3;
+      border-radius: 9px;
+      color: var(--ink);
+      background: white;
+      font: inherit;
+      font-size: 14px;
+    }
     .modal-action {
-      margin-top: 20px;
+      margin-top: 10px;
+      min-height: 43px;
+      width: 100%;
       padding: 11px 15px;
       border: 0;
       border-radius: 10px;
@@ -584,7 +626,7 @@
         </span>
       </button>
       <div class="top-actions">
-        <button class="icon-button" type="button" data-action="profile" aria-label="Minha conta">
+        <button class="icon-button" type="button" data-action="profile" data-account-trigger aria-label="Minha conta" aria-haspopup="menu" aria-expanded="false" aria-controls="account-menu">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="8" r="3.3"/><path d="M5.5 20c.5-3.5 2.7-5.3 6.5-5.3s6 1.8 6.5 5.3"/>
           </svg>
@@ -599,7 +641,7 @@
     </header>
 
     <main>
-      <p class="welcome">Olá, <strong>que bom ter você por aqui.</strong></p>
+      <p class="welcome">Olá, <strong id="welcome-name">que bom ter você por aqui.</strong></p>
       <div class="search-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
           <circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/>
@@ -656,22 +698,31 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 8.8c0 5-8.5 10-8.5 10s-8.5-5-8.5-10a4.3 4.3 0 0 1 8.5-1 4.3 4.3 0 0 1 8.5 1Z"/></svg>
       <span>Salvos</span>
     </button>
-    <button class="nav-item" type="button" data-action="profile">
+    <button class="nav-item" type="button" data-action="profile" data-account-trigger aria-haspopup="menu" aria-expanded="false" aria-controls="account-menu">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.3"/><path d="M5.5 20c.5-3.5 2.7-5.3 6.5-5.3s6 1.8 6.5 5.3"/></svg>
       <span>Minha conta</span>
     </button>
   </nav>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="account-menu" id="account-menu" role="menu" aria-label="Opções da conta" hidden>
+    <button type="button" id="account-menu-action" role="menuitem" data-account-command="login">Entrar</button>
+  </div>
   <div class="modal-backdrop" id="modal-backdrop" role="presentation">
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-description">
       <button class="icon-button modal-close" type="button" data-action="close-modal" aria-label="Fechar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
       </button>
-      <h2 id="modal-title"></h2>
-      <p id="modal-description"></p>
-      <p class="modal-meta" id="modal-meta"></p>
-      <button class="modal-action" type="button" data-action="close-modal">Continuar explorando</button>
+      <h2 id="modal-title">Entrar na sua conta</h2>
+      <p id="modal-description">Informe seu nome e uma senha para continuar.</p>
+      <form class="login-form" id="login-form">
+        <label for="login-name">Nome</label>
+        <input id="login-name" name="name" type="text" autocomplete="name" maxlength="60" required>
+        <label for="login-password">Senha</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+        <button class="modal-action" type="submit">Entrar</button>
+      </form>
+      <p class="modal-meta">Protótipo demonstrativo: qualquer senha é aceita e não será armazenada.</p>
     </section>
   </div>
 
@@ -692,12 +743,22 @@
       const feedStatus = document.getElementById("feed-status");
       const toastElement = document.getElementById("toast");
       const modalBackdrop = document.getElementById("modal-backdrop");
+      const accountMenu = document.getElementById("account-menu");
+      const accountMenuAction = document.getElementById("account-menu-action");
+      const loginForm = document.getElementById("login-form");
+      const loginName = document.getElementById("login-name");
+      const loginPassword = document.getElementById("login-password");
+      const sessionCep = "06753-440";
       const saved = new Set(JSON.parse(localStorage.getItem("atelie-digital-favorites") || "[]"));
       const cartItems = JSON.parse(localStorage.getItem("atelie-digital-cart") || "{}");
+      let accountName = localStorage.getItem("atelie-digital-user") || "";
+      if (accountName) localStorage.setItem("atelie-digital-cep", sessionCep);
+      else localStorage.removeItem("atelie-digital-cep");
       let favoritesOnly = false;
       let nextFeedIndex = 0;
       let toastTimer;
       let previousFocus;
+      let accountMenuTrigger = null;
 
       const icons = {
         heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 8.8c0 5-8.5 10-8.5 10s-8.5-5-8.5-10a4.3 4.3 0 0 1 8.5-1 4.3 4.3 0 0 1 8.5 1Z"/></svg>',
@@ -707,12 +768,45 @@
       const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
       function updateCartCount() {
-        const count = Object.values(cartItems).reduce((total, quantity) => total + quantity, 0);
+        const count = Object.values(cartItems).reduce((total, item) => {
+          return total + (typeof item === "number" ? item : item.quantity);
+        }, 0);
         document.getElementById("cart-count").textContent = String(count);
       }
 
+      function getSessionShippingQuote() {
+        const cep = localStorage.getItem("atelie-digital-cep");
+        const digits = cep ? cep.replace(/\D/g, "") : "";
+        if (digits.length !== 8) return null;
+        const region = Number(digits[0]);
+        const amount = 12.9 + region * 1.6;
+        const days = 3 + region;
+        return {
+          cep: `${digits.slice(0, 5)}-${digits.slice(5)}`,
+          amount: Number(amount.toFixed(2)),
+          daysMin: days,
+          daysMax: days + 3
+        };
+      }
+
+      function clearCartShipping() {
+        Object.keys(cartItems).forEach((id) => {
+          const item = cartItems[id];
+          if (typeof item === "number") cartItems[id] = { quantity: item, shipping: null };
+          else if (item) item.shipping = null;
+        });
+        localStorage.setItem("atelie-digital-cart", JSON.stringify(cartItems));
+      }
+
       function addToCart(product) {
-        cartItems[product.id] = (cartItems[product.id] || 0) + 1;
+        const currentItem = cartItems[product.id];
+        const sessionShipping = getSessionShippingQuote();
+        cartItems[product.id] = {
+          quantity: currentItem
+            ? (typeof currentItem === "number" ? currentItem : currentItem.quantity) + 1
+            : 1,
+          shipping: sessionShipping || (currentItem && typeof currentItem === "object" ? currentItem.shipping : null)
+        };
         localStorage.setItem("atelie-digital-cart", JSON.stringify(cartItems));
         updateCartCount();
         announce(`${product.name} adicionada à sacola.`);
@@ -795,13 +889,56 @@
         });
       }
 
-      function openModal(title, description, meta) {
-        previousFocus = document.activeElement;
-        document.getElementById("modal-title").textContent = title;
-        document.getElementById("modal-description").textContent = description;
-        document.getElementById("modal-meta").textContent = meta || "";
+      function renderAccount() {
+        document.getElementById("welcome-name").textContent = accountName || "que bom ter você por aqui.";
+        document.querySelectorAll("[data-account-trigger]").forEach((trigger) => {
+          if (trigger.classList.contains("icon-button")) {
+            trigger.setAttribute("aria-label", accountName ? `Conta de ${accountName}` : "Minha conta");
+          }
+        });
+        accountMenuAction.textContent = accountName ? "Sair" : "Entrar";
+        accountMenuAction.dataset.accountCommand = accountName ? "logout" : "login";
+      }
+
+      function closeAccountMenu(restoreFocus) {
+        if (accountMenu.hidden) return;
+        accountMenu.hidden = true;
+        if (accountMenuTrigger) {
+          accountMenuTrigger.setAttribute("aria-expanded", "false");
+          if (restoreFocus) accountMenuTrigger.focus();
+        }
+        accountMenuTrigger = null;
+      }
+
+      function toggleAccountMenu(trigger) {
+        if (!accountMenu.hidden && accountMenuTrigger === trigger) {
+          closeAccountMenu(false);
+          return;
+        }
+        closeAccountMenu(false);
+        accountMenuTrigger = trigger;
+        accountMenuAction.textContent = accountName ? "Sair" : "Entrar";
+        accountMenuAction.dataset.accountCommand = accountName ? "logout" : "login";
+        accountMenu.hidden = false;
+        trigger.setAttribute("aria-expanded", "true");
+        const triggerRect = trigger.getBoundingClientRect();
+        const menuRect = accountMenu.getBoundingClientRect();
+        const left = Math.max(8, Math.min(triggerRect.right - menuRect.width, window.innerWidth - menuRect.width - 8));
+        const belowTop = triggerRect.bottom + 8;
+        const top = belowTop + menuRect.height <= window.innerHeight - 8
+          ? belowTop
+          : Math.max(8, triggerRect.top - menuRect.height - 8);
+        accountMenu.style.left = `${left}px`;
+        accountMenu.style.top = `${top}px`;
+        accountMenuAction.focus();
+      }
+
+      function openLoginModal(trigger) {
+        previousFocus = trigger || document.activeElement;
+        closeAccountMenu(false);
+        loginForm.reset();
         modalBackdrop.classList.add("is-open");
-        modalBackdrop.querySelector(".modal-close").focus();
+        loginName.focus();
       }
 
       function closeModal() {
@@ -813,7 +950,7 @@
         window.location.href = `produto-detalhe.html?id=${encodeURIComponent(product.id)}`;
       }
 
-      function handleAction(action) {
+      function handleAction(action, actionTarget) {
         if (action === "home") {
           favoritesOnly = false;
           searchInput.value = "";
@@ -833,7 +970,7 @@
           if (!saved.size) announce("Toque no coração de uma peça para salvá-la aqui.");
         } else if (action === "profile") {
           updateNavigation("profile");
-          openModal("Seu espaço no Ateliê", "Entre para acompanhar seus pedidos, guardar suas peças favoritas e conhecer ainda mais quem cria cada produto.", "Uma experiência próxima de quem faz.");
+          toggleAccountMenu(actionTarget);
         } else if (action === "cart") {
           window.location.href = "carrinho.html";
         } else if (action === "explore") {
@@ -846,9 +983,13 @@
       }
 
       document.addEventListener("click", (event) => {
+        const accountTrigger = event.target.closest("[data-account-trigger]");
+        if (!accountMenu.hidden && !accountMenu.contains(event.target) && !accountTrigger) {
+          closeAccountMenu(false);
+        }
         const actionTarget = event.target.closest("[data-action]");
         if (actionTarget) {
-          handleAction(actionTarget.dataset.action);
+          handleAction(actionTarget.dataset.action, actionTarget);
           return;
         }
 
@@ -885,8 +1026,46 @@
         }
       });
 
+      accountMenu.addEventListener("click", (event) => {
+        const command = event.target.closest("[data-account-command]");
+        if (!command) return;
+        const trigger = accountMenuTrigger;
+        closeAccountMenu(false);
+        if (command.dataset.accountCommand === "login") {
+          openLoginModal(trigger);
+        } else {
+          localStorage.removeItem("atelie-digital-user");
+          localStorage.removeItem("atelie-digital-cep");
+          clearCartShipping();
+          accountName = "";
+          renderAccount();
+          announce("Você saiu da conta e as estimativas de frete foram removidas.");
+          if (trigger) trigger.focus();
+        }
+      });
+
+      loginName.addEventListener("input", () => loginName.setCustomValidity(""));
+      loginForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const name = loginName.value.trim();
+        if (!name) {
+          loginName.setCustomValidity("Informe seu nome.");
+          loginName.reportValidity();
+          return;
+        }
+        accountName = name;
+        localStorage.setItem("atelie-digital-user", accountName);
+        localStorage.setItem("atelie-digital-cep", sessionCep);
+        loginPassword.value = "";
+        renderAccount();
+        closeModal();
+        announce(`Olá, ${accountName}! Você entrou na sua conta.`);
+      });
+
       document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && modalBackdrop.classList.contains("is-open")) closeModal();
+        if (event.key !== "Escape") return;
+        if (modalBackdrop.classList.contains("is-open")) closeModal();
+        else closeAccountMenu(true);
       });
 
       modalBackdrop.addEventListener("click", (event) => {
@@ -897,6 +1076,8 @@
         favoritesOnly = false;
         renderProducts(true);
       });
+
+      renderAccount();
 
       if ("IntersectionObserver" in window) {
         const feedObserver = new IntersectionObserver((entries) => {
