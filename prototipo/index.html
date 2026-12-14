@@ -753,7 +753,6 @@
       const cartItems = JSON.parse(localStorage.getItem("atelie-digital-cart") || "{}");
       let accountName = localStorage.getItem("atelie-digital-user") || "";
       if (accountName) localStorage.setItem("atelie-digital-cep", sessionCep);
-      else localStorage.removeItem("atelie-digital-cep");
       let favoritesOnly = false;
       let nextFeedIndex = 0;
       let toastTimer;

@@ -283,7 +283,6 @@
       function updateAccountMenu() {
         accountName = localStorage.getItem("atelie-digital-user") || "";
         if (accountName) localStorage.setItem("atelie-digital-cep", sessionCepValue);
-        else localStorage.removeItem("atelie-digital-cep");
         accountTrigger.setAttribute("aria-label", accountName ? `Conta de ${accountName}` : "Minha conta");
         accountMenuAction.textContent = accountName ? "Sair" : "Entrar";
         accountMenuAction.dataset.accountCommand = accountName ? "logout" : "login";

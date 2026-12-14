@@ -71,6 +71,10 @@
     .item-unit-price { color: var(--terracotta-dark); font-size: 12px; font-weight: 700; }
     .item-shipping { margin: 6px 0 0; color: var(--muted); font-size: 10px; line-height: 1.4; }
     .shipping-link { display: inline-block; margin-top: 5px; color: var(--terracotta-dark); font-size: 10px; text-underline-offset: 2px; }
+    .shipping-estimate { display: flex; justify-content: center; margin: 0 0 15px; }
+    .shipping-estimate[hidden] { display: none; }
+    .shipping-estimate button { min-height: 42px; padding: 0 18px; border: 1px solid #e8cbbd; border-radius: 10px; color: var(--terracotta-dark); background: #fff9f3; cursor: pointer; font-size: 12px; font-weight: 700; }
+    .shipping-estimate button:hover { background: #f8ece3; }
     .quantity-control { display: inline-flex; align-items: center; gap: 11px; margin-top: 10px; padding: 4px; border: 1px solid var(--line); border-radius: 9px; }
     .quantity-control button { width: 26px; height: 25px; display: grid; place-items: center; border: 0; border-radius: 6px; color: var(--terracotta-dark); background: #fff9f3; cursor: pointer; font-size: 16px; }
     .quantity-value { min-width: 13px; text-align: center; font-size: 11px; font-weight: 650; }
@@ -100,6 +104,16 @@
     .checkout-dialog h2 { margin: 0 0 8px; font: 400 25px/1.1 var(--serif); }
     .checkout-dialog p { margin: 0 0 18px; color: var(--muted); font-size: 12px; line-height: 1.55; }
     .checkout-dialog button { min-height: 40px; padding: 0 15px; border: 0; border-radius: 9px; color: white; background: var(--terracotta); cursor: pointer; font-size: 12px; font-weight: 650; }
+    .shipping-dialog { width: min(390px, calc(100% - 32px)); padding: 25px; border: 1px solid var(--line); border-radius: 18px; color: var(--ink); background: var(--surface); box-shadow: 0 16px 55px rgba(37, 31, 24, .2); }
+    .shipping-dialog::backdrop { background: rgba(38, 35, 29, .45); backdrop-filter: blur(3px); }
+    .shipping-dialog h2 { margin: 0 34px 8px 0; font: 400 25px/1.1 var(--serif); }
+    .shipping-dialog p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .shipping-dialog-close { width: 38px; height: 38px; position: absolute; top: 10px; right: 10px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); background: var(--surface); cursor: pointer; }
+    .shipping-form { display: grid; gap: 8px; margin-top: 16px; }
+    .shipping-form label { color: var(--ink); font-size: 12px; font-weight: 650; }
+    .shipping-form input { width: 100%; min-height: 43px; padding: 0 12px; border: 1px solid #e4ded3; border-radius: 9px; color: var(--ink); background: white; font: inherit; font-size: 14px; }
+    .shipping-submit { min-height: 43px; margin-top: 7px; padding: 11px 15px; border: 0; border-radius: 10px; color: white; background: var(--terracotta); cursor: pointer; font-size: 12px; font-weight: 650; }
+    .shipping-submit:hover { background: var(--terracotta-dark); }
     @media (max-width: 700px) {
       .app-shell { max-width: 560px; padding: 0 18px 35px; }
       .topbar { height: 68px; }
@@ -144,6 +158,9 @@
       <p class="eyebrow">Suas escolhas especiais</p>
       <h1>Sua sacola</h1>
       <p class="intro" id="cart-intro">Confira suas peças feitas à mão.</p>
+      <div class="shipping-estimate" id="shipping-estimate" hidden>
+        <button id="shipping-estimate-trigger" type="button" aria-haspopup="dialog" aria-controls="shipping-dialog">Calcular frete de todos os itens</button>
+      </div>
       <section class="cart-layout" aria-label="Conteúdo da sacola">
         <div class="items" id="cart-items" aria-live="polite"></div>
         <aside class="summary" id="summary">
@@ -179,6 +196,19 @@
     <p class="account-note">Protótipo demonstrativo: qualquer senha é aceita e não será armazenada.</p>
   </dialog>
 
+  <dialog class="shipping-dialog" id="shipping-dialog" aria-labelledby="shipping-dialog-title" aria-describedby="shipping-dialog-description">
+    <button class="shipping-dialog-close" type="button" aria-label="Fechar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+    <h2 id="shipping-dialog-title">Calcular frete</h2>
+    <p id="shipping-dialog-description">Informe seu CEP para calcular o frete de todos os produtos da sacola.</p>
+    <form class="shipping-form" id="shipping-form">
+      <label for="shipping-cep">CEP</label>
+      <input id="shipping-cep" name="cep" type="text" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9" pattern="[0-9]{5}-?[0-9]{3}" required>
+      <button class="shipping-submit" type="submit">Calcular frete</button>
+    </form>
+  </dialog>
+
   <dialog class="checkout-dialog" id="checkout-dialog" aria-labelledby="checkout-title">
     <h2 id="checkout-title">Pedido demonstrativo</h2>
     <p>Esta etapa representa a confirmação da compra no protótipo. Nenhum pagamento ou pedido real será realizado.</p>
@@ -198,6 +228,11 @@
       const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
       const itemList = document.getElementById("cart-items");
       const summary = document.getElementById("summary");
+      const shippingEstimate = document.getElementById("shipping-estimate");
+      const shippingEstimateTrigger = document.getElementById("shipping-estimate-trigger");
+      const shippingDialog = document.getElementById("shipping-dialog");
+      const shippingForm = document.getElementById("shipping-form");
+      const shippingCep = document.getElementById("shipping-cep");
       const purchaseButton = document.getElementById("purchase-button");
       const dialog = document.getElementById("checkout-dialog");
       const accountTrigger = document.getElementById("account-trigger");
@@ -235,8 +270,8 @@
         };
       }
 
-      function applySessionShipping() {
-        const quote = quoteShipping(sessionCepValue);
+      function applySessionShipping(cep = localStorage.getItem("atelie-digital-cep") || sessionCepValue) {
+        const quote = quoteShipping(cep);
         if (!quote) return false;
         let updated = false;
         products.forEach((product) => {
@@ -264,7 +299,6 @@
       function updateAccountMenu() {
         accountName = localStorage.getItem("atelie-digital-user") || "";
         if (accountName) localStorage.setItem("atelie-digital-cep", sessionCepValue);
-        else localStorage.removeItem("atelie-digital-cep");
         accountTrigger.setAttribute("aria-label", accountName ? `Conta de ${accountName}` : "Minha conta");
         accountMenuAction.textContent = accountName ? "Sair" : "Entrar";
         accountMenuAction.dataset.accountCommand = accountName ? "logout" : "login";
@@ -313,6 +347,7 @@
           return total + (shipping ? shipping.amount : 0);
         }, 0);
         const hasPendingShipping = entries.some((product) => !cart[product.id].shipping);
+        shippingEstimate.hidden = Boolean(accountName) || !hasPendingShipping;
         document.getElementById("cart-intro").textContent = itemCount
           ? `${itemCount} ${itemCount === 1 ? "peça escolhida" : "peças escolhidas"} de quem faz com carinho.`
           : "Sua próxima peça feita à mão pode estar esperando por você.";
@@ -321,7 +356,7 @@
         document.getElementById("total").textContent = currency.format(subtotal + shippingTotal);
         document.getElementById("total-label").textContent = hasPendingShipping ? "Total parcial" : "Total";
         document.getElementById("summary-note").textContent = hasPendingShipping
-          ? "Frete estimado uma vez por produto e CEP, sem variar pela quantidade. Calcule os itens pendentes; o total parcial ainda não inclui esses fretes. Compra demonstrativa."
+          ? "Frete estimado uma vez por produto e CEP, sem variar pela quantidade. Calcule o frete para atualizar o total. Compra demonstrativa."
           : "Frete estimado uma vez por produto e CEP, sem variar pela quantidade. Compra demonstrativa.";
         purchaseButton.disabled = itemCount === 0;
         summary.hidden = itemCount === 0;
@@ -351,7 +386,7 @@
                 <p class="item-maker">${product.maker}</p>
                 <span class="item-unit-price">${currency.format(product.price)} cada</span>
                 <p class="item-shipping">${shippingInfo}</p>
-                ${item.shipping ? "" : `<a class="shipping-link" href="produto-detalhe.html?id=${encodeURIComponent(product.id)}">Calcular frete</a>`}
+                ${item.shipping || !accountName ? "" : `<a class="shipping-link" href="produto-detalhe.html?id=${encodeURIComponent(product.id)}">Calcular frete</a>`}
                 <div class="quantity-control" aria-label="Quantidade de ${product.name}">
                   <button type="button" data-decrease="${product.id}" aria-label="Diminuir quantidade de ${product.name}">−</button>
                   <span class="quantity-value">${quantity}</span>
@@ -389,6 +424,35 @@
       purchaseButton.addEventListener("click", () => {
         if (!Object.values(cart).some((item) => item.quantity > 0)) return;
         dialog.showModal();
+      });
+
+      shippingEstimateTrigger.addEventListener("click", () => {
+        shippingForm.reset();
+        shippingCep.setCustomValidity("");
+        shippingDialog.showModal();
+        shippingCep.focus();
+      });
+
+      shippingForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const quote = quoteShipping(shippingCep.value);
+        if (!quote) {
+          shippingCep.setCustomValidity("Informe um CEP válido com 8 números.");
+          shippingCep.reportValidity();
+          return;
+        }
+        shippingCep.setCustomValidity("");
+        localStorage.setItem("atelie-digital-cep", quote.cep);
+        const shippingUpdated = applySessionShipping(quote.cep);
+        renderCart();
+        shippingDialog.close();
+        if (shippingUpdated) announce("Frete calculado para todos os itens da sacola.");
+      });
+
+      shippingCep.addEventListener("input", () => shippingCep.setCustomValidity(""));
+      shippingDialog.querySelector(".shipping-dialog-close").addEventListener("click", () => shippingDialog.close());
+      shippingDialog.addEventListener("click", (event) => {
+        if (event.target === shippingDialog) shippingDialog.close();
       });
 
       accountTrigger.addEventListener("click", toggleAccountMenu);
@@ -447,6 +511,8 @@
       });
 
       updateAccountMenu();
+      const savedCep = localStorage.getItem("atelie-digital-cep");
+      if (savedCep) applySessionShipping(savedCep);
       renderCart();
     })();
   </script>
