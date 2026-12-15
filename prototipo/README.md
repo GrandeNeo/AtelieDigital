@@ -28,3 +28,29 @@ As páginas do protótipo principal usam armazenamento local do navegador para m
 - Navegação adaptada para telas mobile.
 
 São demonstrações de interface; a conta, o frete, os pagamentos e os pedidos não são reais nem integrados a serviços externos.
+
+## Métricas para o teste com compradores
+
+Com um endpoint configurado, o protótipo pode registrar eventos de descoberta e compra demonstrativa. Antes de iniciar, cada participante pode consentir ou continuar sem compartilhar métricas. A coleta usa um identificador aleatório por aba; o Google pode processar metadados técnicos da conexão. Os eventos registrados são:
+
+- buscas estabilizadas após 800 ms, apenas com a quantidade de resultados; o texto pesquisado não é enviado;
+- visualização e adição de produtos à sacola, usando somente o identificador do produto;
+- cálculo de frete na página de produto ou na sacola, sem enviar CEP ou valor;
+- solicitação de checkout, início do checkout e conclusão demonstrativa, sem enviar valores, método de pagamento ou dados de conta.
+
+A conclusão registrada é do checkout do protótipo, não de uma venda real. As métricas não medem confiança ou compreensão; continuem usando o formulário pós-teste para essas respostas.
+
+### Publicar o coletor
+
+1. Crie uma planilha Google e copie o ID da planilha, que aparece entre `/d/` e `/edit` na URL.
+2. Crie um projeto no Google Apps Script, copie o conteúdo de `../metrics/Code.gs` e substitua `REPLACE_WITH_GOOGLE_SHEET_ID` pelo ID da planilha.
+3. Execute `setupEventSheet()` uma vez e autorize o acesso à planilha.
+4. Em **Implantar > Nova implantação**, escolha **App da Web**, execute como você e permita acesso a qualquer pessoa. Copie a URL de implantação terminada em `/exec`; abri-la no navegador deve retornar `{"ok":true,"service":"atelie-metrics"}`.
+5. Configure a URL de implantação em `metrics-config.js`. A URL fornecida para este teste já está configurada nessa branch; atualize-a se criar outra implantação.
+6. Integre a branch à `main` para publicar a atualização no GitHub Pages. Se o endpoint estiver vazio ou inválido, nenhuma métrica será enviada e o aviso de consentimento não será exibido.
+
+O endpoint do Apps Script é público. Ele valida os eventos aceitos, mas esta configuração é destinada a um teste pequeno com dados de baixo risco, não a um sistema de produção. Não inclua nomes, e-mails, senhas, CEPs ou dados de pagamento nos eventos.
+
+A planilha terá uma aba `Eventos` com os registros individuais e uma aba `Resumo` com contagens por identificador de sessão.
+
+Como o navegador envia os eventos em segundo plano, ele não consegue confirmar que cada linha foi gravada. Faça um teste piloto e confira as abas `Eventos` e `Resumo`, mantendo o formulário pós-teste como fonte para confiança e compreensão.

@@ -1,0 +1,224 @@
+const SPREADSHEET_ID = "REPLACE_WITH_GOOGLE_SHEET_ID";
+const SHEET_NAME = "Eventos";
+const SUMMARY_SHEET_NAME = "Resumo";
+const HEADERS = [
+  "received_at",
+  "event_timestamp",
+  "session_id",
+  "event_id",
+  "event",
+  "page",
+  "data_json"
+];
+const SUMMARY_HEADERS = [
+  "session_id",
+  "buscas",
+  "produtos_visualizados",
+  "adicoes_a_sacola",
+  "calculos_de_frete",
+  "solicitacoes_de_checkout",
+  "checkouts_iniciados",
+  "checkouts_demonstrativos_concluidos"
+];
+const ALLOWED_PAGES = ["index.html", "produto-detalhe.html", "carrinho.html", "checkout.html"];
+const ALLOWED_PRODUCT_IDS = [
+  "vaso",
+  "bolsa",
+  "vela",
+  "brincos",
+  "caderno",
+  "manta",
+  "sabonete",
+  "gravura",
+  "brinquedo",
+  "amigurumi",
+  "bandana",
+  "geleia",
+  "suporte-macrame"
+];
+const EVENT_DATA_KEYS = {
+  session_started: [],
+  search_performed: ["resultCount"],
+  product_viewed: ["productId"],
+  product_added_to_cart: ["productId"],
+  shipping_calculated: ["context", "itemCount"],
+  checkout_requested: ["itemCount"],
+  checkout_started: ["itemCount"],
+  demo_checkout_completed: ["itemCount"]
+};
+
+function setupEventSheet() {
+  const spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);
+  getOrCreateSheet_(spreadsheet, SHEET_NAME, HEADERS);
+  getOrCreateSheet_(spreadsheet, SUMMARY_SHEET_NAME, SUMMARY_HEADERS);
+}
+
+function doGet() {
+  return jsonResponse_({ ok: true, service: "atelie-metrics" });
+}
+
+function doPost(request) {
+  const contents = request && request.postData && request.postData.contents;
+  if (!contents) return jsonResponse_({ ok: false, error: "missing_body" });
+
+  let payload;
+  try {
+    payload = JSON.parse(contents);
+  } catch (error) {
+    return jsonResponse_({ ok: false, error: "invalid_json" });
+  }
+
+  const validation = validateEvent_(payload);
+  if (!validation.ok) {
+    console.warn("Rejected metrics event:", validation.error);
+    return jsonResponse_(validation);
+  }
+
+  const spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheet = spreadsheet.getSheetByName(SHEET_NAME);
+  if (!sheet) throw new Error("Run setupEventSheet() before collecting events.");
+  const summarySheet = spreadsheet.getSheetByName(SUMMARY_SHEET_NAME);
+  if (!summarySheet) throw new Error("Run setupEventSheet() before collecting events.");
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    sheet.appendRow([
+      new Date(),
+      validation.event.timestamp,
+      validation.event.sessionId,
+      validation.event.eventId,
+      validation.event.name,
+      validation.event.page,
+      JSON.stringify(validation.event.data)
+    ]);
+    refreshSummary_(sheet, summarySheet);
+  } finally {
+    lock.releaseLock();
+  }
+
+  return jsonResponse_({ ok: true });
+}
+
+function getOrCreateSheet_(spreadsheet, name, headers) {
+  let sheet = spreadsheet.getSheetByName(name);
+  if (!sheet) sheet = spreadsheet.insertSheet(name);
+  if (sheet.getLastRow() === 0) sheet.appendRow(headers);
+  return sheet;
+}
+
+function refreshSummary_(eventsSheet, summarySheet) {
+  const lastRow = eventsSheet.getLastRow();
+  const eventRows = lastRow > 1
+    ? eventsSheet.getRange(2, 1, lastRow - 1, HEADERS.length).getValues()
+    : [];
+  const sessions = new Map();
+  const countColumns = {
+    search_performed: 1,
+    product_viewed: 2,
+    product_added_to_cart: 3,
+    shipping_calculated: 4,
+    checkout_requested: 5,
+    checkout_started: 6,
+    demo_checkout_completed: 7
+  };
+
+  eventRows.forEach((row) => {
+    const sessionId = row[2];
+    const eventName = row[4];
+    if (!sessions.has(sessionId)) {
+      sessions.set(sessionId, [sessionId, 0, 0, 0, 0, 0, 0, 0]);
+    }
+    const countColumn = countColumns[eventName];
+    if (countColumn !== undefined) sessions.get(sessionId)[countColumn] += 1;
+  });
+
+  summarySheet.clearContents();
+  summarySheet.appendRow(SUMMARY_HEADERS);
+  const summaryRows = Array.from(sessions.values());
+  if (summaryRows.length) {
+    summarySheet.getRange(2, 1, summaryRows.length, SUMMARY_HEADERS.length).setValues(summaryRows);
+  }
+}
+
+function validateEvent_(payload) {
+  const topLevelKeys = ["eventId", "sessionId", "event", "page", "timestamp", "data"];
+  if (!isPlainObject_(payload) || !hasExactKeys_(payload, topLevelKeys)) {
+    return { ok: false, error: "invalid_event_shape" };
+  }
+  if (!isUuid_(payload.eventId) || !isUuid_(payload.sessionId)) {
+    return { ok: false, error: "invalid_identifier" };
+  }
+  if (!Object.prototype.hasOwnProperty.call(EVENT_DATA_KEYS, payload.event)) {
+    return { ok: false, error: "event_not_allowed" };
+  }
+  if (ALLOWED_PAGES.indexOf(payload.page) === -1) {
+    return { ok: false, error: "page_not_allowed" };
+  }
+  if (typeof payload.timestamp !== "string" || Number.isNaN(Date.parse(payload.timestamp))) {
+    return { ok: false, error: "invalid_timestamp" };
+  }
+
+  const data = payload.data;
+  if (!isPlainObject_(data) || !hasExactKeys_(data, EVENT_DATA_KEYS[payload.event])) {
+    return { ok: false, error: "invalid_event_data" };
+  }
+  if (payload.event === "search_performed" && !isIntegerInRange_(data.resultCount, 0, 13)) {
+    return { ok: false, error: "invalid_result_count" };
+  }
+  if ((payload.event === "product_viewed" || payload.event === "product_added_to_cart")
+      && ALLOWED_PRODUCT_IDS.indexOf(data.productId) === -1) {
+    return { ok: false, error: "product_not_allowed" };
+  }
+  if (payload.event === "shipping_calculated") {
+    if (data.context !== "product_detail" && data.context !== "cart") {
+      return { ok: false, error: "shipping_context_not_allowed" };
+    }
+    if (!isIntegerInRange_(data.itemCount, 1, 100)) {
+      return { ok: false, error: "invalid_item_count" };
+    }
+  }
+  if ((payload.event === "checkout_requested"
+      || payload.event === "checkout_started"
+      || payload.event === "demo_checkout_completed")
+      && !isIntegerInRange_(data.itemCount, 1, 100)) {
+    return { ok: false, error: "invalid_item_count" };
+  }
+
+  return {
+    ok: true,
+    event: {
+      eventId: payload.eventId,
+      sessionId: payload.sessionId,
+      name: payload.event,
+      page: payload.page,
+      timestamp: new Date(payload.timestamp).toISOString(),
+      data: data
+    }
+  };
+}
+
+function isPlainObject_(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function hasExactKeys_(value, expectedKeys) {
+  const actualKeys = Object.keys(value).sort();
+  const sortedExpectedKeys = expectedKeys.slice().sort();
+  return actualKeys.length === sortedExpectedKeys.length
+    && actualKeys.every((key, index) => key === sortedExpectedKeys[index]);
+}
+
+function isUuid_(value) {
+  return typeof value === "string"
+    && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);
+}
+
+function isIntegerInRange_(value, minimum, maximum) {
+  return Number.isInteger(value) && value >= minimum && value <= maximum;
+}
+
+function jsonResponse_(value) {
+  return ContentService.createTextOutput(JSON.stringify(value))
+    .setMimeType(ContentService.MimeType.JSON);
+}

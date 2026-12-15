@@ -230,6 +230,8 @@
     <p class="account-note">Protótipo demonstrativo: qualquer senha é aceita e não será armazenada.</p>
   </dialog>
 
+  <script src="metrics-config.js"></script>
+  <script src="metrics.js"></script>
   <script>
     (() => {
       const products = [
@@ -358,6 +360,9 @@
         document.getElementById("product-content").innerHTML = '<section class="not-found"><h1>Não encontramos essa peça</h1><p>Volte à vitrine para escolher outro produto feito à mão.</p><a href="index.html">Ir para o menu principal</a></section>';
       } else {
         document.title = `${product.name} — Ateliê Digital`;
+        if (window.AtelieMetrics) {
+          window.AtelieMetrics.track("product_viewed", { productId: product.id });
+        }
         document.getElementById("breadcrumb-name").textContent = product.name;
         document.getElementById("product-category").textContent = product.category;
         document.getElementById("product-name").textContent = product.name;
@@ -425,6 +430,9 @@
           };
           localStorage.setItem("atelie-digital-cart", JSON.stringify(cart));
           updateCartCount();
+          if (window.AtelieMetrics) {
+            window.AtelieMetrics.track("product_added_to_cart", { productId: product.id });
+          }
           announce(shippingQuote
             ? `${product.name} adicionada à sacola com frete estimado.`
             : `${product.name} adicionada à sacola.`);
@@ -456,6 +464,9 @@
             daysMin: days,
             daysMax: days + 3
           };
+          if (event.isTrusted && window.AtelieMetrics) {
+            window.AtelieMetrics.track("shipping_calculated", { context: "product_detail", itemCount: 1 });
+          }
           shippingResult.textContent = `Frete estimado: ${currency.format(shipping)} · prazo estimado: ${days} a ${days + 3} dias úteis.`;
         });
 
