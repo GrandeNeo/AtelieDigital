@@ -141,16 +141,14 @@
 
     main { padding-top: 26px; }
 
-    .welcome {
-      margin: 0 0 7px;
-      color: var(--muted);
-      font-size: 13px;
-      letter-spacing: .15px;
+    .search-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      margin-bottom: 23px;
+      padding: 8px 0;
+      background: var(--paper);
     }
-
-    .welcome strong { color: var(--ink); font-weight: 600; }
-
-    .search-wrap { position: relative; margin-bottom: 23px; }
     .search-wrap svg {
       position: absolute;
       top: 50%;
@@ -387,6 +385,13 @@
     .art-jewelry { background: radial-gradient(ellipse at 50% 52%, #f4dfd4, #e1bdae 80%); }
     .art-paper { background: radial-gradient(ellipse at 50% 52%, #f1e7dc, #dbcec0 80%); }
     .art-textile { background: radial-gradient(ellipse at 50% 52%, #d8e0cd, #b6c3a6 80%); }
+    .art-selfcare { background: radial-gradient(ellipse at 50% 52%, #e1eadb, #b9c9ae 80%); }
+    .art-print { background: radial-gradient(ellipse at 50% 52%, #ead8c7, #d0ad93 80%); }
+    .art-wood { background: radial-gradient(ellipse at 50% 52%, #efdfc3, #d0ad7d 80%); }
+    .art-plush { background: radial-gradient(ellipse at 50% 52%, #f1d7d1, #dbaea5 80%); }
+    .art-pet { background: radial-gradient(ellipse at 50% 52%, #dce5d8, #b4c7ae 80%); }
+    .art-food { background: radial-gradient(ellipse at 50% 52%, #f3e2be, #d8ba82 80%); }
+    .art-plant { background: radial-gradient(ellipse at 50% 52%, #d8e5d4, #a9bea4 80%); }
 
     .art-label {
       position: absolute;
@@ -502,6 +507,7 @@
     }
 
     .nav-item svg { width: 20px; height: 20px; }
+    .nav-cart-icon { display: grid; position: relative; place-items: center; }
     .nav-item[aria-current="page"] { color: var(--terracotta-dark); font-weight: 700; }
 
     .toast {
@@ -584,6 +590,7 @@
     @media (max-width: 760px) {
       .app-shell { max-width: 560px; padding: 0 18px 95px; }
       .topbar { height: 68px; }
+      .desktop-cart-button { display: none; }
       .brand-caption { font-size: 8px; letter-spacing: .45px; white-space: nowrap; }
       main { padding-top: 20px; }
       .hero { min-height: 193px; }
@@ -632,17 +639,16 @@
             <circle cx="12" cy="8" r="3.3"/><path d="M5.5 20c.5-3.5 2.7-5.3 6.5-5.3s6 1.8 6.5 5.3"/>
           </svg>
         </button>
-        <button class="icon-button" type="button" data-action="cart" aria-label="Sacola de compras">
+        <button class="icon-button desktop-cart-button" type="button" data-action="cart" aria-label="Sacola de compras">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M5 8h14l1.2 12H3.8L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/>
           </svg>
-          <span class="cart-count" id="cart-count">0</span>
+          <span class="cart-count" id="desktop-cart-count">0</span>
         </button>
       </div>
     </header>
 
     <main>
-      <p class="welcome">Olá, <strong id="welcome-name">que bom ter você por aqui.</strong></p>
       <div class="search-wrap">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
           <circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/>
@@ -667,7 +673,7 @@
         <div class="section-heading">
           <div>
             <h2 id="products-title">Para você</h2>
-            <p>Seleção demonstrativa de seis produtos · fotos via Pexels · prazos de produção ilustrativos.</p>
+            <p>13 produtos demonstrativos em diferentes categorias · fotos via Pexels · prazos ilustrativos.</p>
           </div>
         </div>
         <div class="product-grid" id="product-grid" aria-live="polite"></div>
@@ -691,13 +697,16 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 10.5 8.5-7 8.5 7v9a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 3.5 19.5v-9Z"/><path d="M9 21v-7h6v7"/></svg>
       <span>Início</span>
     </button>
-    <button class="nav-item" type="button" data-action="search">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg>
-      <span>Buscar</span>
-    </button>
     <button class="nav-item" type="button" data-action="favorites">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 8.8c0 5-8.5 10-8.5 10s-8.5-5-8.5-10a4.3 4.3 0 0 1 8.5-1 4.3 4.3 0 0 1 8.5 1Z"/></svg>
       <span>Salvos</span>
+    </button>
+    <button class="nav-item" type="button" data-action="cart" aria-label="Sacola de compras">
+      <span class="nav-cart-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1.2 12H3.8L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
+        <span class="cart-count" id="cart-count">0</span>
+      </span>
+      <span>Sacola</span>
     </button>
     <button class="nav-item" type="button" data-action="profile" data-account-trigger aria-haspopup="menu" aria-expanded="false" aria-controls="account-menu">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.3"/><path d="M5.5 20c.5-3.5 2.7-5.3 6.5-5.3s6 1.8 6.5 5.3"/></svg>
@@ -735,7 +744,14 @@
         { id: "vela", name: "Vela botânica de lavanda", maker: "Caio Nascimento · Curitiba, PR", price: 56, productionTime: "2 a 3 dias úteis", category: "Velas & aromas", art: "art-candle", image: "https://images.pexels.com/photos/39277498/pexels-photo-39277498.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Velas aromáticas de lavanda com flores artificiais", photoPage: "https://www.pexels.com/photo/lavender-themed-aromatherapy-candle-arrangement-39277498/", photoAuthor: "Tamanna Rumee", label: "Feito em pequenos lotes", description: "Vela artesanal de cera vegetal com aroma suave de lavanda, produzida em pequenos lotes." },
         { id: "brincos", name: "Brincos Folha dourada", maker: "Lia Martins · Salvador, BA", price: 72, productionTime: "3 a 5 dias úteis", category: "Acessórios", art: "art-jewelry", image: "https://images.pexels.com/photos/33737455/pexels-photo-33737455.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Brincos artesanais em exposição sobre tecido escuro", photoPage: "https://www.pexels.com/photo/handcrafted-bohemian-earrings-display-on-black-velvet-33737455/", photoAuthor: "Engin Akyurt", label: "Design autoral", description: "Brincos leves com desenho inspirado nas formas da natureza, finalizados à mão." },
         { id: "caderno", name: "Caderno artesanal Botânica", maker: "Fernanda Souza · Campinas, SP", price: 64, productionTime: "3 a 5 dias úteis", category: "Papelaria", art: "art-paper", image: "https://images.pexels.com/photos/7657386/pexels-photo-7657386.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Caderno aberto com caneta e carimbo de madeira", photoPage: "https://www.pexels.com/photo/close-up-shot-of-a-ballpen-on-a-notebook-7657386/", photoAuthor: "Cup of Couple", label: "Feito à mão", description: "Caderno artesanal com capa ilustrada, encadernação manual e papel de alta gramatura." },
-        { id: "manta", name: "Manta de algodão Raízes", maker: "Caio Nascimento · Curitiba, PR", price: 219, productionTime: "10 a 15 dias úteis", category: "Casa & decoração", art: "art-textile", image: "https://images.pexels.com/photos/29610590/pexels-photo-29610590.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Detalhe de tecido bege com textura e franjas", photoPage: "https://www.pexels.com/photo/close-up-of-soft-beige-textile-with-fringes-29610590/", photoAuthor: "Wolf Art", label: "Feito sob encomenda", description: "Manta de algodão produzida em tear manual. Cores e pequenos detalhes podem variar de uma peça para outra." }
+        { id: "manta", name: "Manta de algodão Raízes", maker: "Caio Nascimento · Curitiba, PR", price: 219, productionTime: "10 a 15 dias úteis", category: "Casa & decoração", art: "art-textile", image: "https://images.pexels.com/photos/29610590/pexels-photo-29610590.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Detalhe de tecido bege com textura e franjas", photoPage: "https://www.pexels.com/photo/close-up-of-soft-beige-textile-with-fringes-29610590/", photoAuthor: "Wolf Art", label: "Feito sob encomenda", description: "Manta de algodão produzida em tear manual. Cores e pequenos detalhes podem variar de uma peça para outra." },
+        { id: "sabonete", name: "Kit de sabonetes botânicos", maker: "Camila Prado · Florianópolis, SC", price: 42, productionTime: "3 a 5 dias úteis", category: "Autocuidado", art: "art-selfcare", image: "https://images.pexels.com/photos/6621470/pexels-photo-6621470.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Sabonetes artesanais alinhados sobre uma superfície clara", photoPage: "https://www.pexels.com/photo/photo-of-bar-soaps-on-white-surface-6621470/", photoAuthor: "Gabby K", label: "Feito em pequenos lotes", description: "Kit demonstrativo de sabonetes artesanais com ingredientes botânicos e aromas suaves." },
+        { id: "gravura", name: "Conjunto de gravuras botânicas", maker: "Joana Ribeiro · São Paulo, SP", price: 95, productionTime: "5 a 7 dias úteis", category: "Arte & ilustração", art: "art-print", image: "https://images.pexels.com/photos/39654138/pexels-photo-39654138.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Gravuras emolduradas expostas em uma feira de arte", photoPage: "https://www.pexels.com/photo/framed-prints-pricing-display-at-art-fair-39654138/", photoAuthor: "Eddie O", label: "Arte autoral", description: "Conjunto demonstrativo de gravuras inspiradas em folhas e formas da natureza, impressas em papel de alta gramatura." },
+        { id: "brinquedo", name: "Animais de madeira coloridos", maker: "Pedro Alves · Belo Horizonte, MG", price: 79.9, productionTime: "5 a 7 dias úteis", category: "Brinquedos", art: "art-wood", image: "https://images.pexels.com/photos/3663060/pexels-photo-3663060.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Pequenas figuras de animais esculpidas em madeira", photoPage: "https://www.pexels.com/photo/brown-wooden-animal-figurines-on-white-table-3663060/", photoAuthor: "cottonbro studio", label: "Feito à mão", description: "Brinquedo demonstrativo feito em madeira, com formas simples e acabamento manual para brincadeiras criativas." },
+        { id: "amigurumi", name: "Amigurumi Bichinho do bosque", maker: "Bianca Costa · Recife, PE", price: 89, productionTime: "7 a 10 dias úteis", category: "Brinquedos", art: "art-plush", image: "https://images.pexels.com/photos/39342612/pexels-photo-39342612.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Bichinhos coloridos feitos de crochê", photoPage: "https://www.pexels.com/photo/colorful-handmade-crochet-animal-toys-39342612/", photoAuthor: "Valentin Ivantsov", label: "Feito à mão", description: "Bichinho de amigurumi feito em crochê, com enchimento macio e detalhes bordados." },
+        { id: "bandana", name: "Bandana pet Jardim", maker: "Marina Lopes · Niterói, RJ", price: 38, productionTime: "2 a 3 dias úteis", category: "Pets", art: "art-pet", image: "https://images.pexels.com/photos/16282805/pexels-photo-16282805.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Cachorro usando uma bandana estampada", photoPage: "https://www.pexels.com/photo/portrait-of-a-brown-dog-wearing-a-bandana-16282805/", photoAuthor: "MS J Pereira", label: "Feito sob encomenda", description: "Bandana demonstrativa costurada à mão, com estampa floral e tamanhos ajustáveis para pets." },
+        { id: "geleia", name: "Geleia artesanal de frutas vermelhas", maker: "Ana Beatriz Ferreira · Belo Horizonte, MG", price: 32, productionTime: "3 a 5 dias úteis", category: "Gastronomia", art: "art-food", image: "https://images.pexels.com/photos/7586251/pexels-photo-7586251.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Potes de geleia artesanal cobertos com papel kraft", photoPage: "https://www.pexels.com/photo/stacked-jams-covered-in-kraft-paper-7586251/", photoAuthor: "Liana Horodetska", label: "Produção artesanal", description: "Geleia demonstrativa de frutas vermelhas preparada em pequenos lotes e embalada em pote de vidro." },
+        { id: "suporte-macrame", name: "Suporte de macramê para plantas", maker: "Renata Lima · Brasília, DF", price: 69, productionTime: "5 a 7 dias úteis", category: "Jardim & plantas", art: "art-plant", image: "https://images.pexels.com/photos/30684650/pexels-photo-30684650.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Plantas em suportes suspensos de macramê", photoPage: "https://www.pexels.com/photo/hanging-potted-indoor-plants-in-macrame-holders-30684650/", photoAuthor: "Diana Reyes", label: "Feito à mão", description: "Suporte artesanal trançado em macramê para valorizar plantas em ambientes internos." }
       ];
 
       const productGrid = document.getElementById("product-grid");
@@ -771,7 +787,9 @@
         const count = Object.values(cartItems).reduce((total, item) => {
           return total + (typeof item === "number" ? item : item.quantity);
         }, 0);
-        document.getElementById("cart-count").textContent = String(count);
+        document.querySelectorAll(".cart-count").forEach((badge) => {
+          badge.textContent = String(count);
+        });
       }
 
       function getSessionShippingQuote() {
@@ -891,7 +909,6 @@
       }
 
       function renderAccount() {
-        document.getElementById("welcome-name").textContent = accountName || "que bom ter você por aqui.";
         document.querySelectorAll("[data-account-trigger]").forEach((trigger) => {
           if (trigger.classList.contains("icon-button")) {
             trigger.setAttribute("aria-label", accountName ? `Conta de ${accountName}` : "Minha conta");
@@ -958,10 +975,6 @@
           renderProducts(true);
           updateNavigation("home");
           window.scrollTo({ top: 0, behavior: "smooth" });
-        } else if (action === "search") {
-          updateNavigation("search");
-          searchInput.focus();
-          searchInput.scrollIntoView({ behavior: "smooth", block: "center" });
         } else if (action === "favorites") {
           favoritesOnly = true;
           searchInput.value = "";
