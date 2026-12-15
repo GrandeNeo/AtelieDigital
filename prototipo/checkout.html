@@ -69,7 +69,6 @@
     .pix-code, .installment-select { width: 100%; min-height: 43px; padding: 10px 11px; border: 1px solid #e4ded3; border-radius: 9px; color: var(--ink); background: white; font: inherit; font-size: 12px; }
     .pix-code { min-height: 65px; resize: vertical; font-family: Consolas, monospace; font-size: 11px; line-height: 1.45; }
     .payment-help { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
-    .payment-total { margin: 0; color: var(--olive); font-size: 12px; font-weight: 700; line-height: 1.5; }
     .primary-button, .secondary-button { width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: center; padding: 0 14px; border-radius: 10px; cursor: pointer; font-size: 12px; font-weight: 700; text-decoration: none; }
     .primary-button { border: 0; color: white; background: var(--terracotta); }
     .primary-button:hover { background: var(--terracotta-dark); }
@@ -156,13 +155,12 @@
             <div class="payment-panel" id="card-panel" hidden>
               <label for="installments">Quantidade de parcelas</label>
               <select class="installment-select" id="installments">
-                <option value="1">1 parcela</option>
-                <option value="2">2 parcelas</option>
-                <option value="3">3 parcelas</option>
-                <option value="4">4 parcelas</option>
-                <option value="5">5 parcelas</option>
+                <option value="1">1x</option>
+                <option value="2">2x</option>
+                <option value="3">3x</option>
+                <option value="4">4x</option>
+                <option value="5">5x</option>
               </select>
-              <p class="payment-total" id="card-payment-total"></p>
               <p class="payment-help">Taxa demonstrativa de 1% por parcela selecionada, até 5%. Não há cobrança real.</p>
               <button class="primary-button" id="confirm-card" type="button">Confirmar pagamento demonstrativo</button>
             </div>
@@ -202,7 +200,6 @@
       const pixPanel = document.getElementById("pix-panel");
       const cardPanel = document.getElementById("card-panel");
       const installmentSelect = document.getElementById("installments");
-      const cardPaymentTotal = document.getElementById("card-payment-total");
       const pixCode = document.getElementById("pix-code");
       const pixError = document.getElementById("pix-error");
       const successDialog = document.getElementById("success-dialog");
@@ -287,6 +284,7 @@
       const productsTotal = entries.reduce((sum, entry) => sum + entry.product.price * entry.item.quantity, 0);
       const shippingTotal = entries.reduce((sum, entry) => sum + entry.item.shipping.amount, 0);
       const baseTotal = productsTotal + shippingTotal;
+      const baseTotalCents = Math.round(baseTotal * 100);
 
       document.getElementById("account-label").textContent = `Olá, ${accountName}`;
       subtotalElement.textContent = currency.format(productsTotal);
@@ -314,23 +312,19 @@
       function updateTotals() {
         const installments = Number(installmentSelect.value);
         const feeRate = installments;
-        const chargedTotal = Math.round(baseTotal * (1 + feeRate / 100) * 100) / 100;
-        const fee = Number((chargedTotal - baseTotal).toFixed(2));
-        const totalCents = Math.round(chargedTotal * 100);
-        const installmentCents = Math.floor(totalCents / installments);
-        const higherInstallmentCount = totalCents % installments;
-        const installmentBreakdown = [];
-        if (higherInstallmentCount > 0) {
-          installmentBreakdown.push(`${higherInstallmentCount}x de ${currency.format((installmentCents + 1) / 100)}`);
-        }
-        if (installments - higherInstallmentCount > 0) {
-          installmentBreakdown.push(`${installments - higherInstallmentCount}x de ${currency.format(installmentCents / 100)}`);
-        }
+        const installmentCents = Math.floor(baseTotalCents * (100 + feeRate) / (100 * installments));
+        const chargedTotal = installmentCents * installments / 100;
+        const fee = (installmentCents * installments - baseTotalCents) / 100;
         installmentFeeElement.textContent = currency.format(fee);
         installmentFeeRow.hidden = cardPanel.hidden;
         totalElement.textContent = currency.format(cardPanel.hidden ? baseTotal : chargedTotal);
-        cardPaymentTotal.textContent = `${installmentBreakdown.join(" + ")} · taxa demonstrativa de ${feeRate}% · total ${currency.format(chargedTotal)}.`;
       }
+
+      Array.from(installmentSelect.options).forEach((option) => {
+        const installments = Number(option.value);
+        const installmentCents = Math.floor(baseTotalCents * (100 + installments) / (100 * installments));
+        option.textContent = `${installments}x de ${currency.format(installmentCents / 100)}`;
+      });
 
       document.querySelectorAll('input[name="payment-method"]').forEach((input) => {
         input.addEventListener("change", () => {
