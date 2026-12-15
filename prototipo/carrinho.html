@@ -99,11 +99,6 @@
     .empty-state h2 { margin: 0; font: 400 23px/1.1 var(--serif); }
     .empty-state p { margin: 8px 0 18px; color: var(--muted); font-size: 12px; }
     .empty-state .continue-button { width: auto; min-width: 180px; margin: 0 auto; padding: 0 16px; }
-    .checkout-dialog { width: min(390px, calc(100% - 32px)); padding: 25px; border: 1px solid var(--line); border-radius: 18px; color: var(--ink); background: var(--surface); box-shadow: 0 16px 55px rgba(37, 31, 24, .2); }
-    .checkout-dialog::backdrop { background: rgba(38, 35, 29, .45); backdrop-filter: blur(3px); }
-    .checkout-dialog h2 { margin: 0 0 8px; font: 400 25px/1.1 var(--serif); }
-    .checkout-dialog p { margin: 0 0 18px; color: var(--muted); font-size: 12px; line-height: 1.55; }
-    .checkout-dialog button { min-height: 40px; padding: 0 15px; border: 0; border-radius: 9px; color: white; background: var(--terracotta); cursor: pointer; font-size: 12px; font-weight: 650; }
     .shipping-dialog { width: min(390px, calc(100% - 32px)); padding: 25px; border: 1px solid var(--line); border-radius: 18px; color: var(--ink); background: var(--surface); box-shadow: 0 16px 55px rgba(37, 31, 24, .2); }
     .shipping-dialog::backdrop { background: rgba(38, 35, 29, .45); backdrop-filter: blur(3px); }
     .shipping-dialog h2 { margin: 0 34px 8px 0; font: 400 25px/1.1 var(--serif); }
@@ -209,12 +204,6 @@
     </form>
   </dialog>
 
-  <dialog class="checkout-dialog" id="checkout-dialog" aria-labelledby="checkout-title">
-    <h2 id="checkout-title">Pedido demonstrativo</h2>
-    <p>Esta etapa representa a confirmação da compra no protótipo. Nenhum pagamento ou pedido real será realizado.</p>
-    <form method="dialog"><button type="submit">Entendi</button></form>
-  </dialog>
-
   <script>
     (() => {
       const products = [
@@ -234,7 +223,6 @@
       const shippingForm = document.getElementById("shipping-form");
       const shippingCep = document.getElementById("shipping-cep");
       const purchaseButton = document.getElementById("purchase-button");
-      const dialog = document.getElementById("checkout-dialog");
       const accountTrigger = document.getElementById("account-trigger");
       const accountMenu = document.getElementById("account-menu");
       const accountMenuAction = document.getElementById("account-menu-action");
@@ -246,6 +234,7 @@
       const sessionCepValue = "06753-440";
       const cart = JSON.parse(localStorage.getItem("atelie-digital-cart") || "{}");
       let accountName = localStorage.getItem("atelie-digital-user") || "";
+      let checkoutRequested = false;
       let toastTimer;
 
       Object.keys(cart).forEach((id) => {
@@ -423,7 +412,13 @@
 
       purchaseButton.addEventListener("click", () => {
         if (!Object.values(cart).some((item) => item.quantity > 0)) return;
-        dialog.showModal();
+        if (!accountName) {
+          checkoutRequested = true;
+          openAccountDialog();
+          return;
+        }
+        applySessionShipping();
+        window.location.href = "checkout.html";
       });
 
       shippingEstimateTrigger.addEventListener("click", () => {
@@ -487,10 +482,16 @@
         localStorage.setItem("atelie-digital-user", name);
         localStorage.setItem("atelie-digital-cep", sessionCepValue);
         accountLoginPassword.value = "";
+        const shouldContinueToCheckout = checkoutRequested;
+        checkoutRequested = false;
         updateAccountMenu();
         const shippingUpdated = applySessionShipping();
         renderCart();
         accountDialog.close();
+        if (shouldContinueToCheckout) {
+          window.location.href = "checkout.html";
+          return;
+        }
         announce(shippingUpdated
           ? `Olá, ${name}! O frete dos itens da sacola foi calculado.`
           : `Olá, ${name}! Você entrou na sua conta.`);
