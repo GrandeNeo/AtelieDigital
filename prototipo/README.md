@@ -6,7 +6,7 @@ Protótipo mobile navegável do Ateliê Digital. A página principal usa um feed
 
 Abra o [menu principal](https://GrandeNeo.github.io/AtelieDigital/). A página de detalhe, a sacola e a finalização demonstrativa estão conectadas ao fluxo principal.
 
-O site é público; apenas a etapa demonstrativa de checkout solicita um login fictício. Imagens são ilustrativas e carregadas do Pexels. O frete e a finalização da compra são demonstrações, sem consulta a transportadoras ou pagamento real. O feed repete a seleção atual de seis produtos para simular carregamento infinito.
+O site é público; apenas a etapa demonstrativa de checkout solicita um login fictício. Os 13 produtos, artesãos, preços e prazos são demonstrativos; as imagens ilustrativas são carregadas do Pexels. O frete e a finalização da compra são demonstrações, sem consulta a transportadoras ou pagamento real. O feed repete a seleção atual de 13 produtos para simular carregamento infinito.
 
 ## Abrir os modelos
 
