@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbf8f2">
+  <title>Finalizar compra — Ateliê Digital</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #292a25;
+      --muted: #77776d;
+      --paper: #fbf8f2;
+      --surface: #fffefa;
+      --line: #e9e4da;
+      --terracotta: #bb6248;
+      --terracotta-dark: #954a36;
+      --olive: #65704d;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: "Segoe UI", Arial, sans-serif;
+      font-family: var(--sans);
+      color: var(--ink);
+      background: var(--paper);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: radial-gradient(ellipse at 2% 2%, rgba(234, 215, 187, .22), transparent 30rem), var(--paper); }
+    button, a, input, select, textarea { font: inherit; -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #d39270; outline-offset: 3px; }
+    .app-shell { max-width: 920px; margin: 0 auto; padding: 0 24px 48px; }
+    .topbar { height: 76px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(219, 211, 199, .72); }
+    .brand { display: inline-flex; gap: 10px; align-items: center; color: inherit; text-decoration: none; }
+    .brand-mark { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 14px 14px 14px 5px; color: white; background: var(--terracotta); box-shadow: 0 4px 12px rgba(145, 75, 52, .16); }
+    .brand-mark svg { width: 23px; height: 23px; }
+    .brand-name { font: 600 19px/1 var(--serif); letter-spacing: -.5px; }
+    .brand-caption { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; letter-spacing: .9px; text-transform: uppercase; }
+    .account-label { color: var(--muted); font-size: 12px; }
+    main { padding-top: 27px; }
+    .eyebrow { margin: 0 0 8px; color: var(--olive); font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
+    h1 { margin: 0; font: 400 clamp(30px, 5vw, 40px)/1.1 var(--serif); letter-spacing: -.5px; }
+    .intro { margin: 8px 0 20px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .demo-notice { margin: 0 0 20px; padding: 12px 14px; border: 1px solid #e8cbbd; border-radius: 12px; color: #784432; background: #fff5ec; font-size: 11px; line-height: 1.5; }
+    .checkout-layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 20px; align-items: start; }
+    .order-items, .checkout-panel { display: grid; gap: 12px; }
+    .order-item, .panel-card { padding: 17px; border: 1px solid #eee8df; border-radius: 16px; background: var(--surface); box-shadow: 0 4px 16px rgba(68, 51, 35, .03); }
+    .order-item h2, .panel-card h2 { margin: 0 0 13px; font: 400 20px/1.15 var(--serif); }
+    .order-item-head { display: flex; justify-content: space-between; gap: 12px; }
+    .order-item-name { margin: 0; font-size: 13px; font-weight: 700; line-height: 1.4; }
+    .order-item-maker { margin: 4px 0 12px; color: var(--muted); font-size: 10px; }
+    .order-item-price { margin: 0; color: var(--terracotta-dark); font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .item-timelines { display: grid; gap: 7px; padding-top: 11px; border-top: 1px solid var(--line); }
+    .timeline-row { display: flex; justify-content: space-between; gap: 12px; color: #57574f; font-size: 11px; line-height: 1.45; }
+    .timeline-row strong { color: var(--ink); text-align: right; }
+    .summary-rows { display: grid; gap: 10px; }
+    .summary-row { display: flex; justify-content: space-between; gap: 12px; color: #57574f; font-size: 12px; }
+    .summary-row[hidden] { display: none; }
+    .summary-total { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 15px; font-weight: 750; }
+    .summary-note { margin: 10px 0 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .payment-options { display: grid; gap: 9px; margin: 0 0 15px; padding: 0; border: 0; }
+    .payment-option { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 12px; border: 1px solid var(--line); border-radius: 11px; background: white; cursor: pointer; font-size: 12px; font-weight: 650; }
+    .payment-option:has(input:checked) { border-color: #c98267; background: #fff8f3; }
+    .payment-option input { accent-color: var(--terracotta); }
+    .payment-option span:last-child { margin-left: auto; color: var(--muted); font-size: 10px; font-weight: 400; }
+    .payment-panel[hidden] { display: none; }
+    .payment-panel { display: grid; gap: 9px; }
+    .payment-panel label { font-size: 11px; font-weight: 650; }
+    .pix-code, .installment-select { width: 100%; min-height: 43px; padding: 10px 11px; border: 1px solid #e4ded3; border-radius: 9px; color: var(--ink); background: white; font: inherit; font-size: 12px; }
+    .pix-code { min-height: 65px; resize: vertical; font-family: Consolas, monospace; font-size: 11px; line-height: 1.45; }
+    .payment-help { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .primary-button, .secondary-button { width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: center; padding: 0 14px; border-radius: 10px; cursor: pointer; font-size: 12px; font-weight: 700; text-decoration: none; }
+    .primary-button { border: 0; color: white; background: var(--terracotta); }
+    .primary-button:hover { background: var(--terracotta-dark); }
+    .secondary-button { border: 1px solid #e8cbbd; color: var(--terracotta-dark); background: #fff9f3; }
+    .error-message { min-height: 0; margin: 0; color: #a44037; font-size: 11px; line-height: 1.45; }
+    .error-message:empty { display: none; }
+    .success-dialog { width: min(420px, calc(100% - 32px)); padding: 26px; border: 1px solid var(--line); border-radius: 19px; color: var(--ink); background: var(--surface); box-shadow: 0 16px 55px rgba(37, 31, 24, .2); }
+    .success-dialog::backdrop { background: rgba(38, 35, 29, .48); backdrop-filter: blur(3px); }
+    .success-dialog h2 { margin: 0 0 10px; font: 400 27px/1.12 var(--serif); }
+    .success-dialog p { margin: 0 0 13px; color: #57574f; font-size: 12px; line-height: 1.6; }
+    .success-dialog .demo-warning { color: #8c4c35; font-weight: 700; }
+    .visually-hidden { width: 1px; height: 1px; position: absolute; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+    @media (max-width: 760px) {
+      .app-shell { max-width: 600px; padding: 0 18px 34px; }
+      .topbar { height: 68px; }
+      .brand-caption { font-size: 8px; letter-spacing: .45px; white-space: nowrap; }
+      main { padding-top: 22px; }
+      .checkout-layout { grid-template-columns: 1fr; gap: 14px; }
+      .checkout-panel { order: -1; }
+    }
+    @media (max-width: 430px) {
+      .app-shell { padding-right: 14px; padding-left: 14px; }
+      .order-item, .panel-card { padding: 14px; }
+      .account-label { max-width: 125px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="Ateliê Digital, início">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c2.4 3.1 3.8 5.4 3.8 7.3a3.8 3.8 0 1 1-7.6 0c0-1.9 1.4-4.2 3.8-7.3Z"/><path d="M5.2 15.1c1.8-1 3.1-1 4.1-.1m5.4 0c1-.9 2.3-.9 4.1.1M7.1 19.7h9.8"/></svg>
+        </span>
+        <span><span class="brand-name">Ateliê Digital</span><span class="brand-caption">feito por mãos brasileiras</span></span>
+      </a>
+      <span class="account-label" id="account-label"></span>
+    </header>
+
+    <main>
+      <p class="eyebrow">Quase lá</p>
+      <h1>Revise e finalize seu pedido</h1>
+      <p class="intro">Confira os valores, os prazos e escolha como deseja concluir esta demonstração.</p>
+      <p class="demo-notice">Protótipo demonstrativo: valores, prazos, código PIX e pagamento são fictícios. Nenhum pagamento ou pedido real será realizado.</p>
+      <div class="checkout-layout">
+        <section class="order-items" id="order-items" aria-label="Itens e prazos do pedido"></section>
+
+        <aside class="checkout-panel">
+          <section class="panel-card" aria-labelledby="summary-title">
+            <h2 id="summary-title">Resumo do pedido</h2>
+            <div class="summary-rows">
+              <div class="summary-row"><span>Produtos</span><strong id="subtotal"></strong></div>
+              <div class="summary-row"><span>Frete</span><strong id="shipping-total"></strong></div>
+              <div class="summary-row" id="installment-fee-row" hidden><span>Taxa de parcelamento</span><strong id="installment-fee"></strong></div>
+              <div class="summary-total"><span>Total</span><strong id="total"></strong></div>
+            </div>
+            <p class="summary-note" id="delivery-forecast"></p>
+            <p class="summary-note">Previsão demonstrativa em dias úteis; não considera feriados nem consulta transportadoras.</p>
+          </section>
+
+          <section class="panel-card" aria-labelledby="payment-title">
+            <h2 id="payment-title">Forma de pagamento</h2>
+            <fieldset class="payment-options">
+              <legend class="visually-hidden">Escolha a forma de pagamento</legend>
+              <label class="payment-option">
+                <input type="radio" name="payment-method" value="pix" checked>
+                <span>PIX</span><span>sem taxa</span>
+              </label>
+              <label class="payment-option">
+                <input type="radio" name="payment-method" value="card">
+                <span>Cartão de crédito</span><span>até 5x</span>
+              </label>
+            </fieldset>
+
+            <div class="payment-panel" id="pix-panel">
+              <label for="pix-code">PIX Copia e Cola (código fictício)</label>
+              <textarea class="pix-code" id="pix-code" readonly>PIX-DEMO-NAO-PAGAR-ATELEDIGITAL</textarea>
+              <p class="payment-help">Este código é inválido para pagamento e existe apenas para demonstrar a interface.</p>
+              <p class="error-message" id="pix-error" role="status" aria-live="polite"></p>
+              <button class="primary-button" id="copy-pix" type="button">Copiar PIX e finalizar</button>
+            </div>
+
+            <div class="payment-panel" id="card-panel" hidden>
+              <label for="installments">Quantidade de parcelas</label>
+              <select class="installment-select" id="installments">
+                <option value="1">1x</option>
+                <option value="2">2x</option>
+                <option value="3">3x</option>
+                <option value="4">4x</option>
+                <option value="5">5x</option>
+              </select>
+              <p class="payment-help">Taxa demonstrativa de 1% por parcela selecionada, até 5%. Não há cobrança real.</p>
+              <button class="primary-button" id="confirm-card" type="button">Confirmar pagamento demonstrativo</button>
+            </div>
+          </section>
+          <a class="secondary-button" href="carrinho.html">Voltar à sacola</a>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="success-dialog" id="success-dialog" aria-labelledby="success-title" aria-describedby="success-description">
+    <h2 id="success-title">Compra finalizada com sucesso!</h2>
+    <p id="success-description">Obrigado por conhecer o Ateliê Digital. Sua participação ajuda a testar esta experiência.</p>
+    <p class="demo-warning">Lembrete: isto é um protótipo. Nenhum pagamento foi processado e nenhum pedido real foi criado.</p>
+    <form method="dialog"><button class="primary-button" id="return-home" type="submit">Voltar ao início</button></form>
+  </dialog>
+
+  <script>
+    (() => {
+      const products = {
+        vaso: { name: "Vaso orgânico em cerâmica", maker: "Fernanda Souza · Campinas, SP", price: 89.9, productionMin: 5, productionMax: 7 },
+        bolsa: { name: "Bolsa de crochê Aurora", maker: "Lia Martins · Salvador, BA", price: 148, productionMin: 7, productionMax: 10 },
+        vela: { name: "Vela botânica de lavanda", maker: "Caio Nascimento · Curitiba, PR", price: 56, productionMin: 2, productionMax: 3 },
+        brincos: { name: "Brincos Folha dourada", maker: "Lia Martins · Salvador, BA", price: 72, productionMin: 3, productionMax: 5 },
+        caderno: { name: "Caderno artesanal Botânica", maker: "Fernanda Souza · Campinas, SP", price: 64, productionMin: 3, productionMax: 5 },
+        manta: { name: "Manta de algodão Raízes", maker: "Caio Nascimento · Curitiba, PR", price: 219, productionMin: 10, productionMax: 15 }
+      };
+      const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+      const shortDate = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", year: "numeric" });
+      const orderItems = document.getElementById("order-items");
+      const subtotalElement = document.getElementById("subtotal");
+      const shippingTotalElement = document.getElementById("shipping-total");
+      const installmentFeeRow = document.getElementById("installment-fee-row");
+      const installmentFeeElement = document.getElementById("installment-fee");
+      const totalElement = document.getElementById("total");
+      const deliveryForecast = document.getElementById("delivery-forecast");
+      const pixPanel = document.getElementById("pix-panel");
+      const cardPanel = document.getElementById("card-panel");
+      const installmentSelect = document.getElementById("installments");
+      const pixCode = document.getElementById("pix-code");
+      const pixError = document.getElementById("pix-error");
+      const successDialog = document.getElementById("success-dialog");
+      const accountName = localStorage.getItem("atelie-digital-user") || "";
+      const cart = JSON.parse(localStorage.getItem("atelie-digital-cart") || "{}");
+      const sessionCep = localStorage.getItem("atelie-digital-cep") || "06753-440";
+
+      if (!accountName) {
+        window.location.replace("carrinho.html");
+        return;
+      }
+
+      const entries = Object.entries(cart)
+        .map(([id, storedItem]) => ({
+          id,
+          item: typeof storedItem === "number" ? { quantity: storedItem, shipping: null } : storedItem,
+          product: products[id]
+        }))
+        .filter((entry) => entry.product && entry.item && entry.item.quantity > 0);
+
+      if (!entries.length) {
+        window.location.replace("carrinho.html");
+        return;
+      }
+
+      function quoteShipping(cep) {
+        const digits = cep.replace(/\D/g, "");
+        if (digits.length !== 8) return null;
+        const region = Number(digits[0]);
+        const days = 3 + region;
+        return {
+          cep: `${digits.slice(0, 5)}-${digits.slice(5)}`,
+          amount: Number((12.9 + region * 1.6).toFixed(2)),
+          daysMin: days,
+          daysMax: days + 3
+        };
+      }
+
+      const sessionShipping = quoteShipping(sessionCep);
+      if (!sessionShipping) {
+        window.location.replace("carrinho.html");
+        return;
+      }
+
+      entries.forEach((entry) => {
+        if (!entry.item.shipping) {
+          entry.item.shipping = sessionShipping;
+          cart[entry.id] = entry.item;
+        }
+      });
+      localStorage.setItem("atelie-digital-cart", JSON.stringify(cart));
+
+      function addBusinessDays(startDate, businessDays) {
+        const result = new Date(startDate);
+        result.setHours(12, 0, 0, 0);
+        let daysAdded = 0;
+        while (daysAdded < businessDays) {
+          result.setDate(result.getDate() + 1);
+          if (result.getDay() !== 0 && result.getDay() !== 6) daysAdded += 1;
+        }
+        return result;
+      }
+
+      function formatDateRange(start, end) {
+        if (start.getTime() === end.getTime()) return shortDate.format(start);
+        return `${shortDate.format(start)} a ${shortDate.format(end)}`;
+      }
+
+      function getDeliveryWindow(entry) {
+        const startDate = new Date();
+        return {
+          earliest: addBusinessDays(startDate, entry.product.productionMin + entry.item.shipping.daysMin),
+          latest: addBusinessDays(startDate, entry.product.productionMax + entry.item.shipping.daysMax),
+          totalMin: entry.product.productionMin + entry.item.shipping.daysMin,
+          totalMax: entry.product.productionMax + entry.item.shipping.daysMax
+        };
+      }
+
+      const deliveryWindows = entries.map((entry) => ({ entry, ...getDeliveryWindow(entry) }));
+      const earliestOrderDelivery = new Date(Math.max(...deliveryWindows.map((window) => window.earliest.getTime())));
+      const latestOrderDelivery = new Date(Math.max(...deliveryWindows.map((window) => window.latest.getTime())));
+      const productsTotal = entries.reduce((sum, entry) => sum + entry.product.price * entry.item.quantity, 0);
+      const shippingTotal = entries.reduce((sum, entry) => sum + entry.item.shipping.amount, 0);
+      const baseTotal = productsTotal + shippingTotal;
+      const baseTotalCents = Math.round(baseTotal * 100);
+
+      document.getElementById("account-label").textContent = `Olá, ${accountName}`;
+      subtotalElement.textContent = currency.format(productsTotal);
+      shippingTotalElement.textContent = currency.format(shippingTotal);
+      deliveryForecast.textContent = `Previsão final do pedido: ${formatDateRange(earliestOrderDelivery, latestOrderDelivery)}. Considera a chegada do último item.`;
+
+      orderItems.innerHTML = deliveryWindows.map(({ entry, earliest, latest, totalMin, totalMax }) => `
+        <article class="order-item">
+          <div class="order-item-head">
+            <div>
+              <h2 class="order-item-name">${entry.product.name}</h2>
+              <p class="order-item-maker">${entry.product.maker} · quantidade: ${entry.item.quantity}</p>
+            </div>
+            <p class="order-item-price">${currency.format(entry.product.price * entry.item.quantity)}</p>
+          </div>
+          <div class="item-timelines">
+            <div class="timeline-row"><span>Confecção estimada</span><strong>${entry.product.productionMin} a ${entry.product.productionMax} dias úteis</strong></div>
+            <div class="timeline-row"><span>Entrega após confecção</span><strong>${entry.item.shipping.daysMin} a ${entry.item.shipping.daysMax} dias úteis</strong></div>
+            <div class="timeline-row"><span>Frete estimado</span><strong>${currency.format(entry.item.shipping.amount)}</strong></div>
+            <div class="timeline-row"><span>Previsão deste item</span><strong>${formatDateRange(earliest, latest)}</strong></div>
+            <span class="visually-hidden">${totalMin} a ${totalMax} dias úteis até a entrega.</span>
+          </div>
+        </article>`).join("");
+
+      function updateTotals() {
+        const installments = Number(installmentSelect.value);
+        const feeRate = installments;
+        const installmentCents = Math.floor(baseTotalCents * (100 + feeRate) / (100 * installments));
+        const chargedTotal = installmentCents * installments / 100;
+        const fee = (installmentCents * installments - baseTotalCents) / 100;
+        installmentFeeElement.textContent = currency.format(fee);
+        installmentFeeRow.hidden = cardPanel.hidden;
+        totalElement.textContent = currency.format(cardPanel.hidden ? baseTotal : chargedTotal);
+      }
+
+      Array.from(installmentSelect.options).forEach((option) => {
+        const installments = Number(option.value);
+        const installmentCents = Math.floor(baseTotalCents * (100 + installments) / (100 * installments));
+        option.textContent = `${installments}x de ${currency.format(installmentCents / 100)}`;
+      });
+
+      document.querySelectorAll('input[name="payment-method"]').forEach((input) => {
+        input.addEventListener("change", () => {
+          const isPix = input.value === "pix" && input.checked;
+          if (input.checked) {
+            pixPanel.hidden = !isPix;
+            cardPanel.hidden = isPix;
+            updateTotals();
+          }
+        });
+      });
+      installmentSelect.addEventListener("change", updateTotals);
+      updateTotals();
+
+      function finishPurchase() {
+        localStorage.removeItem("atelie-digital-cart");
+        successDialog.showModal();
+      }
+
+      async function copyPixAndFinish() {
+        pixError.textContent = "";
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(pixCode.value);
+          } else {
+            pixCode.focus();
+            pixCode.select();
+            if (!document.execCommand("copy")) throw new Error("O navegador não permitiu copiar o texto.");
+          }
+        } catch (error) {
+          console.error("Não foi possível copiar o código PIX demonstrativo.", error);
+          pixCode.focus();
+          pixCode.select();
+          pixError.textContent = "Não foi possível copiar automaticamente. O código está selecionado para você copiar manualmente; a sacola não foi limpa.";
+          return;
+        }
+        finishPurchase();
+      }
+
+      document.getElementById("copy-pix").addEventListener("click", copyPixAndFinish);
+      document.getElementById("confirm-card").addEventListener("click", finishPurchase);
+      document.getElementById("return-home").addEventListener("click", (event) => {
+        event.preventDefault();
+        window.location.href = "index.html";
+      });
+      successDialog.addEventListener("cancel", (event) => event.preventDefault());
+    })();
+  </script>
+</body>
+</html>
