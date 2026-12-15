@@ -783,6 +783,10 @@
 
       const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
+      function normalizeSearchText(value) {
+        return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
+      }
+
       function updateCartCount() {
         const count = Object.values(cartItems).reduce((total, item) => {
           return total + (typeof item === "number" ? item : item.quantity);
@@ -831,9 +835,10 @@
       }
 
       function getFilteredProducts() {
-        const query = searchInput.value.trim().toLocaleLowerCase("pt-BR");
+        const query = normalizeSearchText(searchInput.value.trim());
         return products.filter((product) => {
-          const matchesQuery = !query || [product.name, product.maker, product.category].join(" ").toLocaleLowerCase("pt-BR").includes(query);
+          const searchableText = normalizeSearchText([product.name, product.description, product.maker, product.category].join(" "));
+          const matchesQuery = !query || searchableText.includes(query);
           return matchesQuery && (!favoritesOnly || saved.has(product.id));
         });
       }
