@@ -1,0 +1,188 @@
+(() => {
+  const CONSENT_KEY = "atelie-metrics-consent";
+  const SESSION_KEY = "atelie-metrics-session";
+  const ALLOWED_PAGES = new Set(["index.html", "produto-detalhe.html", "carrinho.html", "checkout.html"]);
+  const EVENT_DATA_KEYS = {
+    session_started: [],
+    search_performed: ["resultCount"],
+    product_viewed: ["productId"],
+    product_added_to_cart: ["productId"],
+    shipping_calculated: ["context", "itemCount"],
+    checkout_requested: ["itemCount"],
+    checkout_started: ["itemCount"],
+    demo_checkout_completed: ["itemCount"]
+  };
+  const PRODUCT_IDS = new Set([
+    "vaso",
+    "bolsa",
+    "vela",
+    "brincos",
+    "caderno",
+    "manta",
+    "sabonete",
+    "gravura",
+    "brinquedo",
+    "amigurumi",
+    "bandana",
+    "geleia",
+    "suporte-macrame"
+  ]);
+  const endpoint = getEndpoint();
+  const storageAvailable = checkSessionStorage();
+
+  function getEndpoint() {
+    const configuredEndpoint = window.ATELIE_METRICS_ENDPOINT;
+    if (!configuredEndpoint) return "";
+    try {
+      const url = new URL(configuredEndpoint);
+      if (url.protocol !== "https:"
+          || url.hostname !== "script.google.com"
+          || !/^\/macros\/s\/[^/]+\/exec$/.test(url.pathname)) {
+        throw new Error("Use a URL publicada do Google Apps Script.");
+      }
+      return url.href;
+    } catch (error) {
+      console.error("Endpoint de métricas inválido; a coleta foi desativada.", error);
+      return "";
+    }
+  }
+
+  function checkSessionStorage() {
+    try {
+      window.sessionStorage.setItem("atelie-metrics-storage-check", "1");
+      window.sessionStorage.removeItem("atelie-metrics-storage-check");
+      return true;
+    } catch (error) {
+      console.error("O armazenamento de sessão não está disponível; a coleta foi desativada.", error);
+      return false;
+    }
+  }
+
+  function createUuid() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return window.crypto.randomUUID();
+    }
+    if (!window.crypto || typeof window.crypto.getRandomValues !== "function") {
+      throw new Error("Este navegador não oferece geração segura de identificadores.");
+    }
+    const bytes = new Uint8Array(16);
+    window.crypto.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+  }
+
+  function getSessionId() {
+    let sessionId = window.sessionStorage.getItem(SESSION_KEY);
+    if (!sessionId) {
+      sessionId = createUuid();
+      window.sessionStorage.setItem(SESSION_KEY, sessionId);
+    }
+    return sessionId;
+  }
+
+  function hasExactKeys(value, expectedKeys) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+    const actualKeys = Object.keys(value).sort();
+    const sortedExpectedKeys = expectedKeys.slice().sort();
+    return actualKeys.length === sortedExpectedKeys.length
+      && actualKeys.every((key, index) => key === sortedExpectedKeys[index]);
+  }
+
+  function isIntegerInRange(value, minimum, maximum) {
+    return Number.isInteger(value) && value >= minimum && value <= maximum;
+  }
+
+  function isValidEventData(eventName, data) {
+    const expectedKeys = EVENT_DATA_KEYS[eventName];
+    if (!expectedKeys || !hasExactKeys(data, expectedKeys)) return false;
+    if (eventName === "search_performed") return isIntegerInRange(data.resultCount, 0, 13);
+    if (eventName === "product_viewed" || eventName === "product_added_to_cart") {
+      return PRODUCT_IDS.has(data.productId);
+    }
+    if (eventName === "shipping_calculated") {
+      return (data.context === "product_detail" || data.context === "cart")
+        && isIntegerInRange(data.itemCount, 1, 100);
+    }
+    if (eventName === "checkout_requested"
+        || eventName === "checkout_started"
+        || eventName === "demo_checkout_completed") {
+      return isIntegerInRange(data.itemCount, 1, 100);
+    }
+    return true;
+  }
+
+  function sendEvent(payload) {
+    const body = JSON.stringify(payload);
+    if (navigator.sendBeacon) {
+      const beacon = new Blob([body], { type: "text/plain;charset=UTF-8" });
+      if (navigator.sendBeacon(endpoint, beacon)) return;
+    }
+    fetch(endpoint, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      body: body,
+      keepalive: true
+    }).catch((error) => {
+      console.error("Não foi possível enviar um evento de métricas.", error);
+    });
+  }
+
+  function track(eventName, data) {
+    if (!endpoint || !storageAvailable) return false;
+    if (window.sessionStorage.getItem(CONSENT_KEY) !== "granted") return false;
+    if (!Object.prototype.hasOwnProperty.call(EVENT_DATA_KEYS, eventName)
+        || !isValidEventData(eventName, data)) {
+      console.error("Evento de métricas rejeitado no navegador:", eventName);
+      return false;
+    }
+    const page = window.location.pathname.split("/").pop() || "index.html";
+    if (!ALLOWED_PAGES.has(page)) {
+      console.error("Página de métricas não permitida:", page);
+      return false;
+    }
+
+    try {
+      sendEvent({
+        eventId: createUuid(),
+        sessionId: getSessionId(),
+        event: eventName,
+        page: page,
+        timestamp: new Date().toISOString(),
+        data: data
+      });
+      return true;
+    } catch (error) {
+      console.error("Não foi possível preparar um evento de métricas.", error);
+      return false;
+    }
+  }
+
+  function initializeConsent() {
+    if (!endpoint || !storageAvailable) return;
+    const dialog = document.getElementById("metrics-consent-dialog");
+    if (!dialog || window.sessionStorage.getItem(CONSENT_KEY)) return;
+    const acceptButton = document.getElementById("metrics-consent-accept");
+    const declineButton = document.getElementById("metrics-consent-decline");
+    if (!acceptButton || !declineButton || typeof dialog.showModal !== "function") {
+      console.error("A interface de consentimento das métricas não está disponível.");
+      return;
+    }
+
+    acceptButton.addEventListener("click", () => {
+      window.sessionStorage.setItem(CONSENT_KEY, "granted");
+      dialog.close();
+      track("session_started", {});
+    }, { once: true });
+    declineButton.addEventListener("click", () => {
+      window.sessionStorage.setItem(CONSENT_KEY, "declined");
+      dialog.close();
+    }, { once: true });
+    dialog.showModal();
+  }
+
+  window.AtelieMetrics = Object.freeze({ track: track });
+  initializeConsent();
+})();

@@ -178,6 +178,8 @@
     <form method="dialog"><button class="primary-button" id="return-home" type="submit">Voltar ao início</button></form>
   </dialog>
 
+  <script src="metrics-config.js"></script>
+  <script src="metrics.js"></script>
   <script>
     (() => {
       const products = {
@@ -213,6 +215,7 @@
       const accountName = localStorage.getItem("atelie-digital-user") || "";
       const cart = JSON.parse(localStorage.getItem("atelie-digital-cart") || "{}");
       const sessionCep = localStorage.getItem("atelie-digital-cep") || "06753-440";
+      let purchaseFinished = false;
 
       if (!accountName) {
         window.location.replace("carrinho.html");
@@ -230,6 +233,11 @@
       if (!entries.length) {
         window.location.replace("carrinho.html");
         return;
+      }
+
+      const checkoutItemCount = entries.reduce((count, entry) => count + entry.item.quantity, 0);
+      if (window.AtelieMetrics) {
+        window.AtelieMetrics.track("checkout_started", { itemCount: checkoutItemCount });
       }
 
       function quoteShipping(cep) {
@@ -347,6 +355,11 @@
       updateTotals();
 
       function finishPurchase() {
+        if (purchaseFinished) return;
+        purchaseFinished = true;
+        if (window.AtelieMetrics) {
+          window.AtelieMetrics.track("demo_checkout_completed", { itemCount: checkoutItemCount });
+        }
         localStorage.removeItem("atelie-digital-cart");
         successDialog.showModal();
       }

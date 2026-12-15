@@ -204,6 +204,8 @@
     </form>
   </dialog>
 
+  <script src="metrics-config.js"></script>
+  <script src="metrics.js"></script>
   <script>
     (() => {
       const products = [
@@ -419,6 +421,10 @@
 
       purchaseButton.addEventListener("click", () => {
         if (!Object.values(cart).some((item) => item.quantity > 0)) return;
+        if (window.AtelieMetrics) {
+          const itemCount = Object.values(cart).reduce((count, item) => count + item.quantity, 0);
+          window.AtelieMetrics.track("checkout_requested", { itemCount: itemCount });
+        }
         if (!accountName) {
           checkoutRequested = true;
           openAccountDialog();
@@ -448,7 +454,13 @@
         const shippingUpdated = applySessionShipping(quote.cep);
         renderCart();
         shippingDialog.close();
-        if (shippingUpdated) announce("Frete calculado para todos os itens da sacola.");
+        if (shippingUpdated) {
+          if (event.isTrusted && window.AtelieMetrics) {
+            const itemCount = Object.values(cart).reduce((count, item) => count + item.quantity, 0);
+            window.AtelieMetrics.track("shipping_calculated", { context: "cart", itemCount: itemCount });
+          }
+          announce("Frete calculado para todos os itens da sacola.");
+        }
       });
 
       shippingCep.addEventListener("input", () => shippingCep.setCustomValidity(""));
