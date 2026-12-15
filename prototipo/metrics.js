@@ -1,7 +1,13 @@
 (() => {
   const CONSENT_KEY = "atelie-metrics-consent";
   const SESSION_KEY = "atelie-metrics-session";
-  const ALLOWED_PAGES = new Set(["index.html", "produto-detalhe.html", "carrinho.html", "checkout.html"]);
+  const ALLOWED_PAGES = new Set([
+    "index.html",
+    "produto-detalhe.html",
+    "carrinho.html",
+    "checkout.html",
+    "jornada-vendedor.html"
+  ]);
   const EVENT_DATA_KEYS = {
     session_started: [],
     search_performed: ["resultCount"],
@@ -10,8 +16,22 @@
     shipping_calculated: ["context", "itemCount"],
     checkout_requested: ["itemCount"],
     checkout_started: ["itemCount"],
-    demo_checkout_completed: ["itemCount"]
+    demo_checkout_completed: ["itemCount"],
+    seller_journey_started: [],
+    seller_store_completed: [],
+    seller_product_completed: ["madeToOrder"],
+    seller_plan_selected: ["plan"],
+    seller_contact_wanted: [],
+    seller_contact_declined: [],
+    seller_services_selected: ["serviceIds"],
+    seller_store_viewed: [],
+    seller_product_detail_opened: [],
+    seller_edit_unavailable_clicked: [],
+    seller_new_product_unavailable_clicked: [],
+    seller_sales_panel_opened: [],
+    seller_test_finished: []
   };
+  const SELLER_SERVICE_IDS = new Set(["accounting", "marketing", "courses"]);
   const PRODUCT_IDS = new Set([
     "vaso",
     "bolsa",
@@ -109,6 +129,14 @@
         || eventName === "checkout_started"
         || eventName === "demo_checkout_completed") {
       return isIntegerInRange(data.itemCount, 1, 100);
+    }
+    if (eventName === "seller_product_completed") return typeof data.madeToOrder === "boolean";
+    if (eventName === "seller_plan_selected") return data.plan === "basic" || data.plan === "premium";
+    if (eventName === "seller_services_selected") {
+      return Array.isArray(data.serviceIds)
+        && data.serviceIds.length <= SELLER_SERVICE_IDS.size
+        && new Set(data.serviceIds).size === data.serviceIds.length
+        && data.serviceIds.every((serviceId) => SELLER_SERVICE_IDS.has(serviceId));
     }
     return true;
   }

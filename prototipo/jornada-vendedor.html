@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbf8f2">
+  <title>Jornada do vendedor — Ateliê Digital</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #292a25;
+      --muted: #77776d;
+      --paper: #fbf8f2;
+      --surface: #fffefa;
+      --line: #e9e4da;
+      --terracotta: #bb6248;
+      --terracotta-dark: #954a36;
+      --olive: #65704d;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: "Segoe UI", Arial, sans-serif;
+      font-family: var(--sans);
+      color: var(--ink);
+      background: var(--paper);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: radial-gradient(ellipse at 2% 2%, rgba(234, 215, 187, .22), transparent 30rem), var(--paper); }
+    button, input, textarea, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid #d39270; outline-offset: 3px; }
+    .app-shell { max-width: 760px; margin: 0 auto; padding: 0 22px 112px; }
+    .topbar { height: 72px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(219, 211, 199, .72); }
+    .app-shell.storefront-layout { max-width: 1120px; padding: 0 24px 96px; }
+    .app-shell.storefront-layout .topbar { height: 76px; }
+    .app-shell.storefront-layout main { padding-top: 26px; }
+    .brand { display: inline-flex; gap: 10px; align-items: center; color: inherit; text-decoration: none; }
+    .brand-mark { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 14px 14px 14px 5px; color: white; background: var(--terracotta); box-shadow: 0 4px 12px rgba(145, 75, 52, .16); }
+    .brand-mark svg { width: 23px; height: 23px; }
+    .brand-name { font: 600 19px/1 var(--serif); letter-spacing: -.5px; }
+    .brand-caption { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; letter-spacing: .9px; text-transform: uppercase; }
+    .top-link { color: var(--terracotta-dark); font-size: 12px; text-decoration: none; }
+    .top-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+    main { padding-top: 24px; }
+    h1, h2, h3, p { overflow-wrap: anywhere; }
+    h1 { margin: 0; font: 400 clamp(28px, 5vw, 39px)/1.12 var(--serif); letter-spacing: -.6px; }
+    h2 { margin: 0; font: 400 25px/1.2 var(--serif); }
+    .eyebrow { margin: 0 0 9px; color: var(--olive); font-size: 10px; font-weight: 700; letter-spacing: 1.45px; text-transform: uppercase; }
+    .intro { max-width: 580px; margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .progress-card { margin-bottom: 22px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 254, 250, .8); }
+    .progress-meta { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 9px; color: var(--muted); font-size: 11px; }
+    .progress-meta strong { color: var(--ink); }
+    .progress-track { height: 6px; overflow: hidden; border-radius: 6px; background: #eae5dc; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: var(--terracotta); transition: width .2s ease; }
+    .screen[hidden], [hidden] { display: none !important; }
+    .surface { padding: clamp(20px, 5vw, 32px); border: 1px solid var(--line); border-radius: 20px; background: var(--surface); box-shadow: 0 7px 24px rgba(68, 51, 35, .04); }
+    .welcome { overflow: hidden; position: relative; color: #fffaf1; background: linear-gradient(115deg, #96513f, #bd6b4d 62%, #ce8863); }
+    .welcome::after { width: 230px; height: 230px; position: absolute; top: -90px; right: -56px; border: 1px solid rgba(255, 239, 211, .25); border-radius: 50%; content: ""; pointer-events: none; }
+    .welcome .eyebrow { color: #f3d9c5; }
+    .welcome .intro { position: relative; z-index: 1; max-width: 520px; color: #fae7d8; }
+    .welcome h1 { position: relative; z-index: 1; max-width: 490px; }
+    .welcome .primary-button { position: relative; z-index: 1; margin-top: 22px; color: #58382d; background: #fff7ec; }
+    .welcome .primary-button:hover { background: white; }
+    .benefits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; margin-top: 20px; }
+    .benefit { padding: 14px; border: 1px solid rgba(255, 255, 255, .26); border-radius: 13px; background: rgba(255, 255, 255, .1); }
+    .benefit strong { display: block; font-size: 13px; }
+    .benefit span { display: block; margin-top: 5px; color: #fae7d8; font-size: 11px; line-height: 1.45; }
+    .form-card { margin-top: 18px; }
+    .form-intro { margin: 8px 0 21px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+    .field { min-width: 0; display: grid; gap: 7px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label, .field-label { color: var(--ink); font-size: 12px; font-weight: 650; }
+    .field small, .hint { color: var(--muted); font-size: 10px; line-height: 1.45; }
+    .field input, .field textarea, .field select { width: 100%; min-width: 0; max-width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #e4ded3; border-radius: 10px; color: var(--ink); background: white; font-size: 13px; }
+    .field textarea { min-height: 106px; resize: vertical; line-height: 1.5; }
+    .field input[type="color"] { height: 46px; padding: 5px; cursor: pointer; }
+    .field input[type="file"] { padding: 9px; }
+    .field input::placeholder, .field textarea::placeholder { color: #a19e94; }
+    .field input[aria-invalid="true"] { border-color: #b94d48; }
+    .banner-preview { width: 100%; max-height: 150px; margin-top: 7px; border: 1px solid var(--line); border-radius: 10px; object-fit: cover; }
+    .color-choice-button { width: 100%; min-height: 46px; display: flex; align-items: center; gap: 10px; padding: 8px 11px; border: 1px solid #e4ded3; border-radius: 10px; color: var(--ink); background: white; cursor: pointer; text-align: left; font-size: 12px; }
+    .color-swatch { width: 27px; height: 27px; flex: 0 0 27px; border: 1px solid rgba(0, 0, 0, .15); border-radius: 8px; background: var(--shop-color, #b9654b); }
+    .dimension-list { display: grid; gap: 9px; }
+    .dimension-row { display: grid; grid-template-columns: minmax(92px, 1fr) minmax(100px, 145px) 25px; gap: 8px; align-items: center; }
+    .dimension-row label { color: #55564f; font-size: 11px; }
+    .dimension-row input { width: 100%; min-width: 0; min-height: 42px; padding: 8px 10px; border: 1px solid #e4ded3; border-radius: 9px; color: var(--ink); background: white; font-size: 13px; }
+    .dimension-unit { color: var(--muted); font-size: 10px; }
+    .image-carousel { display: grid; gap: 9px; margin-top: 12px; }
+    .image-carousel-frame { aspect-ratio: 16 / 9; position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #f2e8db; }
+    .image-carousel-frame img { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .image-carousel-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .image-carousel-controls button { width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); background: white; cursor: pointer; font-size: 18px; }
+    .image-carousel-controls span { color: var(--muted); font-size: 11px; }
+    .inline-note { margin: 16px 0 0; padding: 12px 14px; border: 1px solid #e8dfd0; border-radius: 12px; color: #6c5a43; background: #faf4e9; font-size: 11px; line-height: 1.5; }
+    .form-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; }
+    .primary-button, .secondary-button { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 17px; border: 0; border-radius: 11px; cursor: pointer; font-size: 12px; font-weight: 700; text-decoration: none; transition: background .16s ease, transform .16s ease; }
+    .primary-button { color: white; background: var(--terracotta); }
+    .primary-button:hover { transform: translateY(-1px); background: var(--terracotta-dark); }
+    .secondary-button { border: 1px solid var(--line); color: var(--ink); background: var(--surface); }
+    .secondary-button:hover { background: #f7f1e8; }
+    .text-link { color: var(--terracotta-dark); font-size: 12px; text-decoration: none; text-underline-offset: 3px; }
+    .text-link:hover { text-decoration: underline; }
+    .commission-summary { display: grid; gap: 10px; margin: 16px 0 0; padding: 16px; border: 1px solid var(--line); border-radius: 13px; background: #fcfaf5; }
+    .summary-row { display: flex; justify-content: space-between; gap: 12px; color: #55564f; font-size: 12px; }
+    .summary-row.total { padding-top: 10px; border-top: 1px solid var(--line); color: var(--ink); font-size: 14px; font-weight: 700; }
+    .price-note { margin: 9px 0 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
+    .plan-grid, .service-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; margin-top: 20px; }
+    .plan-card { width: 100%; min-height: 100%; position: relative; display: block; padding: 18px; border: 1px solid var(--line); border-radius: 15px; color: var(--ink); background: white; cursor: pointer; text-align: left; transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease; }
+    .plan-card:hover { transform: translateY(-2px); border-color: #c9a18e; }
+    .plan-card.is-selected { border: 2px solid var(--terracotta); padding: 17px; box-shadow: 0 0 0 3px rgba(187, 98, 72, .08); }
+    .plan-card input { width: 18px; height: 18px; position: absolute; top: 17px; right: 17px; accent-color: var(--terracotta); }
+    .plan-card h3, .service-card h3 { margin: 0; font: 600 18px/1.2 var(--serif); }
+    .plan-price { margin: 9px 0 0; color: var(--terracotta-dark); font-size: 15px; font-weight: 750; }
+    .plan-price small { color: var(--muted); font-size: 10px; font-weight: 500; }
+    .plan-card p { margin: 7px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .plan-card ul { display: grid; gap: 8px; margin: 15px 0 0; padding: 0; list-style: none; }
+    .plan-card li { display: flex; gap: 8px; color: #55564f; font-size: 11px; line-height: 1.4; }
+    .plan-card li::before { color: var(--olive); content: "✓"; font-weight: 700; }
+    .selection-hint { min-height: 16px; margin: 12px 0 0; color: var(--terracotta-dark); font-size: 11px; }
+    .contact-input { margin-top: 18px; }
+    .contact-ack { margin-top: 16px; padding: 16px; border: 1px solid #d9e2d0; border-radius: 13px; color: #47543d; background: #f4f7ef; font-size: 12px; line-height: 1.5; }
+    .service-card { display: flex; min-height: 115px; gap: 12px; align-items: flex-start; padding: 17px; border: 1px solid var(--line); border-radius: 14px; color: var(--ink); background: white; cursor: pointer; }
+    .service-card:has(input:checked) { border-color: var(--terracotta); background: #fff8f2; }
+    .service-card input { margin-top: 3px; accent-color: var(--terracotta); }
+    .service-card p { margin: 7px 0 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+    .finish-link { margin-left: auto; }
+    .shop-header { min-height: 250px; position: relative; overflow: hidden; display: flex; align-items: flex-end; padding: clamp(20px, 5vw, 32px); border-radius: 20px; color: white; background: var(--shop-color, #b9654b); isolation: isolate; }
+    .shop-header::after { position: absolute; z-index: -1; inset: 0; background: linear-gradient(0deg, rgba(28, 27, 24, .74), rgba(28, 27, 24, .08) 80%), linear-gradient(115deg, var(--shop-color, #b9654b), transparent 76%); content: ""; }
+    .shop-banner-image { width: 100%; height: 100%; position: absolute; z-index: -2; inset: 0; object-fit: cover; }
+    .shop-copy { max-width: 520px; }
+    .shop-copy .eyebrow { color: #f4ddcb; }
+    .shop-copy h2 { font: 400 24px/1.1 var(--serif); letter-spacing: -.35px; }
+    .shop-copy p:not(.eyebrow) { margin: 9px 0 0; color: #fff3e8; font-size: 13px; line-height: 1.5; }
+    .shop-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; color: #fff5eb; font-size: 10px; }
+    .shop-story-link { display: inline-block; margin-top: 14px; padding: 0; border: 0; color: white; background: transparent; cursor: pointer; font-size: 12px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+    .store-title { max-width: 390px; margin: 0 0 16px; font: 400 clamp(29px, 5vw, 43px)/1.08 var(--serif); letter-spacing: -.8px; }
+    .store-section { margin-top: 22px; }
+    .store-section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+    .store-section-heading h2 { margin: 0; font: 400 24px/1.1 var(--serif); letter-spacing: -.35px; }
+    .store-section-heading p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .store-section-heading > p { margin: 0; }
+    .store-product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; }
+    .seller-product-card { width: 100%; min-width: 0; display: block; overflow: hidden; border: 1px solid #eee8df; border-radius: 17px; color: inherit; background: var(--surface); text-decoration: none; box-shadow: 0 4px 16px rgba(68, 51, 35, .035); transition: transform .2s ease, box-shadow .2s ease; }
+    .seller-product-card:hover { transform: translateY(-3px); box-shadow: 0 9px 24px rgba(68, 51, 35, .09); }
+    .seller-product-card .product-art { height: 174px; min-height: 174px; position: relative; display: grid; place-items: center; overflow: hidden; color: #694b3b; background: linear-gradient(145deg, #f3e5d4, #e1cab3); font-size: 58px; cursor: pointer; }
+    .seller-product-card .product-art::before { position: absolute; z-index: 1; inset: 12px; border: 1px solid rgba(255, 255, 255, .4); border-radius: 50%; content: ""; pointer-events: none; }
+    .seller-product-card .product-art img { width: 100%; height: 100%; min-height: 100%; position: absolute; inset: 0; display: block; object-fit: cover; transition: transform .25s ease; }
+    .seller-product-card:hover .product-photo { transform: scale(1.035); }
+    .seller-product-card .art-label { position: absolute; z-index: 2; bottom: 11px; left: 12px; padding: 5px 8px; border: 1px solid rgba(255, 255, 255, .38); border-radius: 20px; color: #59473a; background: rgba(255, 253, 247, .78); font-size: 9px; font-weight: 650; backdrop-filter: blur(7px); }
+    .seller-product-card .product-info { padding: 11px 12px 12px; }
+    .seller-product-card .product-title { margin: 0; overflow: hidden; font-size: 12px; font-weight: 620; text-overflow: ellipsis; white-space: nowrap; }
+    .seller-product-card .product-maker { margin: 5px 0 9px; overflow: hidden; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .seller-product-card .product-production { margin: 5px 0 0; color: var(--muted); font-size: 9px; line-height: 1.4; }
+    .seller-product-card .product-bottom { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+    .seller-product-card .product-price { font-size: 14px; font-weight: 700; }
+    .seller-card-action { width: 29px; height: 29px; display: grid; flex: 0 0 29px; place-items: center; border: 1px solid #e8cbbd; border-radius: 9px; color: var(--terracotta-dark); background: #fff9f3; }
+    .seller-card-action svg { width: 15px; height: 15px; }
+    .bottom-nav { height: 70px; position: fixed; z-index: 20; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid rgba(219, 211, 199, .85); background: rgba(255, 254, 250, .96); box-shadow: 0 -5px 18px rgba(52, 45, 37, .06); backdrop-filter: blur(14px); }
+    .bottom-nav button, .bottom-nav a { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 0; color: #73736a; background: transparent; cursor: pointer; font-size: 10px; text-decoration: none; }
+    .bottom-nav button:hover, .bottom-nav a:hover { color: var(--terracotta-dark); }
+    .bottom-nav svg { width: 20px; height: 20px; }
+    dialog { width: min(460px, calc(100% - 32px)); max-width: none; padding: 25px; border: 1px solid #eee7dc; border-radius: 19px; color: var(--ink); background: var(--surface); box-shadow: 0 18px 65px rgba(36, 29, 20, .2); }
+    dialog::backdrop { background: rgba(39, 35, 29, .45); backdrop-filter: blur(4px); }
+    dialog h2 { margin: 0 35px 9px 0; font-size: 24px; }
+    dialog p { color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .dialog-close { width: 36px; height: 36px; position: absolute; top: 10px; right: 10px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); background: white; cursor: pointer; font-size: 19px; }
+    .sales-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 17px; }
+    .sales-metric { padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fcfaf5; }
+    .sales-metric span { display: block; color: var(--muted); font-size: 10px; line-height: 1.4; }
+    .sales-metric strong { display: block; margin-top: 7px; font-size: 18px; }
+    .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 17px; }
+    .toast { position: fixed; z-index: 40; right: 16px; bottom: 84px; left: 16px; width: max-content; max-width: calc(100% - 32px); margin: 0 auto; padding: 12px 15px; border-radius: 11px; transform: translateY(8px); opacity: 0; color: white; background: #33352f; box-shadow: 0 8px 25px rgba(33, 30, 25, .18); font-size: 12px; pointer-events: none; transition: opacity .18s ease, transform .18s ease; }
+    .toast.is-visible { transform: translateY(0); opacity: 1; }
+    .metrics-consent { width: min(510px, calc(100% - 32px)); }
+    .metrics-consent h2 { margin-right: 0; font-size: 24px; }
+    .metrics-consent p { font-size: 12px; line-height: 1.6; }
+    .metrics-consent-actions { display: grid; gap: 8px; margin-top: 17px; }
+    .metrics-consent-actions button { min-height: 42px; padding: 9px 12px; border: 0; border-radius: 9px; color: white; background: var(--terracotta); cursor: pointer; font-size: 11px; font-weight: 650; }
+    .metrics-consent-actions button + button { border: 1px solid var(--line); color: var(--ink); background: white; }
+    @media (max-width: 620px) {
+      .app-shell { padding: 0 16px 100px; }
+      .topbar { height: 66px; }
+      main { padding-top: 18px; }
+      .benefits { grid-template-columns: 1fr; }
+      .benefit { padding: 12px; }
+      .benefit span { display: inline; margin-left: 4px; }
+      .form-grid, .plan-grid, .service-grid { grid-template-columns: 1fr; }
+      .form-actions { align-items: stretch; }
+      .form-actions .primary-button, .form-actions .secondary-button { flex: 1; }
+      .shop-header { min-height: 230px; }
+      .store-section-heading { align-items: flex-start; flex-direction: column; }
+    }
+    @media (max-width: 760px) {
+      .app-shell.storefront-layout { max-width: 560px; padding: 0 18px 95px; }
+      .app-shell.storefront-layout .topbar { height: 68px; }
+      .app-shell.storefront-layout main { padding-top: 20px; }
+      .app-shell.storefront-layout .brand-caption { font-size: 8px; letter-spacing: .45px; white-space: nowrap; }
+      .store-title { max-width: min(390px, calc(100% - 44px)); }
+      .store-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+      .store-product-grid .product-art { height: clamp(135px, 41vw, 190px); min-height: 0; }
+      .seller-product-card .product-art { font-size: 72px; }
+    }
+    @media (max-width: 380px) {
+      .app-shell { padding-right: 13px; padding-left: 13px; }
+      .app-shell.storefront-layout { padding-right: 14px; padding-left: 14px; }
+      .brand-caption { font-size: 8px; }
+      .store-title { max-width: 250px; font-size: 29px; }
+      .shop-copy h2, .store-section-heading h2 { font-size: 22px; }
+      .top-link { font-size: 10px; }
+      .form-actions { flex-direction: column-reverse; }
+      .form-actions .primary-button, .form-actions .secondary-button { width: 100%; }
+      .finish-link { margin-left: 0; }
+      .seller-product-card .product-info { padding: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="Ateliê Digital, início">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c2.4 3.1 3.8 5.4 3.8 7.3a3.8 3.8 0 1 1-7.6 0c0-1.9 1.4-4.2 3.8-7.3Z"/><path d="M5.2 15.1c1.8-1 3.1-1 4.1-.1m5.4 0c1-.9 2.3-.9 4.1.1M7.1 19.7h9.8"/></svg>
+        </span>
+        <span><span class="brand-name">Ateliê Digital</span><span class="brand-caption">feito por mãos brasileiras</span></span>
+      </a>
+      <a class="top-link" id="back-to-showcase" href="index.html">Voltar à vitrine</a>
+    </header>
+
+    <main>
+      <div class="progress-card" id="progress-card" hidden>
+        <div class="progress-meta"><strong id="progress-title">Etapa 1 de 6</strong><span id="progress-caption">Conheça a jornada</span></div>
+        <div class="progress-track" role="progressbar" aria-label="Progresso da jornada do vendedor" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <section class="screen" id="screen-welcome">
+        <div class="surface welcome">
+          <p class="eyebrow">Jornada do vendedor</p>
+          <h1>Seu trabalho merece um espaço para crescer.</h1>
+          <p class="intro">Conheça como seria abrir sua loja no Ateliê Digital, apresentar suas peças e encontrar apoio para seguir criando. Este é um protótipo: nenhuma loja ou cobrança real será criada.</p>
+          <div class="benefits" aria-label="Resumo das condições demonstrativas">
+            <div class="benefit"><strong>10% de comissão</strong><span>por venda concluída na plataforma.</span></div>
+            <div class="benefit"><strong>PIX e cartão</strong><span>formas de pagamento demonstrativas para seus clientes.</span></div>
+            <div class="benefit"><strong>Atendimento humano</strong><span>apoio próximo para quem faz acontecer.</span></div>
+          </div>
+          <button class="primary-button" id="start-journey" type="button">Começar minha jornada <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="1" hidden>
+        <div class="surface form-card">
+          <p class="eyebrow">Etapa 1 de 6 · Sua identidade</p>
+          <h1>Vamos conhecer sua loja</h1>
+          <p class="form-intro">Conte um pouco sobre o seu ateliê. Os dados ficam somente nesta aba para montar a prévia; não criaremos uma loja real.</p>
+          <form id="store-form">
+            <div class="form-grid">
+              <div class="field full">
+                <label for="store-name">Nome da loja</label>
+                <input id="store-name" name="name" type="text" maxlength="60" autocomplete="organization" placeholder="Ex.: Raízes da Serra" required>
+              </div>
+              <div class="field full">
+                <label for="store-description">Descrição curta</label>
+                <input id="store-description" name="description" type="text" maxlength="120" placeholder="O que torna seu trabalho especial?" required>
+                <small>Até 120 caracteres; aparecerá no banner da sua loja.</small>
+              </div>
+              <div class="field full">
+                <label for="store-story">A história da sua loja</label>
+                <textarea id="store-story" name="story" maxlength="800" placeholder="Como começou seu trabalho? Quais materiais e inspirações fazem parte dele?" required></textarea>
+              </div>
+              <div class="field">
+                <label for="store-city">Cidade</label>
+                <input id="store-city" name="city" type="text" maxlength="60" autocomplete="address-level2" placeholder="Ex.: São Paulo" required>
+              </div>
+              <div class="field">
+                <label for="store-state">Estado</label>
+                <select id="store-state" name="state" required>
+                  <option value="">Selecione</option>
+                  <option value="AC">AC</option><option value="AL">AL</option><option value="AP">AP</option><option value="AM">AM</option>
+                  <option value="BA">BA</option><option value="CE">CE</option><option value="DF">DF</option><option value="ES">ES</option>
+                  <option value="GO">GO</option><option value="MA">MA</option><option value="MT">MT</option><option value="MS">MS</option>
+                  <option value="MG">MG</option><option value="PA">PA</option><option value="PB">PB</option><option value="PR">PR</option>
+                  <option value="PE">PE</option><option value="PI">PI</option><option value="RJ">RJ</option><option value="RN">RN</option>
+                  <option value="RS">RS</option><option value="RO">RO</option><option value="RR">RR</option><option value="SC">SC</option>
+                  <option value="SP">SP</option><option value="SE">SE</option><option value="TO">TO</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="store-cep">CEP da loja</label>
+                <input id="store-cep" name="cep" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" aria-describedby="cep-help" required>
+                <small id="cep-help">Usado apenas para compor a prévia demonstrativa.</small>
+              </div>
+              <div class="field">
+                <span class="field-label">Cor predominante</span>
+                <button class="color-choice-button" id="open-color-picker" type="button" aria-haspopup="dialog">
+                  <span class="color-swatch" id="store-color-swatch" aria-hidden="true"></span>
+                  <span id="store-color-label">Terracota</span>
+                </button>
+              </div>
+              <div class="field">
+                <label for="store-banner">Banner da loja (opcional)</label>
+                <input id="store-banner" name="banner" type="file" accept="image/*" aria-describedby="banner-help">
+                <small id="banner-help">A imagem será otimizada e salva somente nesta sessão do navegador.</small>
+                <img id="banner-preview" class="banner-preview" alt="Prévia do banner escolhido" hidden>
+              </div>
+            </div>
+            <p class="inline-note">Não informe dados pessoais ou informações confidenciais. O formulário é demonstrativo e não será enviado para a plataforma.</p>
+            <div class="form-actions">
+              <button class="secondary-button" type="button" data-go-back="0">Voltar</button>
+              <button class="primary-button" type="submit">Próxima etapa <span aria-hidden="true">→</span></button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="2" hidden>
+        <div class="surface form-card">
+          <p class="eyebrow">Etapa 2 de 6 · Sua primeira peça</p>
+          <h1>Cadastre um produto</h1>
+          <p class="form-intro">Vamos usar as informações para montar um cartão de produto e mostrar como a comissão aparece para você.</p>
+          <form id="product-form">
+            <div class="form-grid">
+              <div class="field full">
+                <label for="product-title">Título do produto</label>
+                <input id="product-title" name="title" type="text" maxlength="80" placeholder="Ex.: Bolsa de crochê Aurora" required>
+              </div>
+              <div class="field full">
+                <label for="product-description">Descrição</label>
+                <textarea id="product-description" name="description" maxlength="600" placeholder="Conte sobre os materiais, o processo e os detalhes da peça." required></textarea>
+              </div>
+              <div class="field full">
+                <label for="product-images">Imagens do produto (opcional)</label>
+                <input id="product-images" name="images" type="file" accept="image/*" multiple aria-describedby="product-images-help">
+                <small id="product-images-help">Escolha até 2 imagens. Elas serão otimizadas e salvas nesta sessão.</small>
+                <div class="image-carousel" id="product-image-carousel" hidden>
+                  <div class="image-carousel-frame"><img id="product-image-preview" alt="Prévia da imagem do produto"></div>
+                  <div class="image-carousel-controls">
+                    <button id="product-image-previous" type="button" aria-label="Imagem anterior">‹</button>
+                    <span id="product-image-count" aria-live="polite"></span>
+                    <button id="product-image-next" type="button" aria-label="Próxima imagem">›</button>
+                  </div>
+                </div>
+              </div>
+              <div class="field">
+                <label for="product-price">Valor do produto (R$)</label>
+                <input id="product-price" name="price" type="text" maxlength="18" inputmode="decimal" autocomplete="off" placeholder="R$ 0,00" aria-describedby="price-help" required>
+                <small id="price-help">Informe um valor entre R$ 0,01 e R$ 100.000,00.</small>
+              </div>
+              <div class="field">
+                <label for="production-days">Prazo para produção (dias)</label>
+                <input id="production-days" name="productionDays" type="number" min="0" max="365" step="1" inputmode="numeric" value="0" required>
+                <small>Zero dias indica pronta entrega.</small>
+              </div>
+              <div class="field">
+                <label for="product-weight">Peso aproximado (kg)</label>
+                <input id="product-weight" name="weight" type="number" min="0.01" max="1000" step="0.01" inputmode="decimal" placeholder="0,00" required>
+              </div>
+              <div class="field">
+                <span class="field-label">Medidas aproximadas (cm)</span>
+                <div class="dimension-list">
+                  <div class="dimension-row"><label for="product-length">Comprimento</label><input id="product-length" name="length" type="number" min="1" max="300" step="1" inputmode="numeric" required><span class="dimension-unit">cm</span></div>
+                  <div class="dimension-row"><label for="product-width">Largura</label><input id="product-width" name="width" type="number" min="1" max="300" step="1" inputmode="numeric" required><span class="dimension-unit">cm</span></div>
+                  <div class="dimension-row"><label for="product-height">Altura</label><input id="product-height" name="height" type="number" min="1" max="300" step="1" inputmode="numeric" required><span class="dimension-unit">cm</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="commission-summary" aria-live="polite">
+              <div class="summary-row"><span>Valor do produto</span><strong id="summary-price">R$ 0,00</strong></div>
+              <div class="summary-row"><span>Comissão demonstrativa (10%)</span><strong id="summary-fee">R$ 0,00</strong></div>
+              <div class="summary-row total"><span>Você receberia</span><strong id="summary-net">R$ 0,00</strong></div>
+            </div>
+            <p class="price-note">Simulação sem outros custos, impostos ou meios de pagamento; não representa uma oferta comercial real.</p>
+            <div class="form-actions">
+              <button class="secondary-button" type="button" data-go-back="1">Etapa anterior</button>
+              <button class="primary-button" type="submit">Próxima etapa <span aria-hidden="true">→</span></button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="3" hidden>
+        <div class="surface form-card">
+          <p class="eyebrow">Etapa 3 de 6 · Escolha seu plano</p>
+          <h1>Um plano para o seu momento</h1>
+          <p class="form-intro">Compare as opções demonstrativas. Os valores não serão cobrados e a escolha não será enviada para contratação.</p>
+          <div class="plan-grid" role="group" aria-label="Selecione um plano">
+            <label class="plan-card" data-plan-card="basic">
+              <input type="radio" name="plan" value="basic" aria-label="Selecionar plano Básico">
+              <h3>Básico</h3>
+              <div class="plan-price">R$ 30,00 <small>/ mês + 10% por venda</small></div>
+              <p>O essencial para apresentar seu ateliê e começar a vender.</p>
+              <ul>
+                <li>Loja com a sua identidade</li>
+                <li>Peças sob encomenda e personalizadas</li>
+                <li>PIX e cartão para compradores</li>
+                <li>Atendimento humano</li>
+              </ul>
+            </label>
+            <label class="plan-card" data-plan-card="premium">
+              <input type="radio" name="plan" value="premium" aria-label="Selecionar plano Premium">
+              <h3>Premium</h3>
+              <div class="plan-price">R$ 80,00 <small>/ mês + 10% por venda</small></div>
+              <p>Mais visibilidade e recursos para acompanhar o crescimento.</p>
+              <ul>
+                <li>Tudo do Básico</li>
+                <li>Destaque nas buscas</li>
+                <li>Relatório mensal de vendas</li>
+                <li>Desconto em cursos e consultorias</li>
+              </ul>
+            </label>
+          </div>
+          <p class="selection-hint" id="plan-hint" role="status">Selecione um plano para continuar.</p>
+          <div class="form-actions">
+            <button class="secondary-button" type="button" data-go-back="2">Etapa anterior</button>
+            <button class="primary-button" id="plan-next" type="button">Próxima etapa <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="4" hidden>
+        <div class="surface form-card">
+          <p class="eyebrow">Etapa 4 de 6 · Fique por dentro</p>
+          <h1>Quer saber quando lançarmos?</h1>
+          <p class="form-intro">O Ateliê Digital ainda está em processo de lançamento. Se quiser, deixe um WhatsApp ou e-mail fictício para indicar que gostaria de receber novidades.</p>
+          <form id="contact-form">
+            <div class="field contact-input">
+              <label for="contact-value">WhatsApp ou e-mail</label>
+              <input id="contact-value" name="contact" type="text" maxlength="120" autocomplete="off" placeholder="(11) 99999-9999 ou voce@exemplo.com" required>
+            </div>
+            <p class="inline-note">Este protótipo não envia nem guarda seu contato. Use um dado fictício; você também pode continuar sem informar um contato.</p>
+            <div class="form-actions">
+              <button class="primary-button" type="submit">Quero ser contatado(a)</button>
+              <button class="secondary-button" id="contact-skip" type="button">Não quero ser contatado(a)</button>
+            </div>
+          </form>
+          <div class="contact-ack" id="contact-ack" role="status" hidden>
+            Obrigado pelo interesse! Como este é um protótipo, nenhuma comunicação será enviada e o contato digitado não foi armazenado.
+            <div class="dialog-actions"><button class="primary-button" id="contact-continue" type="button">Continuar</button></div>
+          </div>
+          <div class="form-actions">
+            <button class="secondary-button" type="button" data-go-back="3">Etapa anterior</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="5" hidden>
+        <div class="surface form-card">
+          <p class="eyebrow">Etapa 5 de 6 · Apoio para crescer</p>
+          <h1>Você não precisa fazer tudo sozinho</h1>
+          <p class="form-intro">Escolha os serviços que gostaria de conhecer para apoiar o crescimento do seu negócio. A seleção é demonstrativa.</p>
+          <div class="service-grid">
+            <label class="service-card"><input type="checkbox" name="service" value="accounting"><span><h3>Ajuda contábil</h3><p>Orientação para organizar a rotina financeira e entender as obrigações do negócio.</p></span></label>
+            <label class="service-card"><input type="checkbox" name="service" value="marketing"><span><h3>Consultoria de marketing</h3><p>Ideias para contar a história das peças e encontrar seu público.</p></span></label>
+            <label class="service-card"><input type="checkbox" name="service" value="courses"><span><h3>Cursos e capacitação</h3><p>Conteúdos para desenvolver novas habilidades e fortalecer o ateliê.</p></span></label>
+          </div>
+          <p class="selection-hint" id="services-hint" role="status">Você pode selecionar mais de uma opção ou continuar sem selecionar.</p>
+          <div class="form-actions">
+            <button class="secondary-button" type="button" data-go-back="4">Etapa anterior</button>
+            <button class="primary-button" id="show-store" type="button">Mostrar minha loja <span aria-hidden="true">→</span></button>
+          </div>
+          <p style="display:flex;margin:14px 0 0"><a class="text-link finish-link" id="finish-test-before-store" href="index.html">Terminar o teste</a></p>
+        </div>
+      </section>
+
+      <section class="screen" data-screen="6" id="store-screen" hidden>
+        <p class="eyebrow">Etapa 6 de 6 · Sua vitrine</p>
+        <h1 class="store-title">Uma primeira versão da sua loja</h1>
+        <section class="shop-header" id="shop-header" aria-label="Banner da loja">
+          <img class="shop-banner-image" id="shop-banner-image" alt="" hidden>
+          <div class="shop-copy">
+            <p class="eyebrow">Feito por mãos brasileiras</p>
+            <h2 id="shop-name">Nome da loja</h2>
+            <p id="shop-description"></p>
+            <div class="shop-meta"><span id="shop-location"></span><span id="shop-plan"></span></div>
+            <button class="shop-story-link" id="open-history" type="button">Conheça nossa história</button>
+          </div>
+        </section>
+        <section class="store-section" aria-labelledby="shop-products-title">
+          <div class="store-section-heading">
+            <div><h2 id="shop-products-title">Peças feitas com cuidado</h2><p>Seu produto de demonstração</p></div>
+            <p>1 produto</p>
+          </div>
+          <div class="store-product-grid">
+            <a class="seller-product-card" id="seller-product-link" href="produto-detalhe.html?seller=1">
+              <div class="product-art" id="shop-product-art" aria-hidden="true"><span class="art-label">Feito à mão</span>🧶</div>
+              <div class="product-info">
+                <p class="product-title" id="shop-product-title"></p>
+                <p class="product-maker" id="shop-product-description"></p>
+                <p class="product-production" id="shop-product-time"></p>
+                <div class="product-bottom">
+                  <span class="product-price" id="shop-product-price"></span>
+                  <span class="seller-card-action" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></span>
+                </div>
+              </div>
+            </a>
+          </div>
+        </section>
+        <p class="inline-note">Vitrine demonstrativa: nenhuma loja ou produto foi publicado. O plano, os números do painel e as condições são ilustrativos.</p>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" id="seller-bottom-nav" aria-label="Ações da loja" hidden>
+    <button type="button" id="add-product-button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      <span>Novo produto</span>
+    </button>
+    <button type="button" id="sales-panel-button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5m0 14h16"/><path d="m7 15 4-4 3 2 5-6"/></svg>
+      <span>Painel de vendas</span>
+    </button>
+    <a href="index.html" id="finish-test-store">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      <span>Terminar teste</span>
+    </a>
+  </nav>
+
+  <dialog id="history-dialog" aria-labelledby="history-title">
+    <button class="dialog-close" type="button" data-close-dialog="history-dialog" aria-label="Fechar">×</button>
+    <p class="eyebrow">Nossa história</p>
+    <h2 id="history-title"></h2>
+    <p id="history-copy"></p>
+    <div class="dialog-actions"><button class="secondary-button" type="button" data-close-dialog="history-dialog">Fechar</button></div>
+  </dialog>
+
+  <dialog id="color-dialog" aria-labelledby="color-dialog-title">
+    <button class="dialog-close" type="button" data-close-dialog="color-dialog" aria-label="Fechar">×</button>
+    <p class="eyebrow">Identidade da loja</p>
+    <h2 id="color-dialog-title">Escolha uma cor</h2>
+    <p>Selecione a cor predominante da sua vitrine demonstrativa.</p>
+    <div class="field">
+      <label for="store-color">Cor predominante</label>
+      <input id="store-color" name="color" type="color" value="#b9654b">
+    </div>
+    <div class="dialog-actions"><button class="primary-button" id="confirm-color" type="button">Confirmar cor</button></div>
+  </dialog>
+
+  <dialog id="exit-dialog" aria-labelledby="exit-dialog-title">
+    <button class="dialog-close" type="button" data-close-dialog="exit-dialog" aria-label="Fechar">×</button>
+    <p class="eyebrow">Jornada do vendedor</p>
+    <h2 id="exit-dialog-title">Sair da jornada?</h2>
+    <p>Há informações preenchidas nesta prévia. Se sair agora, elas não serão enviadas para a plataforma e a jornada incompleta não será publicada.</p>
+    <div class="dialog-actions">
+      <button class="secondary-button" type="button" data-close-dialog="exit-dialog">Continuar preenchendo</button>
+      <a class="primary-button" id="confirm-exit" href="index.html">Sair da jornada</a>
+    </div>
+  </dialog>
+
+  <dialog id="prototype-dialog" aria-labelledby="prototype-dialog-title">
+    <button class="dialog-close" type="button" data-close-dialog="prototype-dialog" aria-label="Fechar">×</button>
+    <p class="eyebrow">Protótipo demonstrativo</p>
+    <h2 id="prototype-dialog-title">Esta funcionalidade ainda não está disponível</h2>
+    <p id="prototype-dialog-copy">Estamos explorando como essa experiência pode funcionar. Nenhuma alteração real será feita.</p>
+    <div class="dialog-actions"><button class="secondary-button" type="button" data-close-dialog="prototype-dialog">Entendi</button></div>
+  </dialog>
+
+  <dialog id="sales-dialog" aria-labelledby="sales-dialog-title">
+    <button class="dialog-close" type="button" data-close-dialog="sales-dialog" aria-label="Fechar">×</button>
+    <p class="eyebrow">Painel demonstrativo</p>
+    <h2 id="sales-dialog-title">Resumo de vendas do mês</h2>
+    <p>Números ilustrativos, não vinculados a vendas reais.</p>
+    <div class="sales-grid">
+      <div class="sales-metric"><span>Total em valor de vendas no mês</span><strong>R$ 1.250,00</strong></div>
+      <div class="sales-metric"><span>Quantidade de itens vendidos</span><strong>8 itens</strong></div>
+      <div class="sales-metric"><span>Comissão demonstrativa paga</span><strong>R$ 125,00</strong></div>
+      <div class="sales-metric"><span>Total líquido (vendas − comissão)</span><strong>R$ 1.125,00</strong></div>
+      <div class="sales-metric"><span>Total de visitas no mês</span><strong>1.284 visitas</strong></div>
+    </div>
+    <div class="dialog-actions"><button class="secondary-button" type="button" data-close-dialog="sales-dialog">Fechar painel</button></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog class="metrics-consent" id="metrics-consent-dialog" aria-labelledby="metrics-consent-title" aria-describedby="metrics-consent-description">
+    <h2 id="metrics-consent-title">Sobre este teste</h2>
+    <p id="metrics-consent-description">Se permitir, registraremos as etapas concluídas, o plano e os serviços escolhidos e se você gostaria de receber contato. Os dados digitados no cadastro, as imagens, a história da loja, o e-mail e o WhatsApp não serão enviados. Os eventos serão vinculados a um identificador aleatório e enviados para uma planilha Google do projeto; o Google pode processar metadados técnicos da conexão. Você pode recusar e continuar usando o protótipo.</p>
+    <div class="metrics-consent-actions">
+      <button id="metrics-consent-accept" type="button">Permitir métricas e continuar</button>
+      <button id="metrics-consent-decline" type="button">Continuar sem compartilhar métricas</button>
+    </div>
+  </dialog>
+
+  <script src="metrics-config.js"></script>
+  <script src="metrics.js"></script>
+  <script>
+    (() => {
+      const STORAGE_KEY = "atelie-seller-prototype-state";
+      const SERVICE_NAMES = {
+        accounting: "Ajuda contábil",
+        marketing: "Consultoria de marketing",
+        courses: "Cursos e capacitação"
+      };
+      const MAX_STORED_IMAGE_SIZE = 650 * 1024;
+      const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+      const toast = document.getElementById("toast");
+      let toastTimer;
+      let loadError = "";
+      let pendingImageProcessing = 0;
+      let productImageIndex = 0;
+
+      function emptyState() {
+        return {
+          started: false,
+          step: 0,
+          store: { name: "", description: "", story: "", city: "", state: "", cep: "", color: "#b9654b", banner: "" },
+          product: { title: "", description: "", price: 0, productionDays: 0, weight: 0, length: 0, width: 0, height: 0, images: [] },
+          plan: "premium",
+          services: [],
+          completed: false
+        };
+      }
+
+      function loadState() {
+        try {
+          const stored = window.sessionStorage.getItem(STORAGE_KEY);
+          if (!stored) return emptyState();
+          const parsed = JSON.parse(stored);
+          if (!parsed || typeof parsed !== "object"
+              || !parsed.store || !parsed.product
+              || !Array.isArray(parsed.services)
+              || !Number.isInteger(parsed.step)) {
+            throw new Error("Os dados salvos da jornada estão incompletos.");
+          }
+          const defaults = emptyState();
+          const restored = Object.assign({}, defaults, parsed);
+          restored.store = Object.assign({}, defaults.store, parsed.store);
+          restored.product = Object.assign({}, defaults.product, parsed.product);
+          if (!Array.isArray(restored.product.images)) restored.product.images = [];
+          if (restored.plan !== "basic" && restored.plan !== "premium") restored.plan = "premium";
+          return restored;
+        } catch (error) {
+          console.error("Não foi possível recuperar a jornada do vendedor.", error);
+          loadError = "Não foi possível recuperar os dados desta jornada. Comece novamente.";
+          return emptyState();
+        }
+      }
+
+      let state = loadState();
+
+      function announce(message) {
+        toast.textContent = message;
+        toast.classList.add("is-visible");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 2800);
+      }
+
+      function saveState() {
+        try {
+          window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          return true;
+        } catch (error) {
+          console.error("Não foi possível guardar a prévia da loja nesta sessão.", error);
+          announce("Não foi possível guardar os dados nesta aba. Remova uma imagem e tente novamente.");
+          return false;
+        }
+      }
+
+      function track(eventName, data) {
+        if (window.AtelieMetrics) window.AtelieMetrics.track(eventName, data || {});
+      }
+
+      function showStep(step) {
+        state.step = step;
+        const welcome = document.getElementById("screen-welcome");
+        const progressCard = document.getElementById("progress-card");
+        const bottomNav = document.getElementById("seller-bottom-nav");
+        document.querySelector(".app-shell").classList.toggle("storefront-layout", step === 6);
+        welcome.hidden = step !== 0;
+        document.querySelectorAll("[data-screen]").forEach((screen) => {
+          screen.hidden = Number(screen.dataset.screen) !== step;
+        });
+        progressCard.hidden = step === 0;
+        bottomNav.hidden = step !== 6;
+
+        if (step > 0) {
+          const progress = document.querySelector(".progress-track");
+          const fill = document.getElementById("progress-fill");
+          const title = document.getElementById("progress-title");
+          const caption = document.getElementById("progress-caption");
+          const percent = Math.round((step / 6) * 100);
+          progress.setAttribute("aria-valuenow", step === 6 ? "6" : String(step));
+          fill.style.width = `${percent}%`;
+          title.textContent = `Etapa ${step} de 6`;
+          caption.textContent = step === 6 ? "Sua loja demonstrativa" : [
+            "", "Cadastro da loja", "Cadastro do produto", "Seleção de plano", "Contato", "Serviços para crescer"
+          ][step];
+        }
+
+        if (step === 1) hydrateStoreForm();
+        if (step === 2) hydrateProductForm();
+        if (step === 3) hydratePlan();
+        if (step === 5) hydrateServices();
+        if (step === 6) {
+          renderStore();
+          track("seller_store_viewed");
+        }
+        if (step !== 0) saveState();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function hydrateStoreForm() {
+        const store = state.store;
+        document.getElementById("store-name").value = store.name || "";
+        document.getElementById("store-description").value = store.description || "";
+        document.getElementById("store-story").value = store.story || "";
+        document.getElementById("store-city").value = store.city || "";
+        document.getElementById("store-state").value = store.state || "";
+        document.getElementById("store-cep").value = store.cep || "";
+        document.getElementById("store-color").value = store.color || "#b9654b";
+        updateColorChoice();
+        const preview = document.getElementById("banner-preview");
+        preview.hidden = !store.banner;
+        if (store.banner) preview.src = store.banner;
+      }
+
+      function hydrateProductForm() {
+        const product = state.product;
+        document.getElementById("product-title").value = product.title || "";
+        document.getElementById("product-description").value = product.description || "";
+        document.getElementById("product-price").value = product.price ? money.format(product.price) : "";
+        document.getElementById("production-days").value = Number.isInteger(product.productionDays) ? product.productionDays : 0;
+        document.getElementById("product-weight").value = product.weight || "";
+        document.getElementById("product-length").value = product.length || "";
+        document.getElementById("product-width").value = product.width || "";
+        document.getElementById("product-height").value = product.height || "";
+        renderProductImagePreview();
+        renderProductSummary();
+      }
+
+      function hydratePlan() {
+        document.querySelectorAll("[data-plan-card]").forEach((card) => {
+          const selected = card.dataset.planCard === state.plan;
+          card.classList.toggle("is-selected", selected);
+          card.querySelector('input[name="plan"]').checked = selected;
+        });
+        document.getElementById("plan-hint").textContent = state.plan
+          ? `Plano ${state.plan === "basic" ? "Básico" : "Premium"} selecionado.`
+          : "Selecione um plano para continuar.";
+      }
+
+      function hydrateServices() {
+        document.querySelectorAll('input[name="service"]').forEach((input) => {
+          input.checked = state.services.includes(input.value);
+        });
+      }
+
+      function parsePrice(value) {
+        let normalized = value.trim().replace(/[^\d,.-]/g, "");
+        if (!normalized) return NaN;
+        if (normalized.includes(",")) normalized = normalized.replace(/\./g, "").replace(",", ".");
+        const price = Number(normalized);
+        return Number.isFinite(price) ? price : NaN;
+      }
+
+      function renderProductSummary() {
+        const parsedPrice = parsePrice(document.getElementById("product-price").value);
+        const price = Number.isFinite(parsedPrice) ? parsedPrice : 0;
+        const fee = price * 0.1;
+        document.getElementById("summary-price").textContent = money.format(price);
+        document.getElementById("summary-fee").textContent = money.format(fee);
+        document.getElementById("summary-net").textContent = money.format(price - fee);
+      }
+
+      function updateColorChoice() {
+        const color = document.getElementById("store-color").value || "#b9654b";
+        document.getElementById("store-color-swatch").style.backgroundColor = color;
+        document.getElementById("store-color-label").textContent = `Selecionada: ${color.toUpperCase()}`;
+      }
+
+      function renderProductImagePreview() {
+        const images = state.product.images || [];
+        const carousel = document.getElementById("product-image-carousel");
+        carousel.hidden = images.length === 0;
+        if (!images.length) return;
+        productImageIndex = Math.min(productImageIndex, images.length - 1);
+        document.getElementById("product-image-preview").src = images[productImageIndex];
+        document.getElementById("product-image-count").textContent = `${productImageIndex + 1} de ${images.length}`;
+        document.getElementById("product-image-previous").disabled = images.length < 2;
+        document.getElementById("product-image-next").disabled = images.length < 2;
+      }
+
+      function renderStore() {
+        document.getElementById("shop-header").style.setProperty("--shop-color", state.store.color || "#b9654b");
+        const banner = document.getElementById("shop-banner-image");
+        banner.hidden = !state.store.banner;
+        if (state.store.banner) banner.src = state.store.banner;
+        document.getElementById("shop-name").textContent = state.store.name;
+        document.getElementById("shop-description").textContent = state.store.description;
+        document.getElementById("shop-location").textContent = `${state.store.city}, ${state.store.state} · CEP ${state.store.cep}`;
+        document.getElementById("shop-plan").textContent = `Plano ${state.plan === "premium" ? "Premium" : "Básico"}`;
+        document.getElementById("history-title").textContent = state.store.name;
+        document.getElementById("history-copy").textContent = state.store.story;
+        document.getElementById("shop-product-title").textContent = state.product.title;
+        document.getElementById("shop-product-description").textContent = state.product.description;
+        document.getElementById("shop-product-price").textContent = money.format(state.product.price);
+        document.getElementById("shop-product-time").textContent = state.product.productionDays === 0
+          ? "Produção estimada: pronta entrega"
+          : `Produção estimada: até ${state.product.productionDays} dias`;
+        const productArt = document.getElementById("shop-product-art");
+        const artLabel = productArt.querySelector(".art-label");
+        productArt.replaceChildren();
+        if (artLabel) productArt.append(artLabel);
+        if (state.product.images.length) {
+          const image = document.createElement("img");
+          image.className = "product-photo";
+          image.src = state.product.images[0];
+          image.alt = "";
+          productArt.prepend(image);
+        } else {
+          productArt.append(document.createTextNode("🧶"));
+        }
+        state.completed = true;
+        saveState();
+      }
+
+      document.getElementById("start-journey").addEventListener("click", () => {
+        state = emptyState();
+        state.started = true;
+        if (!saveState()) return;
+        track("seller_journey_started");
+        showStep(1);
+      });
+
+      function compressImage(file, maxDimension) {
+        return new Promise((resolve, reject) => {
+          const objectUrl = URL.createObjectURL(file);
+          const image = new Image();
+          let released = false;
+          const releaseUrl = () => {
+            if (released) return;
+            URL.revokeObjectURL(objectUrl);
+            released = true;
+          };
+
+          image.onerror = () => {
+            releaseUrl();
+            reject(new Error("Não foi possível abrir essa imagem. Escolha outro arquivo."));
+          };
+          image.onload = () => {
+            try {
+              if (!image.naturalWidth || !image.naturalHeight
+                  || image.naturalWidth * image.naturalHeight > 40000000) {
+                throw new Error("A imagem tem dimensões muito grandes para esta prévia.");
+              }
+              const baseScale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
+              const canvas = document.createElement("canvas");
+              const context = canvas.getContext("2d");
+              if (!context) throw new Error("Não foi possível otimizar essa imagem neste navegador.");
+
+              for (let reduction = 1; reduction >= 0.2; reduction *= 0.75) {
+                canvas.width = Math.max(1, Math.round(image.naturalWidth * baseScale * reduction));
+                canvas.height = Math.max(1, Math.round(image.naturalHeight * baseScale * reduction));
+                context.fillStyle = "#ffffff";
+                context.fillRect(0, 0, canvas.width, canvas.height);
+                context.drawImage(image, 0, 0, canvas.width, canvas.height);
+                for (const quality of [0.82, 0.68, 0.54, 0.4]) {
+                  const optimized = canvas.toDataURL("image/jpeg", quality);
+                  if (optimized.length <= MAX_STORED_IMAGE_SIZE) {
+                    releaseUrl();
+                    resolve(optimized);
+                    return;
+                  }
+                }
+              }
+              throw new Error("Não foi possível reduzir a imagem o suficiente para salvá-la nesta sessão.");
+            } catch (error) {
+              releaseUrl();
+              reject(error);
+            }
+          };
+          image.src = objectUrl;
+        });
+      }
+
+      document.getElementById("store-cep").addEventListener("input", (event) => {
+        const digits = event.target.value.replace(/\D/g, "").slice(0, 8);
+        event.target.value = digits.length > 5 ? `${digits.slice(0, 5)}-${digits.slice(5)}` : digits;
+        event.target.setCustomValidity(digits.length === 8 ? "" : "Informe um CEP com 8 números.");
+      });
+
+      document.getElementById("open-color-picker").addEventListener("click", () => {
+        document.getElementById("store-color").value = state.store.color || "#b9654b";
+        document.getElementById("color-dialog").showModal();
+      });
+      document.getElementById("confirm-color").addEventListener("click", () => {
+        state.store.color = document.getElementById("store-color").value;
+        updateColorChoice();
+        saveState();
+        document.getElementById("color-dialog").close();
+      });
+
+      document.getElementById("store-banner").addEventListener("change", async (event) => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        if (!file.type.startsWith("image/")) {
+          announce("Escolha um arquivo de imagem.");
+          event.target.value = "";
+          return;
+        }
+        pendingImageProcessing += 1;
+        try {
+          const optimized = await compressImage(file, 1600);
+          state.store.banner = optimized;
+          const preview = document.getElementById("banner-preview");
+          preview.src = optimized;
+          preview.hidden = false;
+          saveState();
+        } catch (error) {
+          console.error("Falha ao processar o banner da loja.", error);
+          announce(error.message || "Não foi possível processar o banner.");
+        } finally {
+          pendingImageProcessing -= 1;
+        }
+      });
+
+      document.getElementById("product-images").addEventListener("change", async (event) => {
+        const files = Array.from(event.target.files || []);
+        if (!files.length) return;
+        if (files.length > 2) {
+          announce("Escolha no máximo 2 imagens para o produto.");
+          event.target.value = "";
+          return;
+        }
+        const invalidFile = files.find((file) => !file.type.startsWith("image/"));
+        if (invalidFile) {
+          announce("Escolha somente arquivos de imagem.");
+          event.target.value = "";
+          return;
+        }
+        pendingImageProcessing += 1;
+        try {
+          state.product.images = await Promise.all(files.map((file) => compressImage(file, 1400)));
+          productImageIndex = 0;
+          renderProductImagePreview();
+          saveState();
+        } catch (error) {
+          console.error("Falha ao processar as imagens do produto.", error);
+          announce(error.message || "Não foi possível processar as imagens do produto.");
+        } finally {
+          pendingImageProcessing -= 1;
+        }
+      });
+
+      document.getElementById("store-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        if (pendingImageProcessing) {
+          announce("Aguarde o processamento das imagens antes de continuar.");
+          return;
+        }
+        if (!form.reportValidity()) return;
+        state.store.name = document.getElementById("store-name").value.trim();
+        state.store.description = document.getElementById("store-description").value.trim();
+        state.store.story = document.getElementById("store-story").value.trim();
+        state.store.city = document.getElementById("store-city").value.trim();
+        state.store.state = document.getElementById("store-state").value;
+        state.store.cep = document.getElementById("store-cep").value;
+        if (!saveState()) return;
+        track("seller_store_completed");
+        showStep(2);
+      });
+
+      document.getElementById("product-price").addEventListener("input", (event) => {
+        const input = event.currentTarget;
+        const price = parsePrice(input.value);
+        input.setCustomValidity(input.value.trim() && (!Number.isFinite(price) || price < 0.01 || price > 100000)
+          ? "Informe um valor entre R$ 0,01 e R$ 100.000,00."
+          : "");
+        renderProductSummary();
+      });
+      document.getElementById("product-price").addEventListener("blur", (event) => {
+        const input = event.currentTarget;
+        const price = parsePrice(input.value);
+        if (Number.isFinite(price) && price >= 0.01 && price <= 100000) input.value = money.format(price);
+      });
+      document.getElementById("product-image-previous").addEventListener("click", () => {
+        productImageIndex = (productImageIndex + state.product.images.length - 1) % state.product.images.length;
+        renderProductImagePreview();
+      });
+      document.getElementById("product-image-next").addEventListener("click", () => {
+        productImageIndex = (productImageIndex + 1) % state.product.images.length;
+        renderProductImagePreview();
+      });
+
+      document.getElementById("product-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        if (pendingImageProcessing) {
+          announce("Aguarde o processamento das imagens antes de continuar.");
+          return;
+        }
+        if (!form.reportValidity()) return;
+        state.product.title = document.getElementById("product-title").value.trim();
+        state.product.description = document.getElementById("product-description").value.trim();
+        state.product.price = parsePrice(document.getElementById("product-price").value);
+        state.product.productionDays = Number(document.getElementById("production-days").value);
+        state.product.weight = Number(document.getElementById("product-weight").value);
+        state.product.length = Number(document.getElementById("product-length").value);
+        state.product.width = Number(document.getElementById("product-width").value);
+        state.product.height = Number(document.getElementById("product-height").value);
+        if (!saveState()) return;
+        track("seller_product_completed", { madeToOrder: state.product.productionDays > 0 });
+        showStep(3);
+      });
+
+      document.querySelectorAll('input[name="plan"]').forEach((input) => {
+        input.addEventListener("change", () => {
+          state.plan = input.value;
+          hydratePlan();
+          saveState();
+        });
+      });
+
+      document.getElementById("plan-next").addEventListener("click", () => {
+        if (!state.plan) {
+          announce("Selecione um plano para continuar.");
+          return;
+        }
+        if (!saveState()) return;
+        track("seller_plan_selected", { plan: state.plan });
+        showStep(4);
+      });
+
+      document.getElementById("contact-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const contactInput = document.getElementById("contact-value");
+        if (!form.reportValidity()) return;
+        const contactValue = contactInput.value.trim();
+        const digits = contactValue.replace(/\D/g, "");
+        const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactValue);
+        const validPhone = digits.length >= 10 && digits.length <= 13;
+        const validContact = contactValue.includes("@") ? validEmail : validPhone;
+        if (!validContact) {
+          contactInput.setCustomValidity(contactValue.includes("@")
+            ? "Informe um e-mail válido."
+            : "Informe um WhatsApp com DDD.");
+          contactInput.reportValidity();
+          return;
+        }
+        track("seller_contact_wanted");
+        form.reset();
+        contactInput.setCustomValidity("");
+        form.hidden = true;
+        document.getElementById("contact-ack").hidden = false;
+      });
+
+      document.getElementById("contact-value").addEventListener("input", (event) => {
+        const input = event.currentTarget;
+        input.setCustomValidity("");
+      });
+      document.getElementById("contact-value").addEventListener("blur", (event) => {
+        const input = event.currentTarget;
+        if (!/[a-z@]/i.test(input.value)) input.value = formatWhatsapp(input.value);
+      });
+
+      document.getElementById("contact-continue").addEventListener("click", () => showStep(5));
+
+      document.getElementById("contact-skip").addEventListener("click", (event) => {
+        track("seller_contact_declined");
+        document.getElementById("contact-form").reset();
+        document.getElementById("contact-value").setCustomValidity("");
+        document.getElementById("contact-form").hidden = false;
+        document.getElementById("contact-ack").hidden = true;
+        showStep(5);
+      });
+
+      document.getElementById("show-store").addEventListener("click", () => {
+        state.services = Array.from(document.querySelectorAll('input[name="service"]:checked'), (input) => input.value);
+        if (!saveState()) return;
+        track("seller_services_selected", { serviceIds: state.services });
+        showStep(6);
+      });
+
+      function formatWhatsapp(value) {
+        const digits = value.replace(/\D/g, "").slice(0, 13);
+        const hasCountryCode = digits.startsWith("55") && digits.length > 11;
+        const nationalNumber = hasCountryCode ? digits.slice(2) : digits;
+        const areaCode = nationalNumber.slice(0, 2);
+        const number = nationalNumber.slice(2, 11);
+        const firstPartLength = number.length > 8 ? 5 : 4;
+        const countryPrefix = hasCountryCode ? "+55 " : "";
+        const formattedAreaCode = areaCode ? `(${areaCode}${areaCode.length === 2 ? ")" : ""}` : "";
+        const formattedNumber = number
+          ? ` ${number.slice(0, firstPartLength)}${number.length > firstPartLength ? `-${number.slice(firstPartLength)}` : ""}`
+          : "";
+        return `${countryPrefix}${formattedAreaCode}${formattedNumber}`;
+      }
+
+      function hasJourneyData() {
+        const fieldIds = [
+          "store-name", "store-description", "store-story", "store-city", "store-state", "store-cep",
+          "product-title", "product-description", "product-price", "product-weight", "product-length",
+          "product-width", "product-height", "contact-value"
+        ];
+        return fieldIds.some((id) => document.getElementById(id).value.trim())
+          || Boolean(state.store.banner)
+          || state.product.images.length > 0
+          || state.store.color !== "#b9654b"
+          || state.plan !== "premium"
+          || state.services.length > 0;
+      }
+
+      function requestExit() {
+        if (hasJourneyData()) {
+          document.getElementById("exit-dialog").showModal();
+          return;
+        }
+        window.location.assign("index.html");
+      }
+
+      document.getElementById("back-to-showcase").addEventListener("click", (event) => {
+        if (!hasJourneyData()) return;
+        event.preventDefault();
+        requestExit();
+      });
+      document.querySelector(".brand").addEventListener("click", (event) => {
+        if (!hasJourneyData()) return;
+        event.preventDefault();
+        requestExit();
+      });
+
+      document.querySelectorAll("[data-go-back]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const targetStep = Number(button.dataset.goBack);
+          if (targetStep === 0) requestExit();
+          else showStep(targetStep);
+        });
+      });
+
+      document.getElementById("open-history").addEventListener("click", () => {
+        document.getElementById("history-dialog").showModal();
+      });
+
+      document.getElementById("add-product-button").addEventListener("click", () => {
+        track("seller_new_product_unavailable_clicked");
+        document.getElementById("prototype-dialog-title").textContent = "Cadastro de novo produto";
+        document.getElementById("prototype-dialog-copy").textContent = "Essa funcionalidade ainda não está disponível neste protótipo. Nenhum produto será criado.";
+        document.getElementById("prototype-dialog").showModal();
+      });
+
+      document.getElementById("sales-panel-button").addEventListener("click", () => {
+        track("seller_sales_panel_opened");
+        document.getElementById("sales-dialog").showModal();
+      });
+
+      document.querySelectorAll("[data-close-dialog]").forEach((button) => {
+        button.addEventListener("click", () => document.getElementById(button.dataset.closeDialog).close());
+      });
+
+      ["finish-test-before-store", "finish-test-store"].forEach((id) => {
+        document.getElementById(id).addEventListener("click", () => track("seller_test_finished"));
+      });
+
+      if (loadError) announce(loadError);
+      if (state.started) {
+        const requestedStep = window.location.hash === "#loja" && state.completed ? 6 : state.step;
+        showStep(Math.min(6, Math.max(1, requestedStep)));
+      }
+    })();
+  </script>
+</body>
+</html>
