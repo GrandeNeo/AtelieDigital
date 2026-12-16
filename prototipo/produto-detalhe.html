@@ -26,6 +26,7 @@
     }
 
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     body { margin: 0; min-width: 320px; background: radial-gradient(ellipse at 2% 2%, rgba(234, 215, 187, .22), transparent 30rem), var(--paper); }
     button, input { font: inherit; }
     button, a { -webkit-tap-highlight-color: transparent; }
@@ -88,6 +89,10 @@
     .installments { margin: 4px 0 20px; color: var(--muted); font-size: 11px; }
     .description { padding: 17px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: #57574f; font-size: 13px; line-height: 1.65; }
     .description strong { display: block; margin-bottom: 5px; color: var(--ink); font-size: 12px; }
+    .seller-measurements { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 16px; }
+    .seller-measurement { padding: 12px; border: 1px solid var(--line); border-radius: 11px; background: rgba(255, 254, 250, .78); }
+    .seller-measurement span { display: block; color: var(--muted); font-size: 10px; }
+    .seller-measurement strong { display: block; margin-top: 5px; font-size: 12px; }
     .shipping { margin-top: 20px; padding: 15px; border: 1px solid var(--line); border-radius: 15px; background: rgba(255, 254, 250, .76); }
     .shipping h2 { margin: 0 0 5px; font-size: 13px; }
     .shipping-note { margin: 0 0 12px; color: var(--muted); font-size: 10px; line-height: 1.45; }
@@ -99,6 +104,7 @@
     .shipping-result.is-error { color: #a44037; }
     .visually-hidden { width: 1px; height: 1px; position: absolute; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
     .actions { display: grid; grid-template-columns: 1fr 48px; gap: 10px; margin-top: 17px; }
+    .actions.seller-actions { grid-template-columns: 1fr; }
     .add-button { min-height: 49px; display: flex; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: 12px; color: white; background: var(--terracotta); cursor: pointer; font-size: 13px; font-weight: 700; transition: background .16s ease, transform .16s ease; }
     .add-button:hover { transform: translateY(-1px); background: var(--terracotta-dark); }
     .add-button svg { width: 19px; height: 19px; }
@@ -183,6 +189,11 @@
           <p class="price" id="product-price"></p>
           <p class="installments">ou em até 3x sem juros no protótipo</p>
           <div class="description"><strong>Sobre a peça</strong><span id="product-description"></span></div>
+          <div class="seller-measurements" id="seller-product-measurements" hidden>
+            <div class="seller-measurement"><span>Peso aproximado</span><strong id="seller-product-weight"></strong></div>
+            <div class="seller-measurement"><span>Medidas aproximadas</span><strong id="seller-product-dimensions"></strong></div>
+            <div class="seller-measurement"><span>Disponibilidade</span><strong id="seller-product-availability"></strong></div>
+          </div>
 
           <section class="shipping" aria-labelledby="shipping-title">
             <h2 id="shipping-title">Calcule o frete e o prazo</h2>
@@ -229,6 +240,14 @@
     </form>
     <p class="account-note">Protótipo demonstrativo: qualquer senha é aceita e não será armazenada.</p>
   </dialog>
+  <dialog class="account-dialog" id="seller-edit-dialog" aria-labelledby="seller-edit-title" aria-describedby="seller-edit-description">
+    <button class="account-dialog-close" type="button" aria-label="Fechar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+    <h2 id="seller-edit-title">Edição de produto</h2>
+    <p id="seller-edit-description">Esta é uma demonstração. A funcionalidade de edição ainda não está disponível e nenhuma alteração será feita na sua loja.</p>
+    <p class="account-note">Protótipo demonstrativo — seu produto não será alterado.</p>
+  </dialog>
 
   <script src="metrics-config.js"></script>
   <script src="metrics.js"></script>
@@ -250,7 +269,65 @@
         { id: "suporte-macrame", name: "Suporte de macramê para plantas", maker: "Renata Lima · Brasília, DF", price: 69, productionTime: "5 a 7 dias úteis", category: "Jardim & plantas", image: "https://images.pexels.com/photos/30684650/pexels-photo-30684650.jpeg?auto=compress&w=1000&h=900&dpr=1", imageAlt: "Plantas em suportes suspensos de macramê", photoPage: "https://www.pexels.com/photo/hanging-potted-indoor-plants-in-macrame-holders-30684650/", description: "Suporte artesanal trançado em macramê para valorizar plantas em ambientes internos.", photos: [{ src: "https://images.pexels.com/photos/30684650/pexels-photo-30684650.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Plantas em suportes suspensos de macramê", credit: "https://www.pexels.com/photo/hanging-potted-indoor-plants-in-macrame-holders-30684650/", caption: "Plantas suspensas em macramê" }, { src: "https://images.pexels.com/photos/36564995/pexels-photo-36564995.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Suportes de macramê com plantas em ambiente interno", credit: "https://www.pexels.com/photo/elegant-indoor-hanging-macrame-plant-holders-36564995/", caption: "Suportes de macramê em ambiente interno" }] }
       ];
 
-      const product = products.find((item) => item.id === new URLSearchParams(window.location.search).get("id"));
+      const searchParams = new URLSearchParams(window.location.search);
+      const sellerPreviewMode = searchParams.get("seller") === "1";
+      let sellerState = null;
+      if (sellerPreviewMode) {
+        try {
+          sellerState = JSON.parse(window.sessionStorage.getItem("atelie-seller-prototype-state") || "null");
+        } catch (error) {
+          console.error("Não foi possível recuperar a prévia do produto do vendedor.", error);
+        }
+      }
+      const sellerDataIsValid = sellerState
+        && sellerState.completed
+        && sellerState.store
+        && sellerState.product
+        && typeof sellerState.store.name === "string"
+        && typeof sellerState.product.title === "string"
+        && typeof sellerState.product.description === "string"
+        && Number.isFinite(sellerState.product.price)
+        && Number.isFinite(sellerState.product.productionDays)
+        && Number.isFinite(sellerState.product.weight)
+        && Number.isFinite(sellerState.product.length)
+        && Number.isFinite(sellerState.product.width)
+        && Number.isFinite(sellerState.product.height);
+      const sellerIllustration = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 560"><rect width="640" height="560" fill="#ead9c5"/><circle cx="520" cy="110" r="115" fill="#d9bda0" opacity=".55"/><circle cx="100" cy="470" r="150" fill="#d9bda0" opacity=".45"/><path d="M205 370c10-88 61-148 115-148s105 60 115 148H205Z" fill="#bb6248"/><path d="M262 229c4-48 24-75 58-75s54 27 58 75" fill="none" stroke="#954a36" stroke-width="18" stroke-linecap="round"/><path d="M253 318h134M268 350h104" stroke="#f8e9d8" stroke-width="10" stroke-linecap="round" opacity=".8"/></svg>';
+      const sellerIllustrationUrl = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(sellerIllustration)}`;
+      const sellerProduct = sellerDataIsValid ? {
+        id: "seller-preview",
+        name: sellerState.product.title,
+        maker: sellerState.store.name,
+        price: sellerState.product.price,
+        productionTime: sellerState.product.productionDays === 0
+          ? "Pronta entrega"
+          : `Até ${sellerState.product.productionDays} dias`,
+        category: "Sua loja",
+        imageAlt: "Ilustração demonstrativa do produto",
+        description: sellerState.product.description,
+        photos: Array.isArray(sellerState.product.images)
+          ? sellerState.product.images
+            .filter((image) => typeof image === "string" && image.startsWith("data:image/jpeg;base64,"))
+            .slice(0, 2)
+            .map((src, index) => ({
+              src,
+              alt: `Imagem ${index + 1} do produto`,
+              credit: "#",
+              caption: `Imagem ${index + 1} do produto`
+            }))
+          : []
+      } : null;
+      if (sellerProduct && sellerProduct.photos.length === 0) {
+        sellerProduct.photos.push({
+          src: sellerIllustrationUrl,
+          alt: "Ilustração demonstrativa do produto",
+          credit: "#",
+          caption: "Prévia demonstrativa da peça"
+        });
+      }
+      const product = sellerPreviewMode
+        ? sellerProduct
+        : products.find((item) => item.id === searchParams.get("id"));
       const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
       const toast = document.getElementById("toast");
       const accountTrigger = document.getElementById("account-trigger");
@@ -304,7 +381,7 @@
       function applySessionCep() {
         const cepInput = document.getElementById("cep");
         const cepForm = document.getElementById("cep-form");
-        if (!cepInput || !cepForm) return;
+        if (sellerPreviewMode || !cepInput || !cepForm) return;
         const digits = (localStorage.getItem("atelie-digital-cep") || "").replace(/\D/g, "");
         if (digits.length !== 8) return;
         cepInput.value = `${digits.slice(0, 5)}-${digits.slice(5)}`;
@@ -357,11 +434,16 @@
 
       if (!product) {
         document.title = "Produto não encontrado — Ateliê Digital";
-        document.getElementById("product-content").innerHTML = '<section class="not-found"><h1>Não encontramos essa peça</h1><p>Volte à vitrine para escolher outro produto feito à mão.</p><a href="index.html">Ir para o menu principal</a></section>';
+        document.getElementById("product-content").innerHTML = sellerPreviewMode
+          ? '<section class="not-found"><h1>Esta prévia não está disponível</h1><p>Volte à jornada do vendedor e conclua o cadastro demonstrativo para visualizar o produto.</p><a href="jornada-vendedor.html">Retomar jornada</a></section>'
+          : '<section class="not-found"><h1>Não encontramos essa peça</h1><p>Volte à vitrine para escolher outro produto feito à mão.</p><a href="index.html">Ir para o menu principal</a></section>';
       } else {
         document.title = `${product.name} — Ateliê Digital`;
         if (window.AtelieMetrics) {
-          window.AtelieMetrics.track("product_viewed", { productId: product.id });
+          window.AtelieMetrics.track(
+            sellerPreviewMode ? "seller_product_detail_opened" : "product_viewed",
+            sellerPreviewMode ? {} : { productId: product.id }
+          );
         }
         document.getElementById("breadcrumb-name").textContent = product.name;
         document.getElementById("product-category").textContent = product.category;
@@ -371,10 +453,41 @@
         document.getElementById("product-price").textContent = currency.format(product.price);
         document.getElementById("product-description").textContent = product.description;
 
+        if (sellerPreviewMode) {
+          document.title = `${product.name} — ${sellerState.store.name}`;
+          document.querySelector(".top-actions").hidden = true;
+          document.querySelector(".rating").hidden = true;
+          document.querySelector(".installments").hidden = true;
+          document.querySelector(".shipping").hidden = true;
+          document.querySelector(".production-time strong").textContent = "Prazo de produção";
+          document.querySelector(".production-time small").hidden = true;
+          document.querySelector(".photo-credit").hidden = true;
+          document.getElementById("seller-product-measurements").hidden = false;
+          document.getElementById("seller-product-weight").textContent = `${sellerState.product.weight} kg`;
+          document.getElementById("seller-product-dimensions").textContent = `${sellerState.product.length} × ${sellerState.product.width} × ${sellerState.product.height} cm`;
+          document.getElementById("seller-product-availability").textContent = sellerState.product.productionDays === 0
+            ? "Pronta entrega"
+            : `${sellerState.product.productionDays} dias para produção`;
+          document.querySelector(".breadcrumb a").href = "jornada-vendedor.html#loja";
+          document.querySelector(".breadcrumb a").textContent = "Minha loja";
+          const backLink = document.querySelector(".back-link");
+          backLink.href = "jornada-vendedor.html#loja";
+          backLink.textContent = "← Voltar à loja";
+          document.querySelector(".actions").classList.add("seller-actions");
+          document.getElementById("favorite-button").hidden = true;
+          document.getElementById("add-to-cart").innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 16.5-.8 4.3 4.3-.8L20 7.5 16.5 4 4 16.5Z"/><path d="m14.8 5.7 3.5 3.5"/></svg>Editar produto';
+        }
+
         const image = document.getElementById("product-image");
         const photoCredit = document.getElementById("photo-credit");
         const caption = document.getElementById("gallery-caption");
         const dots = document.getElementById("gallery-dots");
+        if (sellerPreviewMode) {
+          const hasMultiplePhotos = product.photos.length > 1;
+          document.querySelector(".gallery-control.previous").hidden = !hasMultiplePhotos;
+          document.querySelector(".gallery-control.next").hidden = !hasMultiplePhotos;
+          dots.hidden = !hasMultiplePhotos;
+        }
         let currentPhoto = 0;
 
         function showPhoto(index) {
@@ -383,7 +496,7 @@
           image.src = photo.src;
           image.alt = photo.alt;
           photoCredit.href = photo.credit;
-          caption.textContent = `${photo.caption} · foto ilustrativa`;
+          caption.textContent = sellerPreviewMode ? photo.caption : `${photo.caption} · foto ilustrativa`;
           dots.querySelectorAll(".gallery-dot").forEach((dot, dotIndex) => {
             dot.setAttribute("aria-current", String(dotIndex === currentPhoto));
           });
@@ -398,77 +511,91 @@
         document.querySelector(".gallery-control.next").addEventListener("click", () => showPhoto(currentPhoto + 1));
         showPhoto(0);
 
-        const favoriteButton = document.getElementById("favorite-button");
-        const favoriteLabel = document.getElementById("favorite-label");
-        const favorites = new Set(JSON.parse(localStorage.getItem("atelie-digital-favorites") || "[]"));
+        if (sellerPreviewMode) {
+          const editButton = document.getElementById("add-to-cart");
+          editButton.addEventListener("click", () => {
+            if (window.AtelieMetrics) window.AtelieMetrics.track("seller_edit_unavailable_clicked", {});
+            document.getElementById("seller-edit-dialog").showModal();
+          });
+          document.querySelector("#seller-edit-dialog .account-dialog-close").addEventListener("click", () => {
+            document.getElementById("seller-edit-dialog").close();
+          });
+          document.getElementById("seller-edit-dialog").addEventListener("click", (event) => {
+            if (event.target === event.currentTarget) event.currentTarget.close();
+          });
+        } else {
+          const favoriteButton = document.getElementById("favorite-button");
+          const favoriteLabel = document.getElementById("favorite-label");
+          const favorites = new Set(JSON.parse(localStorage.getItem("atelie-digital-favorites") || "[]"));
 
-        function updateFavorite() {
-          const isSaved = favorites.has(product.id);
-          favoriteButton.classList.toggle("is-saved", isSaved);
-          favoriteButton.setAttribute("aria-pressed", String(isSaved));
-          favoriteLabel.textContent = isSaved ? "Remover dos favoritos" : "Adicionar aos favoritos";
-        }
+          function updateFavorite() {
+            const isSaved = favorites.has(product.id);
+            favoriteButton.classList.toggle("is-saved", isSaved);
+            favoriteButton.setAttribute("aria-pressed", String(isSaved));
+            favoriteLabel.textContent = isSaved ? "Remover dos favoritos" : "Adicionar aos favoritos";
+          }
 
-        favoriteButton.addEventListener("click", () => {
-          if (favorites.has(product.id)) favorites.delete(product.id);
-          else favorites.add(product.id);
-          localStorage.setItem("atelie-digital-favorites", JSON.stringify([...favorites]));
+          favoriteButton.addEventListener("click", () => {
+            if (favorites.has(product.id)) favorites.delete(product.id);
+            else favorites.add(product.id);
+            localStorage.setItem("atelie-digital-favorites", JSON.stringify([...favorites]));
+            updateFavorite();
+            announce(favorites.has(product.id) ? "Peça salva nos favoritos." : "Peça removida dos favoritos.");
+          });
+
+          const cepInput = document.getElementById("cep");
+          const shippingResult = document.getElementById("shipping-result");
+          const cepForm = document.getElementById("cep-form");
+          document.getElementById("add-to-cart").addEventListener("click", () => {
+            const cart = getCart();
+            const currentItem = cart[product.id];
+            const savedShipping = currentItem && !cepInput.value ? currentItem.shipping : null;
+            cart[product.id] = {
+              quantity: currentItem ? currentItem.quantity + 1 : 1,
+              shipping: shippingQuote || savedShipping
+            };
+            localStorage.setItem("atelie-digital-cart", JSON.stringify(cart));
+            updateCartCount();
+            if (window.AtelieMetrics) {
+              window.AtelieMetrics.track("product_added_to_cart", { productId: product.id });
+            }
+            announce(shippingQuote
+              ? `${product.name} adicionada à sacola com frete estimado.`
+              : `${product.name} adicionada à sacola.`);
+          });
           updateFavorite();
-          announce(favorites.has(product.id) ? "Peça salva nos favoritos." : "Peça removida dos favoritos.");
-        });
 
-        const cepInput = document.getElementById("cep");
-        const shippingResult = document.getElementById("shipping-result");
-        const cepForm = document.getElementById("cep-form");
-        document.getElementById("add-to-cart").addEventListener("click", () => {
-          const cart = getCart();
-          const currentItem = cart[product.id];
-          const savedShipping = currentItem && !cepInput.value ? currentItem.shipping : null;
-          cart[product.id] = {
-            quantity: currentItem ? currentItem.quantity + 1 : 1,
-            shipping: shippingQuote || savedShipping
-          };
-          localStorage.setItem("atelie-digital-cart", JSON.stringify(cart));
-          updateCartCount();
-          if (window.AtelieMetrics) {
-            window.AtelieMetrics.track("product_added_to_cart", { productId: product.id });
-          }
-          announce(shippingQuote
-            ? `${product.name} adicionada à sacola com frete estimado.`
-            : `${product.name} adicionada à sacola.`);
-        });
-        updateFavorite();
-
-        cepInput.addEventListener("input", () => {
-          const digits = cepInput.value.replace(/\D/g, "").slice(0, 8);
-          cepInput.value = digits.length > 5 ? `${digits.slice(0, 5)}-${digits.slice(5)}` : digits;
-          shippingQuote = null;
-          shippingResult.textContent = "";
-        });
-        cepForm.addEventListener("submit", (event) => {
-          event.preventDefault();
-          const cep = cepInput.value.replace(/\D/g, "");
-          shippingResult.classList.remove("is-error");
-          if (cep.length !== 8) {
-            shippingResult.textContent = "Digite um CEP válido com 8 números.";
-            shippingResult.classList.add("is-error");
-            cepInput.focus();
-            return;
-          }
-          const region = Number(cep[0]);
-          const shipping = 12.9 + region * 1.6;
-          const days = 3 + region;
-          shippingQuote = {
-            cep: cepInput.value,
-            amount: Number(shipping.toFixed(2)),
-            daysMin: days,
-            daysMax: days + 3
-          };
-          if (event.isTrusted && window.AtelieMetrics) {
-            window.AtelieMetrics.track("shipping_calculated", { context: "product_detail", itemCount: 1 });
-          }
-          shippingResult.textContent = `Frete estimado: ${currency.format(shipping)} · prazo estimado: ${days} a ${days + 3} dias úteis.`;
-        });
+          cepInput.addEventListener("input", () => {
+            const digits = cepInput.value.replace(/\D/g, "").slice(0, 8);
+            cepInput.value = digits.length > 5 ? `${digits.slice(0, 5)}-${digits.slice(5)}` : digits;
+            shippingQuote = null;
+            shippingResult.textContent = "";
+          });
+          cepForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const cep = cepInput.value.replace(/\D/g, "");
+            shippingResult.classList.remove("is-error");
+            if (cep.length !== 8) {
+              shippingResult.textContent = "Digite um CEP válido com 8 números.";
+              shippingResult.classList.add("is-error");
+              cepInput.focus();
+              return;
+            }
+            const region = Number(cep[0]);
+            const shipping = 12.9 + region * 1.6;
+            const days = 3 + region;
+            shippingQuote = {
+              cep: cepInput.value,
+              amount: Number(shipping.toFixed(2)),
+              daysMin: days,
+              daysMax: days + 3
+            };
+            if (event.isTrusted && window.AtelieMetrics) {
+              window.AtelieMetrics.track("shipping_calculated", { context: "product_detail", itemCount: 1 });
+            }
+            shippingResult.textContent = `Frete estimado: ${currency.format(shipping)} · prazo estimado: ${days} a ${days + 3} dias úteis.`;
+          });
+        }
 
       }
 

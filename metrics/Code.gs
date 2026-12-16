@@ -18,9 +18,28 @@ const SUMMARY_HEADERS = [
   "calculos_de_frete",
   "solicitacoes_de_checkout",
   "checkouts_iniciados",
-  "checkouts_demonstrativos_concluidos"
+  "checkouts_demonstrativos_concluidos",
+  "jornadas_vendedor_iniciadas",
+  "cadastros_loja_concluidos",
+  "cadastros_produto_concluidos",
+  "planos_selecionados",
+  "interesse_em_contato",
+  "contato_recusado",
+  "selecoes_de_servicos",
+  "visualizacoes_da_loja",
+  "visualizacoes_de_produto_vendedor",
+  "tentativas_de_edicao",
+  "tentativas_de_novo_produto",
+  "aberturas_do_painel_de_vendas",
+  "testes_de_vendedor_finalizados"
 ];
-const ALLOWED_PAGES = ["index.html", "produto-detalhe.html", "carrinho.html", "checkout.html"];
+const ALLOWED_PAGES = [
+  "index.html",
+  "produto-detalhe.html",
+  "carrinho.html",
+  "checkout.html",
+  "jornada-vendedor.html"
+];
 const ALLOWED_PRODUCT_IDS = [
   "vaso",
   "bolsa",
@@ -44,8 +63,22 @@ const EVENT_DATA_KEYS = {
   shipping_calculated: ["context", "itemCount"],
   checkout_requested: ["itemCount"],
   checkout_started: ["itemCount"],
-  demo_checkout_completed: ["itemCount"]
+  demo_checkout_completed: ["itemCount"],
+  seller_journey_started: [],
+  seller_store_completed: [],
+  seller_product_completed: ["madeToOrder"],
+  seller_plan_selected: ["plan"],
+  seller_contact_wanted: [],
+  seller_contact_declined: [],
+  seller_services_selected: ["serviceIds"],
+  seller_store_viewed: [],
+  seller_product_detail_opened: [],
+  seller_edit_unavailable_clicked: [],
+  seller_new_product_unavailable_clicked: [],
+  seller_sales_panel_opened: [],
+  seller_test_finished: []
 };
+const ALLOWED_SELLER_SERVICE_IDS = ["accounting", "marketing", "courses"];
 
 function setupEventSheet() {
   const spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);
@@ -120,14 +153,27 @@ function refreshSummary_(eventsSheet, summarySheet) {
     shipping_calculated: 4,
     checkout_requested: 5,
     checkout_started: 6,
-    demo_checkout_completed: 7
+    demo_checkout_completed: 7,
+    seller_journey_started: 8,
+    seller_store_completed: 9,
+    seller_product_completed: 10,
+    seller_plan_selected: 11,
+    seller_contact_wanted: 12,
+    seller_contact_declined: 13,
+    seller_services_selected: 14,
+    seller_store_viewed: 15,
+    seller_product_detail_opened: 16,
+    seller_edit_unavailable_clicked: 17,
+    seller_new_product_unavailable_clicked: 18,
+    seller_sales_panel_opened: 19,
+    seller_test_finished: 20
   };
 
   eventRows.forEach((row) => {
     const sessionId = row[2];
     const eventName = row[4];
     if (!sessions.has(sessionId)) {
-      sessions.set(sessionId, [sessionId, 0, 0, 0, 0, 0, 0, 0]);
+      sessions.set(sessionId, [sessionId, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
     }
     const countColumn = countColumns[eventName];
     if (countColumn !== undefined) sessions.get(sessionId)[countColumn] += 1;
@@ -183,6 +229,22 @@ function validateEvent_(payload) {
       || payload.event === "demo_checkout_completed")
       && !isIntegerInRange_(data.itemCount, 1, 100)) {
     return { ok: false, error: "invalid_item_count" };
+  }
+  if (payload.event === "seller_product_completed" && typeof data.madeToOrder !== "boolean") {
+    return { ok: false, error: "invalid_product_production_time" };
+  }
+  if (payload.event === "seller_plan_selected"
+      && data.plan !== "basic"
+      && data.plan !== "premium") {
+    return { ok: false, error: "invalid_seller_plan" };
+  }
+  if (payload.event === "seller_services_selected") {
+    if (!Array.isArray(data.serviceIds)
+        || data.serviceIds.length > ALLOWED_SELLER_SERVICE_IDS.length
+        || new Set(data.serviceIds).size !== data.serviceIds.length
+        || data.serviceIds.some((serviceId) => ALLOWED_SELLER_SERVICE_IDS.indexOf(serviceId) === -1)) {
+      return { ok: false, error: "invalid_seller_services" };
+    }
   }
 
   return {

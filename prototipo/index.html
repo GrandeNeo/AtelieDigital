@@ -197,7 +197,7 @@
 
     .hero::before { width: 330px; height: 330px; right: -68px; top: -150px; }
     .hero::after { width: 235px; height: 235px; right: 8px; bottom: -156px; }
-    .hero-copy { max-width: 500px; }
+    .hero-copy { max-width: 500px; position: relative; z-index: 1; }
 
     .eyebrow {
       margin: 0 0 10px;
@@ -235,6 +235,10 @@
     .hero-cta:hover { transform: translateY(-2px); background: white; }
     .hero-cta svg { width: 15px; height: 15px; }
 
+    .hero-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .seller-entry { color: #fff7ec; font-size: 12px; font-weight: 650; text-underline-offset: 3px; }
+    .seller-entry:hover { color: white; }
+
     .hero-art {
       width: 150px;
       height: 150px;
@@ -249,6 +253,7 @@
       color: #ffe6c8;
       font-size: 83px;
       transform: rotate(-8deg);
+      pointer-events: none;
     }
 
     .hero-art::after {
@@ -620,7 +625,7 @@
       .brand-caption { font-size: 8px; letter-spacing: .45px; white-space: nowrap; }
       main { padding-top: 20px; }
       .hero { min-height: 193px; }
-      .hero-art { right: 16px; width: 118px; height: 118px; font-size: 67px; opacity: .88; }
+      .hero-art { right: -40px; width: 118px; height: 118px; font-size: 67px; opacity: .4; }
       .hero-art::after { width: 102px; height: 102px; }
       .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
       .product-art { height: clamp(135px, 41vw, 190px); }
@@ -634,7 +639,7 @@
       .app-shell { padding-right: 14px; padding-left: 14px; }
       .hero { min-height: 184px; padding: 22px 18px; }
       .hero h1 { max-width: 250px; font-size: 29px; }
-      .hero-art { right: -15px; width: 100px; height: 100px; font-size: 58px; opacity: .65; }
+      .hero-art { right: -50px; width: 100px; height: 100px; font-size: 58px; opacity: .3; }
       .section-heading h2 { font-size: 22px; }
       .product-info { padding: 10px; }
     }
@@ -687,10 +692,13 @@
           <p class="eyebrow">Peças únicas, histórias reais</p>
           <h1 id="hero-title">Feito por mãos brasileiras.</h1>
           <p>Encontre algo especial. Apoie quem faz.</p>
-          <button class="hero-cta" type="button" data-action="explore">
-            Descobrir peças
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5"/></svg>
-          </button>
+          <div class="hero-actions">
+            <button class="hero-cta" type="button" data-action="explore">
+              Descobrir peças
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5"/></svg>
+            </button>
+            <a class="seller-entry" href="jornada-vendedor.html">Vender na plataforma</a>
+          </div>
         </div>
         <div class="hero-art" aria-hidden="true">🧶</div>
       </section>
@@ -763,7 +771,7 @@
   </div>
   <dialog class="metrics-consent" id="metrics-consent-dialog" aria-labelledby="metrics-consent-title" aria-describedby="metrics-consent-description">
     <h2 id="metrics-consent-title">Sobre este teste</h2>
-    <p id="metrics-consent-description">Se permitir, registraremos buscas (sem o texto digitado), produtos visualizados ou adicionados à sacola, cálculo de frete (sem o CEP) e início ou conclusão do checkout demonstrativo. Os eventos serão vinculados a um identificador aleatório e enviados para uma planilha Google do projeto; o Google pode processar metadados técnicos da conexão. Não registraremos nome, senha, e-mail ou dados de pagamento. Você pode recusar e continuar usando o protótipo.</p>
+    <p id="metrics-consent-description">Se permitir, registraremos ações principais das jornadas de comprador e vendedor, como buscas (sem o texto digitado), produtos visualizados, cálculo de frete (sem o CEP), etapas concluídas, plano e serviços selecionados e se a pessoa gostaria de receber contato. Não enviaremos os dados digitados nos cadastros, as imagens, o e-mail ou o WhatsApp. Os eventos serão vinculados a um identificador aleatório e enviados para uma planilha Google do projeto; o Google pode processar metadados técnicos da conexão. Você pode recusar e continuar usando o protótipo.</p>
     <div class="metrics-consent-actions">
       <button id="metrics-consent-accept" type="button">Permitir métricas e continuar</button>
       <button id="metrics-consent-decline" type="button">Continuar sem compartilhar métricas</button>
