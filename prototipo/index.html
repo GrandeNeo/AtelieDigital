@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbf8f2">
-  <title>Ateliê Digital — feed infinito experimental</title>
+  <title>Ateliê Digital — feito por mãos brasileiras</title>
   <style>
     :root {
       color-scheme: light;
@@ -437,6 +437,8 @@
     .product-info { padding: 11px 12px 12px; }
     .product-title { margin: 0; overflow: hidden; font-size: 12px; font-weight: 620; text-overflow: ellipsis; white-space: nowrap; }
     .product-maker { margin: 5px 0 9px; color: var(--muted); font-size: 10px; }
+    .product-maker a { color: inherit; text-decoration: none; }
+    .product-maker a:hover { color: var(--terracotta-dark); text-decoration: underline; text-underline-offset: 2px; }
     .product-production { margin: 5px 0 0; color: var(--muted); font-size: 9px; line-height: 1.4; }
     .product-bottom { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
     .product-price { font-size: 14px; font-weight: 700; }
@@ -697,7 +699,6 @@
               Descobrir peças
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5"/></svg>
             </button>
-            <a class="seller-entry" href="jornada-vendedor.html">Vender na plataforma</a>
           </div>
         </div>
         <div class="hero-art" aria-hidden="true">🧶</div>
@@ -778,25 +779,12 @@
     </div>
   </dialog>
 
+  <script src="catalogo.js"></script>
   <script src="metrics-config.js"></script>
   <script src="metrics.js"></script>
   <script>
     (() => {
-      const products = [
-        { id: "vaso", name: "Vaso orgânico em cerâmica", maker: "Fernanda Souza · Campinas, SP", price: 89.9, productionTime: "5 a 7 dias úteis", category: "Casa & decoração", art: "art-ceramic", image: "https://images.pexels.com/photos/7119222/pexels-photo-7119222.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Dois vasos de cerâmica artesanal com textura", photoPage: "https://www.pexels.com/photo/ceramic-vases-on-a-white-surface-7119222/", photoAuthor: "Ivan S", label: "Feito à mão", description: "Vaso moldado e esmaltado à mão, com formas orgânicas e pequenas variações que tornam cada peça única." },
-        { id: "bolsa", name: "Bolsa de crochê Aurora", maker: "Lia Martins · Salvador, BA", price: 148, productionTime: "7 a 10 dias úteis", category: "Acessórios", art: "art-crochet", image: "https://images.pexels.com/photos/30224898/pexels-photo-30224898.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Bolsa de crochê com bordado floral sobre uma manta", photoPage: "https://www.pexels.com/photo/handmade-crochet-bag-on-picnic-blanket-30224898/", photoAuthor: "Nur Tok", label: "Peça única", description: "Bolsa de crochê feita ponto a ponto com fio de algodão. Uma peça leve, colorida e feita para acompanhar seus dias." },
-        { id: "vela", name: "Vela botânica de lavanda", maker: "Caio Nascimento · Curitiba, PR", price: 56, productionTime: "2 a 3 dias úteis", category: "Velas & aromas", art: "art-candle", image: "https://images.pexels.com/photos/39277498/pexels-photo-39277498.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Velas aromáticas de lavanda com flores artificiais", photoPage: "https://www.pexels.com/photo/lavender-themed-aromatherapy-candle-arrangement-39277498/", photoAuthor: "Tamanna Rumee", label: "Feito em pequenos lotes", description: "Vela artesanal de cera vegetal com aroma suave de lavanda, produzida em pequenos lotes." },
-        { id: "brincos", name: "Brincos Folha dourada", maker: "Lia Martins · Salvador, BA", price: 72, productionTime: "3 a 5 dias úteis", category: "Acessórios", art: "art-jewelry", image: "https://images.pexels.com/photos/33737455/pexels-photo-33737455.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Brincos artesanais em exposição sobre tecido escuro", photoPage: "https://www.pexels.com/photo/handcrafted-bohemian-earrings-display-on-black-velvet-33737455/", photoAuthor: "Engin Akyurt", label: "Design autoral", description: "Brincos leves com desenho inspirado nas formas da natureza, finalizados à mão." },
-        { id: "caderno", name: "Caderno artesanal Botânica", maker: "Fernanda Souza · Campinas, SP", price: 64, productionTime: "3 a 5 dias úteis", category: "Papelaria", art: "art-paper", image: "https://images.pexels.com/photos/7657386/pexels-photo-7657386.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Caderno aberto com caneta e carimbo de madeira", photoPage: "https://www.pexels.com/photo/close-up-shot-of-a-ballpen-on-a-notebook-7657386/", photoAuthor: "Cup of Couple", label: "Feito à mão", description: "Caderno artesanal com capa ilustrada, encadernação manual e papel de alta gramatura." },
-        { id: "manta", name: "Manta de algodão Raízes", maker: "Caio Nascimento · Curitiba, PR", price: 219, productionTime: "10 a 15 dias úteis", category: "Casa & decoração", art: "art-textile", image: "https://images.pexels.com/photos/29610590/pexels-photo-29610590.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Detalhe de tecido bege com textura e franjas", photoPage: "https://www.pexels.com/photo/close-up-of-soft-beige-textile-with-fringes-29610590/", photoAuthor: "Wolf Art", label: "Feito sob encomenda", description: "Manta de algodão produzida em tear manual. Cores e pequenos detalhes podem variar de uma peça para outra." },
-        { id: "sabonete", name: "Kit de sabonetes botânicos", maker: "Camila Prado · Florianópolis, SC", price: 42, productionTime: "3 a 5 dias úteis", category: "Autocuidado", art: "art-selfcare", image: "https://images.pexels.com/photos/6621470/pexels-photo-6621470.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Sabonetes artesanais alinhados sobre uma superfície clara", photoPage: "https://www.pexels.com/photo/photo-of-bar-soaps-on-white-surface-6621470/", photoAuthor: "Gabby K", label: "Feito em pequenos lotes", description: "Kit demonstrativo de sabonetes artesanais com ingredientes botânicos e aromas suaves." },
-        { id: "gravura", name: "Conjunto de gravuras botânicas", maker: "Joana Ribeiro · São Paulo, SP", price: 95, productionTime: "5 a 7 dias úteis", category: "Arte & ilustração", art: "art-print", image: "https://images.pexels.com/photos/39654138/pexels-photo-39654138.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Gravuras emolduradas expostas em uma feira de arte", photoPage: "https://www.pexels.com/photo/framed-prints-pricing-display-at-art-fair-39654138/", photoAuthor: "Eddie O", label: "Arte autoral", description: "Conjunto demonstrativo de gravuras inspiradas em folhas e formas da natureza, impressas em papel de alta gramatura." },
-        { id: "brinquedo", name: "Animais de madeira coloridos", maker: "Pedro Alves · Belo Horizonte, MG", price: 79.9, productionTime: "5 a 7 dias úteis", category: "Brinquedos", art: "art-wood", image: "https://images.pexels.com/photos/3663060/pexels-photo-3663060.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Pequenas figuras de animais esculpidas em madeira", photoPage: "https://www.pexels.com/photo/brown-wooden-animal-figurines-on-white-table-3663060/", photoAuthor: "cottonbro studio", label: "Feito à mão", description: "Brinquedo demonstrativo feito em madeira, com formas simples e acabamento manual para brincadeiras criativas." },
-        { id: "amigurumi", name: "Amigurumi Bichinho do bosque", maker: "Bianca Costa · Recife, PE", price: 89, productionTime: "7 a 10 dias úteis", category: "Brinquedos", art: "art-plush", image: "https://images.pexels.com/photos/39342612/pexels-photo-39342612.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Bichinhos coloridos feitos de crochê", photoPage: "https://www.pexels.com/photo/colorful-handmade-crochet-animal-toys-39342612/", photoAuthor: "Valentin Ivantsov", label: "Feito à mão", description: "Bichinho de amigurumi feito em crochê, com enchimento macio e detalhes bordados." },
-        { id: "bandana", name: "Bandana pet Jardim", maker: "Marina Lopes · Niterói, RJ", price: 38, productionTime: "2 a 3 dias úteis", category: "Pets", art: "art-pet", image: "https://images.pexels.com/photos/16282805/pexels-photo-16282805.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Cachorro usando uma bandana estampada", photoPage: "https://www.pexels.com/photo/portrait-of-a-brown-dog-wearing-a-bandana-16282805/", photoAuthor: "MS J Pereira", label: "Feito sob encomenda", description: "Bandana demonstrativa costurada à mão, com estampa floral e tamanhos ajustáveis para pets." },
-        { id: "geleia", name: "Geleia artesanal de frutas vermelhas", maker: "Ana Beatriz Ferreira · Belo Horizonte, MG", price: 32, productionTime: "3 a 5 dias úteis", category: "Gastronomia", art: "art-food", image: "https://images.pexels.com/photos/7586251/pexels-photo-7586251.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Potes de geleia artesanal cobertos com papel kraft", photoPage: "https://www.pexels.com/photo/stacked-jams-covered-in-kraft-paper-7586251/", photoAuthor: "Liana Horodetska", label: "Produção artesanal", description: "Geleia demonstrativa de frutas vermelhas preparada em pequenos lotes e embalada em pote de vidro." },
-        { id: "suporte-macrame", name: "Suporte de macramê para plantas", maker: "Renata Lima · Brasília, DF", price: 69, productionTime: "5 a 7 dias úteis", category: "Jardim & plantas", art: "art-plant", image: "https://images.pexels.com/photos/30684650/pexels-photo-30684650.jpeg?auto=compress&w=800&h=600&dpr=1", imageAlt: "Plantas em suportes suspensos de macramê", photoPage: "https://www.pexels.com/photo/hanging-potted-indoor-plants-in-macrame-holders-30684650/", photoAuthor: "Diana Reyes", label: "Feito à mão", description: "Suporte artesanal trançado em macramê para valorizar plantas em ambientes internos." }
-      ];
+      const products = window.AtelieCatalog.products;
 
       const productGrid = document.getElementById("product-grid");
       const searchInput = document.getElementById("search");
@@ -885,7 +873,7 @@
       function getFilteredProducts() {
         const query = normalizeSearchText(searchInput.value.trim());
         return products.filter((product) => {
-          const searchableText = normalizeSearchText([product.name, product.description, product.maker, product.category].join(" "));
+          const searchableText = normalizeSearchText([product.name, product.description, product.maker, product.storeName, product.category].join(" "));
           const matchesQuery = !query || searchableText.includes(query);
           return matchesQuery && (!favoritesOnly || saved.has(product.id));
         });
@@ -904,7 +892,7 @@
             </div>
             <div class="product-info">
               <p class="product-title">${product.name}</p>
-              <p class="product-maker">${product.maker}</p>
+              <p class="product-maker"><a href="loja.html?loja=${encodeURIComponent(product.storeId)}">${product.maker}</a></p>
               <p class="product-production">Produção estimada: ${product.productionTime}</p>
               <div class="product-bottom">
                 <span class="product-price">${currency.format(product.price)}</span>
