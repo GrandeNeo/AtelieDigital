@@ -115,9 +115,49 @@
         eyebrow: "#d4e4f4",
         subtitle: "#ebf3fb"
       }
+    },
+    {
+      id: "artesaos-bikeparts",
+      name: "Artesão's Bikeparts",
+      artisan: "Artesão de teste",
+      city: "Taboão da Serra",
+      state: "SP",
+      shortDescription: "Peças customizadas para bicicletas, feitas com atenção aos detalhes e materiais de qualidade.",
+      story: "Artesão de teste transforma peças de bicicleta em obras personalizadas em Taboão da Serra. Cada componente é escolhido com cuidado, garantindo qualidade e durabilidade, enquanto o acabamento artesanal reflete a paixão pelo ciclismo.",
+      banner: {
+        src: "https://images.pexels.com/photos/2883462/pexels-photo-2883462.jpeg?auto=compress&w=1200&h=520&dpr=1",
+        alt: "Mãos de artesão criando peças de bicicleta",
+        credit: "https://www.pexels.com/photo/close-up-of-hands-repairing-a-bicycle-2883462/"
+      },
+      theme: {
+        isDefault: false,
+        paper: "#f3f7f1",
+        paperGlow: "rgba(130, 160, 120, .20)",
+        surface: "#fcfefb",
+        line: "#dce5d8",
+        accent: "#486644",
+        accentDark: "#334b30",
+        accentSoft: "#f2f7ef",
+        accentBorder: "#c4d6be",
+        heroStart: "#2c4129",
+        heroEnd: "#4e6d4a",
+        eyebrow: "#d9ead4",
+        subtitle: "#eef6eb"
+      }
     }
   ];
 
+  const customization = window.AtelieStoreCustomization && window.AtelieStoreCustomization.get();
+  const customStore = stores.find((store) => store.id === "artesaos-bikeparts");
+  if (customization && customStore) {
+    customStore.name = customization.name;
+    customStore.shortDescription = customization.shortDescription;
+    customStore.story = customization.story;
+    if (customization.color) customStore.theme = window.AtelieStoreCustomization.theme(customization.color);
+    if (customization.banner) {
+      customStore.banner = { src: customization.banner, alt: `Banner de ${customization.name}`, credit: "" };
+    }
+  }
   const storeMap = new Map(stores.map((store) => [store.id, store]));
 
   const rawProducts = [
@@ -418,6 +458,29 @@
       photos: [
         { src: "https://images.pexels.com/photos/30684650/pexels-photo-30684650.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Plantas em suportes suspensos de macramê", credit: "https://www.pexels.com/photo/hanging-potted-indoor-plants-in-macrame-holders-30684650/", caption: "Plantas suspensas em macramê" },
         { src: "https://images.pexels.com/photos/36564995/pexels-photo-36564995.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Suportes de macramê com plantas em ambiente interno", credit: "https://www.pexels.com/photo/elegant-indoor-hanging-macrame-plant-holders-36564995/", caption: "Suportes de macramê em ambiente interno" }
+      ]
+    },
+    {
+      id: "suporte-ciclocomputador",
+      storeId: "artesaos-bikeparts",
+      name: "Suporte para ciclocomputador",
+      price: 69,
+      productionTime: "1 a 2 dias úteis",
+      productionMin: 1,
+      productionMax: 2,
+      category: "Ciclismo",
+      art: "art-bike",
+      image: "https://images.pexels.com/photos/19186643/pexels-photo-19186643.jpeg?auto=compress&w=800&h=600&dpr=1",
+      detailImage: "https://images.pexels.com/photos/19186643/pexels-photo-19186643.jpeg?auto=compress&w=1000&h=900&dpr=1",
+      thumbImage: "https://images.pexels.com/photos/19186643/pexels-photo-19186643.jpeg?auto=compress&w=400&h=400&dpr=1",
+      imageAlt: "Suporte para ciclocomputador em bicicleta",
+      photoPage: "https://www.pexels.com/photo/smart-phone-on-a-bike-19186643/",
+      photoAuthor: "Masood Aslami",
+      label: "Impresso em ABS",
+      description: "Suporte para ciclocomputador, impresso em ABS, garantindo leveza, resistência e praticidade.",
+      photos: [
+        { src: "https://images.pexels.com/photos/19186643/pexels-photo-19186643.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Suporte para ciclocomputador em bicicleta", credit: "https://www.pexels.com/photo/smart-phone-on-a-bike-19186643/", caption: "Suporte para ciclocomputador" },
+        { src: "https://images.pexels.com/photos/4199964/pexels-photo-4199964.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Suporte para ciclocomputador em bicicleta", credit: "https://www.pexels.com/photo/blue-and-black-bicycle-in-close-up-shot-4199964/", caption: "Suporte para ciclocomputador" }
       ]
     }
   ];

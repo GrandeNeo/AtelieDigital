@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-store-no-refresh>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -575,13 +575,15 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <dialog class="metrics-consent" id="metrics-consent-dialog" aria-labelledby="metrics-consent-title" aria-describedby="metrics-consent-description">
     <h2 id="metrics-consent-title">Sobre este teste</h2>
-    <p id="metrics-consent-description">Se permitir, registraremos as etapas concluídas, o plano e os serviços escolhidos e se você gostaria de receber contato. Os dados digitados no cadastro, as imagens, a história da loja, o e-mail e o WhatsApp não serão enviados. Os eventos serão vinculados a um identificador aleatório e enviados para uma planilha Google do projeto; o Google pode processar metadados técnicos da conexão. Você pode recusar e continuar usando o protótipo.</p>
+    <p id="metrics-consent-description">Se permitir, registraremos as etapas concluídas, o plano e os serviços escolhidos, ações de customização da loja e se você gostaria de receber contato. Os dados digitados no cadastro, as imagens, as cores escolhidas, a história da loja, o e-mail e o WhatsApp não serão enviados. Os eventos serão vinculados a um identificador aleatório e enviados para uma planilha Google do projeto; o Google pode processar metadados técnicos da conexão. Você pode recusar e continuar usando o protótipo.</p>
     <div class="metrics-consent-actions">
       <button id="metrics-consent-accept" type="button">Permitir métricas e continuar</button>
       <button id="metrics-consent-decline" type="button">Continuar sem compartilhar métricas</button>
     </div>
   </dialog>
 
+  <script src="store-customization.js"></script>
+  <script src="image-utils.js"></script>
   <script src="metrics-config.js"></script>
   <script src="metrics.js"></script>
   <script>
@@ -592,7 +594,7 @@
         marketing: "Consultoria de marketing",
         courses: "Cursos e capacitação"
       };
-      const MAX_STORED_IMAGE_SIZE = 650 * 1024;
+      const compressImage = window.AtelieImages.compress;
       const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
       const toast = document.getElementById("toast");
       let toastTimer;
@@ -822,57 +824,6 @@
         track("seller_journey_started");
         showStep(1);
       });
-
-      function compressImage(file, maxDimension) {
-        return new Promise((resolve, reject) => {
-          const objectUrl = URL.createObjectURL(file);
-          const image = new Image();
-          let released = false;
-          const releaseUrl = () => {
-            if (released) return;
-            URL.revokeObjectURL(objectUrl);
-            released = true;
-          };
-
-          image.onerror = () => {
-            releaseUrl();
-            reject(new Error("Não foi possível abrir essa imagem. Escolha outro arquivo."));
-          };
-          image.onload = () => {
-            try {
-              if (!image.naturalWidth || !image.naturalHeight
-                  || image.naturalWidth * image.naturalHeight > 40000000) {
-                throw new Error("A imagem tem dimensões muito grandes para esta prévia.");
-              }
-              const baseScale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
-              const canvas = document.createElement("canvas");
-              const context = canvas.getContext("2d");
-              if (!context) throw new Error("Não foi possível otimizar essa imagem neste navegador.");
-
-              for (let reduction = 1; reduction >= 0.2; reduction *= 0.75) {
-                canvas.width = Math.max(1, Math.round(image.naturalWidth * baseScale * reduction));
-                canvas.height = Math.max(1, Math.round(image.naturalHeight * baseScale * reduction));
-                context.fillStyle = "#ffffff";
-                context.fillRect(0, 0, canvas.width, canvas.height);
-                context.drawImage(image, 0, 0, canvas.width, canvas.height);
-                for (const quality of [0.82, 0.68, 0.54, 0.4]) {
-                  const optimized = canvas.toDataURL("image/jpeg", quality);
-                  if (optimized.length <= MAX_STORED_IMAGE_SIZE) {
-                    releaseUrl();
-                    resolve(optimized);
-                    return;
-                  }
-                }
-              }
-              throw new Error("Não foi possível reduzir a imagem o suficiente para salvá-la nesta sessão.");
-            } catch (error) {
-              releaseUrl();
-              reject(error);
-            }
-          };
-          image.src = objectUrl;
-        });
-      }
 
       document.getElementById("store-cep").addEventListener("input", (event) => {
         const digits = event.target.value.replace(/\D/g, "").slice(0, 8);

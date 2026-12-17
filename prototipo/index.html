@@ -513,6 +513,7 @@
       font-size: 9px;
     }
 
+    .nav-item[hidden] { display: none; }
     .nav-item svg { width: 20px; height: 20px; }
     .nav-cart-icon { display: grid; position: relative; place-items: center; }
     .nav-item[aria-current="page"] { color: var(--terracotta-dark); font-weight: 700; }
@@ -708,7 +709,7 @@
         <div class="section-heading">
           <div>
             <h2 id="products-title">Para você</h2>
-            <p>13 produtos demonstrativos em diferentes categorias · fotos via Pexels · prazos ilustrativos.</p>
+            <p>14 produtos demonstrativos em diferentes categorias · fotos via Pexels · prazos ilustrativos.</p>
           </div>
         </div>
         <div class="product-grid" id="product-grid" aria-live="polite"></div>
@@ -743,10 +744,10 @@
       </span>
       <span>Sacola</span>
     </button>
-    <button class="nav-item" type="button" data-action="profile" data-account-trigger aria-haspopup="menu" aria-expanded="false" aria-controls="account-menu">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.3"/><path d="M5.5 20c.5-3.5 2.7-5.3 6.5-5.3s6 1.8 6.5 5.3"/></svg>
-      <span>Minha conta</span>
-    </button>
+    <a class="nav-item" id="my-store-nav" href="loja.html?loja=artesaos-bikeparts" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6M3 10c0 3 3 3 4.5 1 1.5 2 3 2 4.5 0 1.5 2 3 2 4.5 0 1.5 2 4.5 2 4.5-1M9 20v-6h6v6"/></svg>
+      <span>Minha loja</span>
+    </a>
   </nav>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -772,13 +773,14 @@
   </div>
   <dialog class="metrics-consent" id="metrics-consent-dialog" aria-labelledby="metrics-consent-title" aria-describedby="metrics-consent-description">
     <h2 id="metrics-consent-title">Sobre este teste</h2>
-    <p id="metrics-consent-description">Se permitir, registraremos ações principais das jornadas de comprador e vendedor, como buscas (sem o texto digitado), produtos visualizados, cálculo de frete (sem o CEP), etapas concluídas, plano e serviços selecionados e se a pessoa gostaria de receber contato. Não enviaremos os dados digitados nos cadastros, as imagens, o e-mail ou o WhatsApp. Os eventos serão vinculados a um identificador aleatório e enviados para uma planilha Google do projeto; o Google pode processar metadados técnicos da conexão. Você pode recusar e continuar usando o protótipo.</p>
+    <p id="metrics-consent-description">Se permitir, registraremos ações principais das jornadas de comprador e vendedor, como buscas (sem o texto digitado), produtos visualizados, cálculo de frete (sem o CEP), etapas concluídas, plano e serviços selecionados, ações de customização da loja e se a pessoa gostaria de receber contato. Não enviaremos os dados digitados nos cadastros, as imagens, as cores escolhidas, o e-mail ou o WhatsApp. Os eventos serão vinculados a um identificador aleatório e enviados para uma planilha Google do projeto; o Google pode processar metadados técnicos da conexão. Você pode recusar e continuar usando o protótipo.</p>
     <div class="metrics-consent-actions">
       <button id="metrics-consent-accept" type="button">Permitir métricas e continuar</button>
       <button id="metrics-consent-decline" type="button">Continuar sem compartilhar métricas</button>
     </div>
   </dialog>
 
+  <script src="store-customization.js"></script>
   <script src="catalogo.js"></script>
   <script src="metrics-config.js"></script>
   <script src="metrics.js"></script>
@@ -880,8 +882,12 @@
       }
 
       function createProductCard(product) {
+        const customization = product.storeId === "artesaos-bikeparts" && window.AtelieStoreCustomization.get();
+        const hasColor = customization && customization.color;
+        const cardStyle = hasColor ? ` style="border-color:${window.AtelieStoreCustomization.theme(customization.color).accentBorder}"` : "";
+        const makerStyle = hasColor ? ` style="color:${window.AtelieStoreCustomization.theme(customization.color).accentDark}"` : "";
         return `
-          <article class="product-card" data-card-product="${product.id}">
+          <article class="product-card" data-card-product="${product.id}"${cardStyle}>
             <div class="product-art ${product.art}">
               <button class="product-open" type="button" data-product="${product.id}" aria-label="Ver detalhes de ${product.name}">
                 <img class="product-photo" src="${product.image}" alt="${product.imageAlt}" loading="lazy" decoding="async">
@@ -892,7 +898,7 @@
             </div>
             <div class="product-info">
               <p class="product-title">${product.name}</p>
-              <p class="product-maker"><a href="loja.html?loja=${encodeURIComponent(product.storeId)}">${product.storeName} · ${product.storeState}</a></p>
+              <p class="product-maker"${makerStyle}><a href="loja.html?loja=${encodeURIComponent(product.storeId)}">${window.AtelieStoreCustomization.escape(product.storeName)} · ${product.storeState}</a></p>
               <p class="product-production">Produção estimada: ${product.productionTime}</p>
               <div class="product-bottom">
                 <span class="product-price">${currency.format(product.price)}</span>
@@ -950,6 +956,7 @@
       }
 
       function renderAccount() {
+        document.getElementById("my-store-nav").hidden = !accountName;
         document.querySelectorAll("[data-account-trigger]").forEach((trigger) => {
           if (trigger.classList.contains("icon-button")) {
             trigger.setAttribute("aria-label", accountName ? `Conta de ${accountName}` : "Minha conta");
@@ -1089,12 +1096,14 @@
         if (command.dataset.accountCommand === "login") {
           openLoginModal(trigger);
         } else {
+          const hadCustomization = window.AtelieStoreCustomization.logout();
           localStorage.removeItem("atelie-digital-user");
           localStorage.removeItem("atelie-digital-cep");
           clearCartShipping();
           accountName = "";
           renderAccount();
           announce("Você saiu da conta e as estimativas de frete foram removidas.");
+          if (hadCustomization) window.location.reload();
           if (trigger) trigger.focus();
         }
       });
@@ -1110,6 +1119,7 @@
         }
         accountName = name;
         localStorage.setItem("atelie-digital-user", accountName);
+        window.AtelieStoreCustomization.sync();
         localStorage.setItem("atelie-digital-cep", sessionCep);
         loginPassword.value = "";
         renderAccount();
