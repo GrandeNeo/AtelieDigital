@@ -215,6 +215,8 @@
     }
 
     .hero-copy { max-width: 540px; position: relative; z-index: 1; }
+    .new-product-card { min-height: 220px; display: grid; place-content: center; gap: 8px; padding: 20px; border: 1px dashed var(--terracotta-dark); border-radius: 17px; color: var(--terracotta-dark); background: var(--accent-soft); cursor: pointer; text-align: center; font: inherit; }
+    .new-product-card span { font-size: 30px; }
     .customize-link { position: absolute; z-index: 2; top: 14px; right: 14px; padding: 9px 12px; border-radius: 9px; color: #292a25; background: #fffefa; font-size: 11px; font-weight: 700; text-decoration: none; }
 
     .eyebrow {
@@ -810,10 +812,18 @@
     <p id="story-copy"></p>
     <button class="modal-action" id="story-done" type="button">Fechar</button>
   </dialog>
+  <dialog class="story-dialog" id="product-limit-dialog" aria-labelledby="product-limit-title" aria-describedby="product-limit-description">
+    <h2 id="product-limit-title">Limite de produtos</h2>
+    <p id="product-limit-description">Neste protótipo, sua loja pode ter até 2 produtos.</p>
+    <button class="modal-action" id="product-limit-close" type="button">Entendi</button>
+  </dialog>
 
   <script src="store-customization.js"></script>
+  <script src="product-session.js"></script>
   <script src="catalogo.js"></script>
   <script src="store-theme.js"></script>
+  <script src="metrics-config.js"></script>
+  <script src="metrics.js"></script>
   <script>
     (() => {
       const catalog = window.AtelieCatalog;
@@ -895,6 +905,7 @@
         document.getElementById("my-store-nav").hidden = !accountName;
         const customizeLink = document.getElementById("customize-store");
         if (customizeLink) customizeLink.hidden = !accountName || !store || store.id !== "artesaos-bikeparts";
+        renderStoreProducts();
         document.querySelectorAll("[data-account-trigger]").forEach((trigger) => {
           if (trigger.classList.contains("icon-button")) {
             trigger.setAttribute("aria-label", accountName ? `Conta de ${accountName}` : "Minha conta");
@@ -962,6 +973,7 @@
             <a class="back-home-link" href="index.html">← Ir para o início</a>
           </section>`;
       } else {
+        window.AtelieMetrics.trackOnConsent("store_viewed", {});
         window.AtelieStoreTheme.apply(store);
         const storeProducts = catalog.getProductsByStoreId(store.id);
         const productGrid = document.getElementById("product-grid");
@@ -979,7 +991,7 @@
         bannerImage.alt = store.banner.alt;
         document.getElementById("banner-credit").href = store.banner.credit || "#";
         document.getElementById("banner-credit").hidden = !store.banner.credit;
-        document.getElementById("products-subtitle").textContent = `${storeProducts.length} ${storeProducts.length === 1 ? "peça disponível" : "peças disponíveis"} neste ateliê · fotos via Pexels.`;
+        document.getElementById("products-subtitle").textContent = `${storeProducts.length} ${storeProducts.length === 1 ? "peça disponível" : "peças disponíveis"} neste ateliê.`;
         searchInput.placeholder = `Buscar peças em ${store.name}...`;
 
         document.getElementById("story-title").textContent = store.name;
@@ -995,23 +1007,26 @@
         );
 
         function createProductCard(product) {
+          const owner = !!accountName && store.id === "artesaos-bikeparts";
+          const safeName = window.AtelieStoreCustomization.escape(product.name);
+          const safeAlt = window.AtelieStoreCustomization.escape(product.imageAlt);
           return `
             <article class="product-card" data-card-product="${product.id}">
               <div class="product-art ${product.art}">
-                <button class="product-open" type="button" data-product="${product.id}" aria-label="Ver detalhes de ${product.name}">
-                  <img class="product-photo" src="${product.image}" alt="${product.imageAlt}" loading="lazy" decoding="async">
-                  <span class="art-label">${product.label}</span>
+                <button class="product-open" type="button" data-product="${product.id}" aria-label="Ver detalhes de ${safeName}">
+                  <img class="product-photo" src="${product.image}" alt="${safeAlt}" loading="lazy" decoding="async">
+                  <span class="art-label">${window.AtelieStoreCustomization.escape(product.label)}</span>
                 </button>
-                <button class="favorite ${saved.has(product.id) ? "is-saved" : ""}" type="button" data-favorite="${product.id}" aria-label="${saved.has(product.id) ? "Remover dos" : "Adicionar aos"} favoritos" aria-pressed="${saved.has(product.id)}">${icons.heart}</button>
-                <a class="photo-credit" href="${product.photoPage}" target="_blank" rel="noopener noreferrer" aria-label="Foto de ${product.photoAuthor}, no Pexels">Pexels</a>
+                ${owner ? "" : `<button class="favorite ${saved.has(product.id) ? "is-saved" : ""}" type="button" data-favorite="${product.id}" aria-label="${saved.has(product.id) ? "Remover dos" : "Adicionar aos"} favoritos" aria-pressed="${saved.has(product.id)}">${icons.heart}</button>`}
+                ${product.photoPage ? `<a class="photo-credit" href="${product.photoPage}" target="_blank" rel="noopener noreferrer" aria-label="Foto de ${window.AtelieStoreCustomization.escape(product.photoAuthor)}, no Pexels">Pexels</a>` : ""}
               </div>
               <div class="product-info">
-                <p class="product-title">${product.name}</p>
+                <p class="product-title">${safeName}</p>
                 <p class="product-maker">${window.AtelieStoreCustomization.escape(product.storeName)} · ${product.storeState}</p>
                 <p class="product-production">Produção estimada: ${product.productionTime}</p>
                 <div class="product-bottom">
                   <span class="product-price">${currency.format(product.price)}</span>
-                  <button class="add-button" type="button" data-add="${product.id}" aria-label="Adicionar ${product.name} à sacola">${icons.plus}</button>
+                  ${owner ? `<button class="add-button" type="button" data-edit-product="${product.id}" aria-label="Editar ${safeName}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 16-.5 4.5L8 20 20 8l-4-4L4 16Z"/><path d="m14 6 4 4"/></svg></button>` : `<button class="add-button" type="button" data-add="${product.id}" aria-label="Adicionar ${safeName} à sacola">${icons.plus}</button>`}
                 </div>
               </div>
             </article>`;
@@ -1028,13 +1043,12 @@
 
         function renderProducts() {
           const filtered = getFilteredProducts();
-          if (!filtered.length) {
-            productGrid.innerHTML = favoritesOnly
+          const owner = !!accountName && store.id === "artesaos-bikeparts";
+          const empty = !filtered.length ? (favoritesOnly
               ? '<p class="empty-state">Você ainda não salvou peças desta loja nos favoritos.</p>'
-              : '<p class="empty-state">Não encontramos peças nesta loja com essa busca. Experimente outro termo.</p>';
-            return;
-          }
-          productGrid.innerHTML = filtered.map(createProductCard).join("");
+              : '<p class="empty-state">Não encontramos peças nesta loja com essa busca. Experimente outro termo.</p>') : "";
+          productGrid.innerHTML = filtered.map(createProductCard).join("") + empty
+            + (owner ? '<button class="new-product-card" type="button" id="new-product"><span aria-hidden="true">+</span><strong>Adicionar produto</strong></button>' : "");
         }
         renderStoreProducts = renderProducts;
 
@@ -1069,6 +1083,16 @@
         });
 
         document.addEventListener("click", (event) => {
+          const editTarget = event.target.closest("[data-edit-product]");
+          if (editTarget && accountName && store.id === "artesaos-bikeparts") {
+            window.location.href = `editar-produto.html?id=${encodeURIComponent(editTarget.dataset.editProduct)}`;
+            return;
+          }
+          if (event.target.closest("#new-product") && accountName && store.id === "artesaos-bikeparts") {
+            if (storeProducts.length >= 2) document.getElementById("product-limit-dialog").showModal();
+            else window.location.href = "editar-produto.html";
+            return;
+          }
           const favoriteTarget = event.target.closest("[data-favorite]");
           if (favoriteTarget) {
             const id = favoriteTarget.dataset.favorite;
@@ -1107,6 +1131,8 @@
 
         renderProducts();
       }
+
+      document.getElementById("product-limit-close").addEventListener("click", () => document.getElementById("product-limit-dialog").close());
 
       document.addEventListener("click", (event) => {
         const accountTrigger = event.target.closest("[data-account-trigger]");
@@ -1148,6 +1174,7 @@
           localStorage.removeItem("atelie-digital-user");
           localStorage.removeItem("atelie-digital-cep");
           clearCartShipping();
+          window.AtelieProductSession.clear();
           accountName = "";
           renderAccount();
           announce("Você saiu da conta e as estimativas de frete foram removidas.");

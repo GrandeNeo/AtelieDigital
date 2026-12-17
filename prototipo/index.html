@@ -709,7 +709,7 @@
         <div class="section-heading">
           <div>
             <h2 id="products-title">Para você</h2>
-            <p>14 produtos demonstrativos em diferentes categorias · fotos via Pexels · prazos ilustrativos.</p>
+            <p id="products-description">Produtos demonstrativos em diferentes categorias · prazos ilustrativos.</p>
           </div>
         </div>
         <div class="product-grid" id="product-grid" aria-live="polite"></div>
@@ -773,7 +773,7 @@
   </div>
   <dialog class="metrics-consent" id="metrics-consent-dialog" aria-labelledby="metrics-consent-title" aria-describedby="metrics-consent-description">
     <h2 id="metrics-consent-title">Sobre este teste</h2>
-    <p id="metrics-consent-description">Se permitir, registraremos ações principais das jornadas de comprador e vendedor, como buscas (sem o texto digitado), produtos visualizados, cálculo de frete (sem o CEP), etapas concluídas, plano e serviços selecionados, ações de customização da loja e se a pessoa gostaria de receber contato. Não enviaremos os dados digitados nos cadastros, as imagens, as cores escolhidas, o e-mail ou o WhatsApp. Os eventos serão vinculados a um identificador aleatório e enviados para uma planilha Google do projeto; o Google pode processar metadados técnicos da conexão. Você pode recusar e continuar usando o protótipo.</p>
+    <p id="metrics-consent-description">Se permitir, registraremos ações principais das jornadas de comprador e vendedor, como buscas (sem o texto digitado), produtos visualizados, cálculo de frete (sem o CEP), etapas concluídas, plano e serviços selecionados, ações de customização da loja, cadastro e edição de produtos e se a pessoa gostaria de receber contato. Não enviaremos os dados digitados nos cadastros, as imagens, as cores escolhidas, o e-mail ou o WhatsApp. Os eventos serão vinculados a um identificador aleatório e enviados para uma planilha Google do projeto; o Google pode processar metadados técnicos da conexão. Você pode recusar e continuar usando o protótipo.</p>
     <div class="metrics-consent-actions">
       <button id="metrics-consent-accept" type="button">Permitir métricas e continuar</button>
       <button id="metrics-consent-decline" type="button">Continuar sem compartilhar métricas</button>
@@ -781,6 +781,7 @@
   </dialog>
 
   <script src="store-customization.js"></script>
+  <script src="product-session.js"></script>
   <script src="catalogo.js"></script>
   <script src="metrics-config.js"></script>
   <script src="metrics.js"></script>
@@ -884,25 +885,27 @@
       function createProductCard(product) {
         const customization = product.storeId === "artesaos-bikeparts" && window.AtelieStoreCustomization.get();
         const hasColor = customization && customization.color;
+        const safeName = window.AtelieStoreCustomization.escape(product.name);
+        const safeAlt = window.AtelieStoreCustomization.escape(product.imageAlt);
         const cardStyle = hasColor ? ` style="border-color:${window.AtelieStoreCustomization.theme(customization.color).accentBorder}"` : "";
         const makerStyle = hasColor ? ` style="color:${window.AtelieStoreCustomization.theme(customization.color).accentDark}"` : "";
         return `
           <article class="product-card" data-card-product="${product.id}"${cardStyle}>
             <div class="product-art ${product.art}">
-              <button class="product-open" type="button" data-product="${product.id}" aria-label="Ver detalhes de ${product.name}">
-                <img class="product-photo" src="${product.image}" alt="${product.imageAlt}" loading="lazy" decoding="async">
-                <span class="art-label">${product.label}</span>
+              <button class="product-open" type="button" data-product="${product.id}" aria-label="Ver detalhes de ${safeName}">
+                <img class="product-photo" src="${product.image}" alt="${safeAlt}" loading="lazy" decoding="async">
+                <span class="art-label">${window.AtelieStoreCustomization.escape(product.label)}</span>
               </button>
               <button class="favorite ${saved.has(product.id) ? "is-saved" : ""}" type="button" data-favorite="${product.id}" aria-label="${saved.has(product.id) ? "Remover dos" : "Adicionar aos"} favoritos" aria-pressed="${saved.has(product.id)}">${icons.heart}</button>
-              <a class="photo-credit" href="${product.photoPage}" target="_blank" rel="noopener noreferrer" aria-label="Foto de ${product.photoAuthor}, no Pexels">Pexels</a>
+              ${product.photoPage ? `<a class="photo-credit" href="${product.photoPage}" target="_blank" rel="noopener noreferrer" aria-label="Foto de ${window.AtelieStoreCustomization.escape(product.photoAuthor)}, no Pexels">Pexels</a>` : ""}
             </div>
             <div class="product-info">
-              <p class="product-title">${product.name}</p>
+              <p class="product-title">${safeName}</p>
               <p class="product-maker"${makerStyle}><a href="loja.html?loja=${encodeURIComponent(product.storeId)}">${window.AtelieStoreCustomization.escape(product.storeName)} · ${product.storeState}</a></p>
               <p class="product-production">Produção estimada: ${product.productionTime}</p>
               <div class="product-bottom">
                 <span class="product-price">${currency.format(product.price)}</span>
-                <button class="add-button" type="button" data-add="${product.id}" aria-label="Adicionar ${product.name} à sacola">${icons.plus}</button>
+                <button class="add-button" type="button" data-add="${product.id}" aria-label="Adicionar ${safeName} à sacola">${icons.plus}</button>
               </div>
             </div>
           </article>`;
@@ -1100,6 +1103,7 @@
           localStorage.removeItem("atelie-digital-user");
           localStorage.removeItem("atelie-digital-cep");
           clearCartShipping();
+          window.AtelieProductSession.clear();
           accountName = "";
           renderAccount();
           announce("Você saiu da conta e as estimativas de frete foram removidas.");
