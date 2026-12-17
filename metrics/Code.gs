@@ -31,14 +31,18 @@ const SUMMARY_HEADERS = [
   "tentativas_de_edicao",
   "tentativas_de_novo_produto",
   "aberturas_do_painel_de_vendas",
-  "testes_de_vendedor_finalizados"
+  "testes_de_vendedor_finalizados",
+  "customizacoes_abertas",
+  "customizacoes_salvas",
+  "customizacoes_canceladas"
 ];
 const ALLOWED_PAGES = [
   "index.html",
   "produto-detalhe.html",
   "carrinho.html",
   "checkout.html",
-  "jornada-vendedor.html"
+  "jornada-vendedor.html",
+  "customizar-loja.html"
 ];
 const ALLOWED_PRODUCT_IDS = [
   "vaso",
@@ -53,7 +57,8 @@ const ALLOWED_PRODUCT_IDS = [
   "amigurumi",
   "bandana",
   "geleia",
-  "suporte-macrame"
+  "suporte-macrame",
+  "suporte-ciclocomputador"
 ];
 const EVENT_DATA_KEYS = {
   session_started: [],
@@ -76,7 +81,10 @@ const EVENT_DATA_KEYS = {
   seller_edit_unavailable_clicked: [],
   seller_new_product_unavailable_clicked: [],
   seller_sales_panel_opened: [],
-  seller_test_finished: []
+  seller_test_finished: [],
+  store_customization_opened: [],
+  store_customization_saved: [],
+  store_customization_canceled: []
 };
 const ALLOWED_SELLER_SERVICE_IDS = ["accounting", "marketing", "courses"];
 
@@ -166,14 +174,17 @@ function refreshSummary_(eventsSheet, summarySheet) {
     seller_edit_unavailable_clicked: 17,
     seller_new_product_unavailable_clicked: 18,
     seller_sales_panel_opened: 19,
-    seller_test_finished: 20
+    seller_test_finished: 20,
+    store_customization_opened: 21,
+    store_customization_saved: 22,
+    store_customization_canceled: 23
   };
 
   eventRows.forEach((row) => {
     const sessionId = row[2];
     const eventName = row[4];
     if (!sessions.has(sessionId)) {
-      sessions.set(sessionId, [sessionId, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+      sessions.set(sessionId, [sessionId, ...Array(SUMMARY_HEADERS.length - 1).fill(0)]);
     }
     const countColumn = countColumns[eventName];
     if (countColumn !== undefined) sessions.get(sessionId)[countColumn] += 1;
@@ -209,7 +220,7 @@ function validateEvent_(payload) {
   if (!isPlainObject_(data) || !hasExactKeys_(data, EVENT_DATA_KEYS[payload.event])) {
     return { ok: false, error: "invalid_event_data" };
   }
-  if (payload.event === "search_performed" && !isIntegerInRange_(data.resultCount, 0, 13)) {
+  if (payload.event === "search_performed" && !isIntegerInRange_(data.resultCount, 0, 14)) {
     return { ok: false, error: "invalid_result_count" };
   }
   if ((payload.event === "product_viewed" || payload.event === "product_added_to_cart")

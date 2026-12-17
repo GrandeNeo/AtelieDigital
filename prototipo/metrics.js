@@ -6,7 +6,8 @@
     "produto-detalhe.html",
     "carrinho.html",
     "checkout.html",
-    "jornada-vendedor.html"
+    "jornada-vendedor.html",
+    "customizar-loja.html"
   ]);
   const EVENT_DATA_KEYS = {
     session_started: [],
@@ -29,7 +30,10 @@
     seller_edit_unavailable_clicked: [],
     seller_new_product_unavailable_clicked: [],
     seller_sales_panel_opened: [],
-    seller_test_finished: []
+    seller_test_finished: [],
+    store_customization_opened: [],
+    store_customization_saved: [],
+    store_customization_canceled: []
   };
   const SELLER_SERVICE_IDS = new Set(["accounting", "marketing", "courses"]);
   const PRODUCT_IDS = new Set([
@@ -45,7 +49,8 @@
     "amigurumi",
     "bandana",
     "geleia",
-    "suporte-macrame"
+    "suporte-macrame",
+    "suporte-ciclocomputador"
   ]);
   const endpoint = getEndpoint();
   const storageAvailable = checkSessionStorage();
@@ -117,7 +122,7 @@
   function isValidEventData(eventName, data) {
     const expectedKeys = EVENT_DATA_KEYS[eventName];
     if (!expectedKeys || !hasExactKeys(data, expectedKeys)) return false;
-    if (eventName === "search_performed") return isIntegerInRange(data.resultCount, 0, 13);
+    if (eventName === "search_performed") return isIntegerInRange(data.resultCount, 0, 14);
     if (eventName === "product_viewed" || eventName === "product_added_to_cart") {
       return PRODUCT_IDS.has(data.productId);
     }
@@ -203,6 +208,7 @@
       window.sessionStorage.setItem(CONSENT_KEY, "granted");
       dialog.close();
       track("session_started", {});
+      window.dispatchEvent(new Event("atelie-metrics-consent-granted"));
     }, { once: true });
     declineButton.addEventListener("click", () => {
       window.sessionStorage.setItem(CONSENT_KEY, "declined");

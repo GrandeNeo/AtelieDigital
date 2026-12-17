@@ -215,6 +215,7 @@
     }
 
     .hero-copy { max-width: 540px; position: relative; z-index: 1; }
+    .customize-link { position: absolute; z-index: 2; top: 14px; right: 14px; padding: 9px 12px; border-radius: 9px; color: #292a25; background: #fffefa; font-size: 11px; font-weight: 700; text-decoration: none; }
 
     .eyebrow {
       margin: 0 0 8px;
@@ -715,6 +716,7 @@
 
       <section class="hero" aria-labelledby="store-name">
         <img class="hero-banner-image" id="store-banner" src="" alt="">
+        <a class="customize-link" id="customize-store" href="customizar-loja.html" hidden>Customizar loja</a>
         <div class="hero-copy">
           <p class="eyebrow" id="store-eyebrow">Ateliê parceiro</p>
           <h1 id="store-name"></h1>
@@ -769,10 +771,10 @@
       </span>
       <span>Sacola</span>
     </button>
-    <button class="nav-item" type="button" data-action="profile" data-account-trigger aria-haspopup="menu" aria-expanded="false" aria-controls="account-menu">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.3"/><path d="M5.5 20c.5-3.5 2.7-5.3 6.5-5.3s6 1.8 6.5 5.3"/></svg>
-      <span>Minha conta</span>
-    </button>
+    <a class="nav-item" id="my-store-nav" href="loja.html?loja=artesaos-bikeparts" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6M3 10c0 3 3 3 4.5 1 1.5 2 3 2 4.5 0 1.5 2 3 2 4.5 0 1.5 2 4.5 2 4.5-1M9 20v-6h6v6"/></svg>
+      <span>Minha loja</span>
+    </a>
   </nav>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -809,6 +811,7 @@
     <button class="modal-action" id="story-done" type="button">Fechar</button>
   </dialog>
 
+  <script src="store-customization.js"></script>
   <script src="catalogo.js"></script>
   <script src="store-theme.js"></script>
   <script>
@@ -889,6 +892,9 @@
       }
 
       function renderAccount() {
+        document.getElementById("my-store-nav").hidden = !accountName;
+        const customizeLink = document.getElementById("customize-store");
+        if (customizeLink) customizeLink.hidden = !accountName || !store || store.id !== "artesaos-bikeparts";
         document.querySelectorAll("[data-account-trigger]").forEach((trigger) => {
           if (trigger.classList.contains("icon-button")) {
             trigger.setAttribute("aria-label", accountName ? `Conta de ${accountName}` : "Minha conta");
@@ -951,7 +957,7 @@
             <h1>Não encontramos esse ateliê</h1>
             <p>Escolha uma das lojas demonstrativas abaixo ou volte para a página principal.</p>
             <div class="not-found-links">
-              ${catalog.stores.map((item) => `<a class="store-chip" href="loja.html?loja=${encodeURIComponent(item.id)}">${item.name}</a>`).join("")}
+              ${catalog.stores.map((item) => `<a class="store-chip" href="loja.html?loja=${encodeURIComponent(item.id)}">${window.AtelieStoreCustomization.escape(item.name)}</a>`).join("")}
             </div>
             <a class="back-home-link" href="index.html">← Ir para o início</a>
           </section>`;
@@ -971,7 +977,8 @@
         const bannerImage = document.getElementById("store-banner");
         bannerImage.src = store.banner.src;
         bannerImage.alt = store.banner.alt;
-        document.getElementById("banner-credit").href = store.banner.credit;
+        document.getElementById("banner-credit").href = store.banner.credit || "#";
+        document.getElementById("banner-credit").hidden = !store.banner.credit;
         document.getElementById("products-subtitle").textContent = `${storeProducts.length} ${storeProducts.length === 1 ? "peça disponível" : "peças disponíveis"} neste ateliê · fotos via Pexels.`;
         searchInput.placeholder = `Buscar peças em ${store.name}...`;
 
@@ -983,7 +990,7 @@
           "beforeend",
           catalog.stores.map((item) => {
             const isCurrent = item.id === store.id;
-            return `<a class="store-chip" href="loja.html?loja=${encodeURIComponent(item.id)}"${isCurrent ? ' aria-current="page"' : ""}>${item.name}</a>`;
+            return `<a class="store-chip" href="loja.html?loja=${encodeURIComponent(item.id)}"${isCurrent ? ' aria-current="page"' : ""}>${window.AtelieStoreCustomization.escape(item.name)}</a>`;
           }).join("")
         );
 
@@ -1000,7 +1007,7 @@
               </div>
               <div class="product-info">
                 <p class="product-title">${product.name}</p>
-                <p class="product-maker">${product.storeName} · ${product.storeState}</p>
+                <p class="product-maker">${window.AtelieStoreCustomization.escape(product.storeName)} · ${product.storeState}</p>
                 <p class="product-production">Produção estimada: ${product.productionTime}</p>
                 <div class="product-bottom">
                   <span class="product-price">${currency.format(product.price)}</span>
@@ -1137,12 +1144,14 @@
         if (command.dataset.accountCommand === "login") {
           openLoginModal(trigger);
         } else {
+          const hadCustomization = window.AtelieStoreCustomization.logout();
           localStorage.removeItem("atelie-digital-user");
           localStorage.removeItem("atelie-digital-cep");
           clearCartShipping();
           accountName = "";
           renderAccount();
           announce("Você saiu da conta e as estimativas de frete foram removidas.");
+          if (hadCustomization) window.location.reload();
           if (trigger) trigger.focus();
         }
       });
@@ -1158,6 +1167,7 @@
         }
         accountName = name;
         localStorage.setItem("atelie-digital-user", accountName);
+        window.AtelieStoreCustomization.sync();
         localStorage.setItem("atelie-digital-cep", sessionCep);
         loginPassword.value = "";
         renderAccount();

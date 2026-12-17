@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbf8f2">
+  <script src="store-customization.js"></script>
   <script src="catalogo.js"></script>
   <script src="store-theme.js"></script>
   <script>
@@ -654,12 +655,14 @@
         if (command.dataset.accountCommand === "login") {
           openAccountDialog();
         } else {
+          const hadCustomization = window.AtelieStoreCustomization.logout();
           localStorage.removeItem("atelie-digital-user");
           localStorage.removeItem("atelie-digital-cep");
           clearCartShipping();
           updateAccountMenu();
           clearSessionCep();
           announce("Você saiu da conta e as estimativas de frete foram removidas.");
+          if (hadCustomization) window.location.reload();
           accountTrigger.focus();
         }
       });
@@ -673,6 +676,7 @@
           return;
         }
         localStorage.setItem("atelie-digital-user", name);
+        window.AtelieStoreCustomization.sync();
         localStorage.setItem("atelie-digital-cep", sessionCepValue);
         accountLoginPassword.value = "";
         updateAccountMenu();

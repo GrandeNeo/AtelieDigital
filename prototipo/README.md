@@ -6,7 +6,7 @@ Protótipo mobile navegável do Ateliê Digital. A página principal usa um feed
 
 Abra o [menu principal](https://GrandeNeo.github.io/AtelieDigital/). A página de detalhe, a sacola e a finalização demonstrativa estão conectadas ao fluxo principal.
 
-O site é público; apenas a etapa demonstrativa de checkout solicita um login fictício. Os 13 produtos, artesãos, preços e prazos são demonstrativos; as imagens ilustrativas são carregadas do Pexels. O frete e a finalização da compra são demonstrações, sem consulta a transportadoras ou pagamento real. O feed repete a seleção atual de 13 produtos para simular carregamento infinito.
+O site é público; o checkout e a customização de loja utilizam um login fictício. Os 14 produtos, artesãos, preços e prazos são demonstrativos; as imagens ilustrativas são carregadas do Pexels. O frete e a finalização da compra são demonstrações, sem consulta a transportadoras ou pagamento real. O feed repete a seleção de produtos para simular carregamento infinito.
 
 Para experimentar a jornada do vendedor, use o link **Vender na plataforma** no destaque da página principal. O fluxo percorre a recepção, cadastro demonstrativo da loja e do produto, plano, contato opcional, serviços e vitrine. É possível adicionar até duas imagens ao produto e uma imagem de banner; elas são otimizadas e mantidas apenas na sessão do navegador. Ao abrir o produto, o vendedor usa a página de detalhe existente em modo de prévia; salvar e adicionar à sacola são substituídos por uma opção de edição demonstrativa. Não há criação real de conta, cobrança ou envio de contato.
 
@@ -19,6 +19,8 @@ Abra `modelos.html` para comparar as duas propostas alternativas:
 - `index.html` — menu principal atual com feed de produtos.
 
 As páginas do protótipo principal usam armazenamento local do navegador para manter favoritos e itens da sacola entre telas. As fotos precisam de conexão com a internet.
+
+Ao entrar, use **Minha loja** no menu inferior para abrir a loja demonstrativa Artesão's Bikeparts e **Customizar loja** no banner para editar seus textos, cor e imagem. As alterações salvas são compartilhadas entre abas abertas do protótipo no mesmo navegador e removidas ao sair da conta ou fechar todas essas abas. O navegador pode recuperar a sessão ao restaurar abas. Não há publicação no servidor nem compartilhamento entre dispositivos; o login e o acesso à edição são apenas demonstrativos.
 
 ## O que dá para explorar
 
@@ -41,6 +43,7 @@ Com um endpoint configurado, o protótipo pode registrar eventos de descoberta e
 - cálculo de frete na página de produto ou na sacola, sem enviar CEP ou valor;
 - solicitação de checkout, início do checkout e conclusão demonstrativa, sem enviar valores, método de pagamento ou dados de conta.
 - ações principais da jornada do vendedor, incluindo etapas concluídas, plano e serviços escolhidos e se a pessoa gostaria de receber contato; textos, imagens, e-mail e WhatsApp não são enviados.
+- abertura, salvamento e cancelamento da customização da loja, sem enviar textos, cores ou imagens.
 
 A conclusão registrada é do checkout do protótipo, não de uma venda real. As métricas não medem confiança ou compreensão; continuem usando o formulário pós-teste para essas respostas.
 
@@ -51,7 +54,7 @@ A conclusão registrada é do checkout do protótipo, não de uma venda real. As
 3. Execute `setupEventSheet()` uma vez e autorize o acesso à planilha.
 4. Em **Implantar > Nova implantação**, escolha **App da Web**, execute como você e permita acesso a qualquer pessoa. Copie a URL de implantação terminada em `/exec`; abri-la no navegador deve retornar `{"ok":true,"service":"atelie-metrics"}`.
 5. Configure a URL de implantação em `metrics-config.js`. A URL fornecida para este teste já está configurada nessa branch; atualize-a se criar outra implantação.
-6. Para aceitar os novos eventos da jornada de vendedor, atualize o projeto Apps Script com `../metrics/Code.gs` e publique uma nova versão do app da Web.
+6. Para aceitar os eventos da jornada de vendedor e de customização, atualize o projeto Apps Script com `../metrics/Code.gs` e publique uma nova versão do app da Web.
 7. Integre a branch à `main` para publicar a atualização no GitHub Pages. Se o endpoint estiver vazio ou inválido, nenhuma métrica será enviada e o aviso de consentimento não será exibido.
 
 O endpoint do Apps Script é público. Ele valida os eventos aceitos, mas esta configuração é destinada a um teste pequeno com dados de baixo risco, não a um sistema de produção. Não inclua nomes, e-mails, senhas, CEPs ou dados de pagamento nos eventos.

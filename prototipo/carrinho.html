@@ -204,6 +204,7 @@
     </form>
   </dialog>
 
+  <script src="store-customization.js"></script>
   <script src="catalogo.js"></script>
   <script src="metrics-config.js"></script>
   <script src="metrics.js"></script>
@@ -467,6 +468,7 @@
         if (command.dataset.accountCommand === "login") {
           openAccountDialog();
         } else {
+          const hadCustomization = window.AtelieStoreCustomization.logout();
           localStorage.removeItem("atelie-digital-user");
           localStorage.removeItem("atelie-digital-cep");
           Object.values(cart).forEach((item) => {
@@ -476,6 +478,7 @@
           updateAccountMenu();
           renderCart();
           announce("Você saiu da conta e as estimativas de frete foram removidas.");
+          if (hadCustomization) window.location.reload();
           accountTrigger.focus();
         }
       });
@@ -489,6 +492,7 @@
           return;
         }
         localStorage.setItem("atelie-digital-user", name);
+        window.AtelieStoreCustomization.sync();
         localStorage.setItem("atelie-digital-cep", sessionCepValue);
         accountLoginPassword.value = "";
         const shouldContinueToCheckout = checkoutRequested;
