@@ -892,7 +892,7 @@
             </div>
             <div class="product-info">
               <p class="product-title">${product.name}</p>
-              <p class="product-maker"><a href="loja.html?loja=${encodeURIComponent(product.storeId)}">${product.maker}</a></p>
+              <p class="product-maker"><a href="loja.html?loja=${encodeURIComponent(product.storeId)}">${product.storeName} · ${product.storeState}</a></p>
               <p class="product-production">Produção estimada: ${product.productionTime}</p>
               <div class="product-bottom">
                 <span class="product-price">${currency.format(product.price)}</span>
@@ -1006,7 +1006,7 @@
       }
 
       function openProduct(product) {
-        window.location.href = `produto-detalhe.html?id=${encodeURIComponent(product.id)}`;
+        window.location.href = `produto-detalhe.html?id=${encodeURIComponent(product.id)}&return=index.html`;
       }
 
       function handleAction(action, actionTarget) {

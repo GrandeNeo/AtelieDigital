@@ -374,7 +374,7 @@
                 <p class="item-maker">${product.maker}</p>
                 <span class="item-unit-price">${currency.format(product.price)} cada</span>
                 <p class="item-shipping">${shippingInfo}</p>
-                ${item.shipping || !accountName ? "" : `<a class="shipping-link" href="produto-detalhe.html?id=${encodeURIComponent(product.id)}">Calcular frete</a>`}
+                ${item.shipping || !accountName ? "" : `<a class="shipping-link" href="produto-detalhe.html?id=${encodeURIComponent(product.id)}&return=carrinho.html">Calcular frete</a>`}
                 <div class="quantity-control" aria-label="Quantidade de ${product.name}">
                   <button type="button" data-decrease="${product.id}" aria-label="Diminuir quantidade de ${product.name}">−</button>
                   <span class="quantity-value">${quantity}</span>

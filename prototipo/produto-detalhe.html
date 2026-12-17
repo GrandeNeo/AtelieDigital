@@ -4,6 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbf8f2">
+  <script src="catalogo.js"></script>
+  <script src="store-theme.js"></script>
+  <script>
+    (() => {
+      const productId = new URLSearchParams(window.location.search).get("id");
+      const product = window.AtelieCatalog.getProductById(productId);
+      if (product && product.storeId) {
+        window.AtelieStoreTheme.apply(window.AtelieCatalog.getStoreById(product.storeId));
+      }
+    })();
+  </script>
   <title>Detalhe do produto — Ateliê Digital</title>
   <style>
     :root {
@@ -11,11 +22,17 @@
       --ink: #292a25;
       --muted: #77776d;
       --paper: #fbf8f2;
+      --paper-glow: rgba(234, 215, 187, .22);
       --surface: #fffefa;
       --line: #e9e4da;
       --terracotta: #bb6248;
       --terracotta-dark: #954a36;
-      --olive: #65704d;
+      --accent-soft: #fff9f3;
+      --accent-border: #e8cbbd;
+      --hero-start: #7d4031;
+      --hero-end: #b9654b;
+      --hero-eyebrow: #f2d5be;
+      --hero-subtitle: #fae7d8;
       --serif: Georgia, "Times New Roman", serif;
       --sans: "Segoe UI", Arial, sans-serif;
       font-family: var(--sans);
@@ -27,12 +44,12 @@
 
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
-    body { margin: 0; min-width: 320px; background: radial-gradient(ellipse at 2% 2%, rgba(234, 215, 187, .22), transparent 30rem), var(--paper); }
+    body { margin: 0; min-width: 320px; background: radial-gradient(ellipse at 2% 2%, var(--paper-glow), transparent 30rem), var(--paper); }
     button, input { font: inherit; }
     button, a { -webkit-tap-highlight-color: transparent; }
-    button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #d39270; outline-offset: 3px; }
+    button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--accent-border); outline-offset: 3px; }
     .app-shell { max-width: 980px; margin: 0 auto; padding: 0 24px 48px; }
-    .topbar { height: 76px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(219, 211, 199, .72); }
+    .topbar { height: 76px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
     .brand { display: inline-flex; gap: 10px; align-items: center; color: inherit; text-decoration: none; }
     .brand-mark { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 14px 14px 14px 5px; color: white; background: var(--terracotta); box-shadow: 0 4px 12px rgba(145, 75, 52, .16); }
     .brand-mark svg { width: 23px; height: 23px; }
@@ -41,13 +58,13 @@
     .top-actions { display: flex; align-items: center; gap: 10px; }
     .icon-button { width: 42px; height: 42px; display: grid; position: relative; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); background: rgba(255, 254, 250, .85); text-decoration: none; }
     .icon-button svg { width: 19px; height: 19px; }
-    .icon-button:hover { border-color: #c9a18e; }
+    .icon-button:hover { border-color: var(--accent-border); }
     .cart-count { position: absolute; top: -4px; right: -3px; min-width: 18px; height: 18px; display: grid; place-items: center; padding: 0 4px; border: 2px solid var(--paper); border-radius: 99px; color: white; background: var(--terracotta); font-size: 10px; font-weight: 700; }
     .account-menu { position: fixed; z-index: 20; min-width: 150px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 10px 28px rgba(36, 29, 20, .16); }
     .account-menu[hidden] { display: none; }
     .account-menu button { width: 100%; min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; color: var(--ink); background: transparent; cursor: pointer; text-align: left; font: inherit; font-size: 13px; }
-    .account-menu button:hover, .account-menu button:focus-visible { background: #f5eee7; }
-    .account-dialog { width: min(410px, calc(100% - 32px)); max-width: none; position: relative; padding: 25px; border: 1px solid #eee7dc; border-radius: 20px; color: var(--ink); background: var(--surface); box-shadow: 0 18px 65px rgba(36, 29, 20, .2); }
+    .account-menu button:hover, .account-menu button:focus-visible { background: var(--accent-soft); }
+    .account-dialog { width: min(410px, calc(100% - 32px)); max-width: none; position: relative; padding: 25px; border: 1px solid var(--line); border-radius: 20px; color: var(--ink); background: var(--surface); box-shadow: 0 18px 65px rgba(36, 29, 20, .2); }
     .account-dialog::backdrop { background: rgba(39, 35, 29, .45); backdrop-filter: blur(4px); }
     .account-dialog h2 { margin: 0 34px 8px 0; font: 400 25px/1.1 var(--serif); }
     .account-dialog p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
@@ -55,7 +72,7 @@
     .account-dialog-close svg { width: 18px; height: 18px; }
     .account-form { display: grid; gap: 8px; margin-top: 16px; }
     .account-form label { margin-top: 4px; color: var(--ink); font-size: 12px; font-weight: 650; }
-    .account-form input { width: 100%; min-height: 43px; padding: 0 12px; border: 1px solid #e4ded3; border-radius: 9px; color: var(--ink); background: white; font: inherit; font-size: 14px; }
+    .account-form input { width: 100%; min-height: 43px; padding: 0 12px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: var(--surface); font: inherit; font-size: 14px; }
     .account-submit { min-height: 43px; margin-top: 10px; padding: 11px 15px; border: 0; border-radius: 10px; color: white; background: var(--terracotta); cursor: pointer; font-size: 12px; font-weight: 650; }
     .account-note { margin-top: 13px !important; color: #8c6841 !important; font-size: 11px !important; }
     main { padding-top: 22px; }
@@ -64,7 +81,7 @@
     .breadcrumb a:hover, .back-link:hover { text-decoration: underline; text-underline-offset: 3px; }
     .detail-layout { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(300px, .92fr); gap: clamp(24px, 5vw, 56px); align-items: start; }
     .gallery { min-width: 0; }
-    .gallery-stage { aspect-ratio: 1 / .88; position: relative; overflow: hidden; border: 1px solid #eee8df; border-radius: 23px; background: #e9e0d4; box-shadow: 0 7px 22px rgba(68, 51, 35, .06); }
+    .gallery-stage { aspect-ratio: 1 / .88; position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 23px; background: var(--surface); box-shadow: 0 7px 22px rgba(68, 51, 35, .06); }
     .gallery-stage img { width: 100%; height: 100%; display: block; object-fit: cover; }
     .gallery-control { width: 39px; height: 39px; display: grid; position: absolute; top: 50%; place-items: center; transform: translateY(-50%); border: 1px solid rgba(255, 255, 255, .8); border-radius: 50%; color: var(--ink); background: rgba(255, 254, 250, .9); cursor: pointer; }
     .gallery-control:hover { background: white; }
@@ -75,16 +92,16 @@
     .gallery-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
     .gallery-caption { margin: 0; color: var(--muted); font-size: 11px; }
     .gallery-dots { display: flex; align-items: center; gap: 7px; }
-    .gallery-dot { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: #d7d0c4; cursor: pointer; }
+    .gallery-dot { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: var(--accent-border); cursor: pointer; }
     .gallery-dot[aria-current="true"] { width: 19px; border-radius: 9px; background: var(--terracotta); }
     .details { padding-top: 8px; }
-    .eyebrow { margin: 0 0 9px; color: var(--olive); font-size: 10px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; }
+    .eyebrow { margin: 0 0 9px; color: var(--terracotta-dark); font-size: 10px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; }
     h1 { margin: 0; font: 400 clamp(27px, 4vw, 37px)/1.12 var(--serif); letter-spacing: -.5px; }
     .maker { margin: 9px 0 0; color: var(--muted); font-size: 12px; }
     .maker-link { color: var(--terracotta-dark); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
     .maker-link:hover { color: var(--terracotta); }
     .rating { margin: 12px 0 20px; color: #8c6841; font-size: 11px; }
-    .production-time { margin: 0 0 18px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: rgba(255, 254, 250, .76); font-size: 12px; line-height: 1.5; }
+    .production-time { margin: 0 0 18px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--surface); font-size: 12px; line-height: 1.5; }
     .production-time strong, .production-time small { display: block; }
     .production-time small { margin-top: 3px; color: var(--muted); font-size: 10px; }
     .price { margin: 0; font-size: 29px; font-weight: 700; letter-spacing: -.7px; }
@@ -92,16 +109,16 @@
     .description { padding: 17px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: #57574f; font-size: 13px; line-height: 1.65; }
     .description strong { display: block; margin-bottom: 5px; color: var(--ink); font-size: 12px; }
     .seller-measurements { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 16px; }
-    .seller-measurement { padding: 12px; border: 1px solid var(--line); border-radius: 11px; background: rgba(255, 254, 250, .78); }
+    .seller-measurement { padding: 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); }
     .seller-measurement span { display: block; color: var(--muted); font-size: 10px; }
     .seller-measurement strong { display: block; margin-top: 5px; font-size: 12px; }
-    .shipping { margin-top: 20px; padding: 15px; border: 1px solid var(--line); border-radius: 15px; background: rgba(255, 254, 250, .76); }
+    .shipping { margin-top: 20px; padding: 15px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); }
     .shipping h2 { margin: 0 0 5px; font-size: 13px; }
     .shipping-note { margin: 0 0 12px; color: var(--muted); font-size: 10px; line-height: 1.45; }
     .cep-form { display: flex; gap: 8px; }
-    .cep-input { min-width: 0; height: 42px; flex: 1; padding: 0 12px; border: 1px solid #e4ded3; border-radius: 10px; color: var(--ink); background: white; font-size: 13px; }
-    .cep-submit { padding: 0 14px; border: 0; border-radius: 10px; color: white; background: var(--olive); cursor: pointer; font-size: 11px; font-weight: 650; }
-    .shipping-result { min-height: 0; margin: 0; color: var(--olive); font-size: 12px; line-height: 1.45; }
+    .cep-input { min-width: 0; height: 42px; flex: 1; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: var(--surface); font-size: 13px; }
+    .cep-submit { padding: 0 14px; border: 0; border-radius: 10px; color: white; background: var(--terracotta); cursor: pointer; font-size: 11px; font-weight: 650; }
+    .shipping-result { min-height: 0; margin: 0; color: var(--terracotta-dark); font-size: 12px; line-height: 1.45; }
     .shipping-result:not(:empty) { margin-top: 11px; }
     .shipping-result.is-error { color: #a44037; }
     .visually-hidden { width: 1px; height: 1px; position: absolute; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
@@ -110,7 +127,7 @@
     .add-button { min-height: 49px; display: flex; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: 12px; color: white; background: var(--terracotta); cursor: pointer; font-size: 13px; font-weight: 700; transition: background .16s ease, transform .16s ease; }
     .add-button:hover { transform: translateY(-1px); background: var(--terracotta-dark); }
     .add-button svg { width: 19px; height: 19px; }
-    .favorite-button { display: grid; place-items: center; border: 1px solid #e8cbbd; border-radius: 12px; color: var(--terracotta-dark); background: #fff9f3; cursor: pointer; }
+    .favorite-button { display: grid; place-items: center; border: 1px solid var(--accent-border); border-radius: 12px; color: var(--terracotta-dark); background: var(--accent-soft); cursor: pointer; }
     .favorite-button svg { width: 20px; height: 20px; }
     .favorite-button.is-saved { color: #b94d48; }
     .favorite-button.is-saved svg { fill: currentColor; }
@@ -163,7 +180,7 @@
     </header>
 
     <main id="product-content">
-      <p class="breadcrumb"><a href="index.html">Início</a> <span aria-hidden="true">/</span> <span id="breadcrumb-name">Produto</span></p>
+      <p class="breadcrumb"><a id="breadcrumb-back" href="index.html">Voltar</a></p>
       <div class="detail-layout">
         <section class="gallery" aria-label="Fotos do produto">
           <div class="gallery-stage">
@@ -251,7 +268,6 @@
     <p class="account-note">Protótipo demonstrativo — seu produto não será alterado.</p>
   </dialog>
 
-  <script src="catalogo.js"></script>
   <script src="metrics-config.js"></script>
   <script src="metrics.js"></script>
   <script>
@@ -330,6 +346,36 @@
       let accountName = localStorage.getItem("atelie-digital-user") || "";
       let toastTimer;
       let shippingQuote = null;
+      const breadcrumbBack = document.getElementById("breadcrumb-back");
+      const returnUrl = searchParams.get("return");
+
+      if (sellerPreviewMode) {
+        breadcrumbBack.href = "jornada-vendedor.html#loja";
+      } else if (returnUrl) {
+        try {
+          const returnLocation = new URL(returnUrl, window.location.href);
+          if (returnLocation.origin === window.location.origin) {
+            breadcrumbBack.href = returnLocation.href;
+          }
+        } catch (error) {
+          // Mantém o destino padrão da página.
+        }
+      } else if (document.referrer) {
+        try {
+          const referrerUrl = new URL(document.referrer);
+          if (referrerUrl.origin === window.location.origin
+              && referrerUrl.pathname !== window.location.pathname) {
+            breadcrumbBack.href = document.referrer;
+          }
+        } catch (error) {
+          // Mantém o destino padrão da página.
+        }
+      }
+
+      breadcrumbBack.addEventListener("click", (event) => {
+        event.preventDefault();
+        window.location.href = breadcrumbBack.href;
+      });
 
       function getCart() {
         const cart = JSON.parse(localStorage.getItem("atelie-digital-cart") || "{}");
@@ -434,7 +480,6 @@
             sellerPreviewMode ? {} : { productId: product.id }
           );
         }
-        document.getElementById("breadcrumb-name").textContent = product.name;
         document.getElementById("product-category").textContent = product.category;
         document.getElementById("product-name").textContent = product.name;
         const makerElement = document.getElementById("product-maker");
@@ -471,8 +516,7 @@
           document.getElementById("seller-product-availability").textContent = sellerState.product.productionDays === 0
             ? "Pronta entrega"
             : `${sellerState.product.productionDays} dias para produção`;
-          document.querySelector(".breadcrumb a").href = "jornada-vendedor.html#loja";
-          document.querySelector(".breadcrumb a").textContent = "Minha loja";
+          breadcrumbBack.href = "jornada-vendedor.html#loja";
           const backLink = document.querySelector(".back-link");
           backLink.href = "jornada-vendedor.html#loja";
           backLink.textContent = "← Voltar à loja";
