@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbf8f2">
   <script src="store-customization.js"></script>
+  <script src="product-session.js"></script>
   <script src="catalogo.js"></script>
   <script src="store-theme.js"></script>
   <script>
@@ -207,7 +208,7 @@
           <p class="rating">Avaliação ilustrativa — não representa opiniões reais de compradores.</p>
           <p class="production-time"><strong>Prazo estimado de produção</strong><span id="product-production-time"></span><small>Estimativa demonstrativa; não representa o prazo de um artesão real.</small></p>
           <p class="price" id="product-price"></p>
-          <p class="installments">ou em até 3x sem juros no protótipo</p>
+          <p class="installments">ou em até 5x no cartão de crédito</p>
           <div class="description"><strong>Sobre a peça</strong><span id="product-description"></span></div>
           <div class="seller-measurements" id="seller-product-measurements" hidden>
             <div class="seller-measurement"><span>Peso aproximado</span><strong id="seller-product-weight"></strong></div>
@@ -476,7 +477,7 @@
       } else {
         document.title = `${product.name} — Ateliê Digital`;
         if (window.AtelieMetrics) {
-          window.AtelieMetrics.track(
+          window.AtelieMetrics.trackOnConsent(
             sellerPreviewMode ? "seller_product_detail_opened" : "product_viewed",
             sellerPreviewMode ? {} : { productId: product.id }
           );
@@ -543,8 +544,9 @@
           const photo = product.photos[currentPhoto];
           image.src = photo.src;
           image.alt = photo.alt;
-          photoCredit.href = photo.credit;
-          caption.textContent = sellerPreviewMode ? photo.caption : `${photo.caption} · foto ilustrativa`;
+          photoCredit.hidden = !photo.credit || sellerPreviewMode;
+          photoCredit.href = photo.credit || "#";
+          caption.textContent = photo.credit && !sellerPreviewMode ? `${photo.caption} · foto ilustrativa` : photo.caption;
           dots.querySelectorAll(".gallery-dot").forEach((dot, dotIndex) => {
             dot.setAttribute("aria-current", String(dotIndex === currentPhoto));
           });
@@ -659,6 +661,7 @@
           localStorage.removeItem("atelie-digital-user");
           localStorage.removeItem("atelie-digital-cep");
           clearCartShipping();
+          window.AtelieProductSession.clear();
           updateAccountMenu();
           clearSessionCep();
           announce("Você saiu da conta e as estimativas de frete foram removidas.");

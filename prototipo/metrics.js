@@ -7,7 +7,9 @@
     "carrinho.html",
     "checkout.html",
     "jornada-vendedor.html",
-    "customizar-loja.html"
+    "customizar-loja.html",
+    "loja.html",
+    "editar-produto.html"
   ]);
   const EVENT_DATA_KEYS = {
     session_started: [],
@@ -33,7 +35,11 @@
     seller_test_finished: [],
     store_customization_opened: [],
     store_customization_saved: [],
-    store_customization_canceled: []
+    store_customization_canceled: [],
+    store_viewed: [],
+    product_editor_opened: ["mode"],
+    product_editor_saved: ["mode"],
+    product_editor_canceled: ["mode"]
   };
   const SELLER_SERVICE_IDS = new Set(["accounting", "marketing", "courses"]);
   const PRODUCT_IDS = new Set([
@@ -50,7 +56,8 @@
     "bandana",
     "geleia",
     "suporte-macrame",
-    "suporte-ciclocomputador"
+    "suporte-ciclocomputador",
+    "produto-temporario"
   ]);
   const endpoint = getEndpoint();
   const storageAvailable = checkSessionStorage();
@@ -122,7 +129,7 @@
   function isValidEventData(eventName, data) {
     const expectedKeys = EVENT_DATA_KEYS[eventName];
     if (!expectedKeys || !hasExactKeys(data, expectedKeys)) return false;
-    if (eventName === "search_performed") return isIntegerInRange(data.resultCount, 0, 14);
+    if (eventName === "search_performed") return isIntegerInRange(data.resultCount, 0, 15);
     if (eventName === "product_viewed" || eventName === "product_added_to_cart") {
       return PRODUCT_IDS.has(data.productId);
     }
@@ -137,6 +144,7 @@
     }
     if (eventName === "seller_product_completed") return typeof data.madeToOrder === "boolean";
     if (eventName === "seller_plan_selected") return data.plan === "basic" || data.plan === "premium";
+    if (eventName.startsWith("product_editor_")) return data.mode === "create" || data.mode === "edit";
     if (eventName === "seller_services_selected") {
       return Array.isArray(data.serviceIds)
         && data.serviceIds.length <= SELLER_SERVICE_IDS.size
@@ -195,8 +203,17 @@
 
   function initializeConsent() {
     if (!endpoint || !storageAvailable) return;
-    const dialog = document.getElementById("metrics-consent-dialog");
-    if (!dialog || window.sessionStorage.getItem(CONSENT_KEY)) return;
+    if (window.sessionStorage.getItem(CONSENT_KEY)) return;
+    let dialog = document.getElementById("metrics-consent-dialog");
+    if (!dialog) {
+      dialog = document.createElement("dialog");
+      dialog.id = "metrics-consent-dialog";
+      dialog.setAttribute("aria-labelledby", "metrics-consent-title");
+      dialog.setAttribute("aria-describedby", "metrics-consent-description");
+      dialog.style.cssText = "width:min(510px,calc(100% - 32px));padding:25px;border:1px solid #e9e4da;border-radius:19px;color:#292a25;background:#fffefa;font:13px/1.6 'Segoe UI',sans-serif;box-shadow:0 18px 65px rgba(36,29,20,.2)";
+      dialog.innerHTML = '<h2 id="metrics-consent-title" style="font:400 24px Georgia,serif">Sobre este teste</h2><p id="metrics-consent-description">Se permitir, registraremos ações principais das jornadas de comprador e vendedor, como buscas (sem o texto digitado), produtos visualizados, cálculo de frete (sem o CEP), etapas concluídas, plano e serviços selecionados, ações de customização da loja e cadastro e edição de produtos. Não enviaremos os dados digitados nos cadastros, as imagens, as cores escolhidas, o e-mail ou o WhatsApp. Os eventos serão vinculados a um identificador aleatório e enviados para uma planilha Google do projeto; o Google pode processar metadados técnicos da conexão. Você pode recusar e continuar usando o protótipo.</p><button id="metrics-consent-accept" type="button" style="min-height:42px;padding:9px 12px;border:0;border-radius:9px;color:white;background:#954a36;cursor:pointer">Permitir métricas e continuar</button> <button id="metrics-consent-decline" type="button" style="min-height:42px;padding:9px 12px;border:1px solid #e9e4da;border-radius:9px;background:white;cursor:pointer">Continuar sem compartilhar métricas</button>';
+      document.body.append(dialog);
+    }
     const acceptButton = document.getElementById("metrics-consent-accept");
     const declineButton = document.getElementById("metrics-consent-decline");
     if (!acceptButton || !declineButton || typeof dialog.showModal !== "function") {
@@ -217,6 +234,14 @@
     dialog.showModal();
   }
 
-  window.AtelieMetrics = Object.freeze({ track: track });
+  function trackOnConsent(eventName, data) {
+    if (!endpoint || !storageAvailable) return;
+    if (!window.sessionStorage.getItem(CONSENT_KEY)) {
+      window.addEventListener("atelie-metrics-consent-granted", () => track(eventName, data), { once: true });
+    } else {
+      track(eventName, data);
+    }
+  }
+  window.AtelieMetrics = Object.freeze({ track: track, trackOnConsent });
   initializeConsent();
 })();

@@ -205,6 +205,7 @@
   </dialog>
 
   <script src="store-customization.js"></script>
+  <script src="product-session.js"></script>
   <script src="catalogo.js"></script>
   <script src="metrics-config.js"></script>
   <script src="metrics.js"></script>
@@ -369,22 +370,22 @@
             : "Frete ainda não calculado";
           return `
             <article class="cart-item">
-              <img class="item-image" src="${product.image}" alt="${product.imageAlt}" loading="lazy" decoding="async">
+              <img class="item-image" src="${product.image}" alt="${window.AtelieStoreCustomization.escape(product.imageAlt)}" loading="lazy" decoding="async">
               <div class="item-details">
-                <h2 class="item-name">${product.name}</h2>
+                <h2 class="item-name">${window.AtelieStoreCustomization.escape(product.name)}</h2>
                 <p class="item-maker">${product.maker}</p>
                 <span class="item-unit-price">${currency.format(product.price)} cada</span>
                 <p class="item-shipping">${shippingInfo}</p>
                 ${item.shipping || !accountName ? "" : `<a class="shipping-link" href="produto-detalhe.html?id=${encodeURIComponent(product.id)}&return=carrinho.html">Calcular frete</a>`}
-                <div class="quantity-control" aria-label="Quantidade de ${product.name}">
-                  <button type="button" data-decrease="${product.id}" aria-label="Diminuir quantidade de ${product.name}">−</button>
+                <div class="quantity-control" aria-label="Quantidade de ${window.AtelieStoreCustomization.escape(product.name)}">
+                  <button type="button" data-decrease="${product.id}" aria-label="Diminuir quantidade de ${window.AtelieStoreCustomization.escape(product.name)}">−</button>
                   <span class="quantity-value">${quantity}</span>
-                  <button type="button" data-increase="${product.id}" aria-label="Aumentar quantidade de ${product.name}">+</button>
+                  <button type="button" data-increase="${product.id}" aria-label="Aumentar quantidade de ${window.AtelieStoreCustomization.escape(product.name)}">+</button>
                 </div>
               </div>
               <div class="item-side">
                 <p class="item-total">${currency.format(product.price * quantity)}</p>
-                <button class="remove-button" type="button" data-remove="${product.id}" aria-label="Remover ${product.name} da sacola">Remover</button>
+                <button class="remove-button" type="button" data-remove="${product.id}" aria-label="Remover ${window.AtelieStoreCustomization.escape(product.name)} da sacola">Remover</button>
               </div>
             </article>`;
         }).join("");
@@ -475,6 +476,7 @@
             item.shipping = null;
           });
           saveCart();
+          window.AtelieProductSession.clear();
           updateAccountMenu();
           renderCart();
           announce("Você saiu da conta e as estimativas de frete foram removidas.");

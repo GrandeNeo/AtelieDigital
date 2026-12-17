@@ -34,7 +34,14 @@ const SUMMARY_HEADERS = [
   "testes_de_vendedor_finalizados",
   "customizacoes_abertas",
   "customizacoes_salvas",
-  "customizacoes_canceladas"
+  "customizacoes_canceladas",
+  "lojas_visualizadas",
+  "cadastros_produto_abertos",
+  "cadastros_produto_salvos",
+  "cadastros_produto_cancelados",
+  "edicoes_produto_abertas",
+  "edicoes_produto_salvas",
+  "edicoes_produto_canceladas"
 ];
 const ALLOWED_PAGES = [
   "index.html",
@@ -42,7 +49,9 @@ const ALLOWED_PAGES = [
   "carrinho.html",
   "checkout.html",
   "jornada-vendedor.html",
-  "customizar-loja.html"
+  "customizar-loja.html",
+  "loja.html",
+  "editar-produto.html"
 ];
 const ALLOWED_PRODUCT_IDS = [
   "vaso",
@@ -58,7 +67,8 @@ const ALLOWED_PRODUCT_IDS = [
   "bandana",
   "geleia",
   "suporte-macrame",
-  "suporte-ciclocomputador"
+  "suporte-ciclocomputador",
+  "produto-temporario"
 ];
 const EVENT_DATA_KEYS = {
   session_started: [],
@@ -84,7 +94,11 @@ const EVENT_DATA_KEYS = {
   seller_test_finished: [],
   store_customization_opened: [],
   store_customization_saved: [],
-  store_customization_canceled: []
+  store_customization_canceled: [],
+  store_viewed: [],
+  product_editor_opened: ["mode"],
+  product_editor_saved: ["mode"],
+  product_editor_canceled: ["mode"]
 };
 const ALLOWED_SELLER_SERVICE_IDS = ["accounting", "marketing", "courses"];
 
@@ -177,7 +191,8 @@ function refreshSummary_(eventsSheet, summarySheet) {
     seller_test_finished: 20,
     store_customization_opened: 21,
     store_customization_saved: 22,
-    store_customization_canceled: 23
+    store_customization_canceled: 23,
+    store_viewed: 24
   };
 
   eventRows.forEach((row) => {
@@ -186,7 +201,19 @@ function refreshSummary_(eventsSheet, summarySheet) {
     if (!sessions.has(sessionId)) {
       sessions.set(sessionId, [sessionId, ...Array(SUMMARY_HEADERS.length - 1).fill(0)]);
     }
-    const countColumn = countColumns[eventName];
+    let countColumn = countColumns[eventName];
+    if (eventName === "product_editor_opened" || eventName === "product_editor_saved" || eventName === "product_editor_canceled") {
+      let data;
+      try {
+        data = JSON.parse(row[6]);
+      } catch (error) {
+        console.warn("Invalid product editor event data in summary:", error);
+        return;
+      }
+      const offset = eventName === "product_editor_opened" ? 0 : eventName === "product_editor_saved" ? 1 : 2;
+      if (data.mode === "create") countColumn = 25 + offset;
+      else if (data.mode === "edit") countColumn = 28 + offset;
+    }
     if (countColumn !== undefined) sessions.get(sessionId)[countColumn] += 1;
   });
 
@@ -220,12 +247,16 @@ function validateEvent_(payload) {
   if (!isPlainObject_(data) || !hasExactKeys_(data, EVENT_DATA_KEYS[payload.event])) {
     return { ok: false, error: "invalid_event_data" };
   }
-  if (payload.event === "search_performed" && !isIntegerInRange_(data.resultCount, 0, 14)) {
+  if (payload.event === "search_performed" && !isIntegerInRange_(data.resultCount, 0, 15)) {
     return { ok: false, error: "invalid_result_count" };
   }
   if ((payload.event === "product_viewed" || payload.event === "product_added_to_cart")
       && ALLOWED_PRODUCT_IDS.indexOf(data.productId) === -1) {
     return { ok: false, error: "product_not_allowed" };
+  }
+  if ((payload.event === "product_editor_opened" || payload.event === "product_editor_saved" || payload.event === "product_editor_canceled")
+      && data.mode !== "create" && data.mode !== "edit") {
+    return { ok: false, error: "invalid_editor_mode" };
   }
   if (payload.event === "shipping_calculated") {
     if (data.context !== "product_detail" && data.context !== "cart") {

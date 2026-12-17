@@ -179,11 +179,18 @@
   </dialog>
 
   <script src="store-customization.js"></script>
+  <script src="product-session.js"></script>
   <script src="catalogo.js"></script>
   <script src="metrics-config.js"></script>
   <script src="metrics.js"></script>
   <script>
-    (() => {
+    (async () => {
+      const initialProductVersion = window.AtelieProductSession.version();
+      await window.AtelieProductSession.ready;
+      if (window.AtelieProductSession.version() !== initialProductVersion) {
+        window.location.reload();
+        return;
+      }
       const products = Object.fromEntries(
         window.AtelieCatalog.products.map((product) => [product.id, product])
       );
@@ -227,7 +234,7 @@
 
       const checkoutItemCount = entries.reduce((count, entry) => count + entry.item.quantity, 0);
       if (window.AtelieMetrics) {
-        window.AtelieMetrics.track("checkout_started", { itemCount: checkoutItemCount });
+        window.AtelieMetrics.trackOnConsent("checkout_started", { itemCount: checkoutItemCount });
       }
 
       function quoteShipping(cep) {
@@ -283,36 +290,44 @@
         };
       }
 
-      const deliveryWindows = entries.map((entry) => ({ entry, ...getDeliveryWindow(entry) }));
-      const earliestOrderDelivery = new Date(Math.max(...deliveryWindows.map((window) => window.earliest.getTime())));
-      const latestOrderDelivery = new Date(Math.max(...deliveryWindows.map((window) => window.latest.getTime())));
-      const productsTotal = entries.reduce((sum, entry) => sum + entry.product.price * entry.item.quantity, 0);
-      const shippingTotal = entries.reduce((sum, entry) => sum + entry.item.shipping.amount, 0);
-      const baseTotal = productsTotal + shippingTotal;
-      const baseTotalCents = Math.round(baseTotal * 100);
-
+      let baseTotal = 0;
+      let baseTotalCents = 0;
       document.getElementById("account-label").textContent = `Olá, ${accountName}`;
-      subtotalElement.textContent = currency.format(productsTotal);
-      shippingTotalElement.textContent = currency.format(shippingTotal);
-      deliveryForecast.textContent = `Previsão final do pedido: ${formatDateRange(earliestOrderDelivery, latestOrderDelivery)}. Considera a chegada do último item.`;
-
-      orderItems.innerHTML = deliveryWindows.map(({ entry, earliest, latest, totalMin, totalMax }) => `
+      function renderOrder() {
+        const deliveryWindows = entries.map((entry) => ({ entry, ...getDeliveryWindow(entry) }));
+        const earliestOrderDelivery = new Date(Math.max(...deliveryWindows.map((window) => window.earliest.getTime())));
+        const latestOrderDelivery = new Date(Math.max(...deliveryWindows.map((window) => window.latest.getTime())));
+        const productsTotal = entries.reduce((sum, entry) => sum + entry.product.price * entry.item.quantity, 0);
+        const shippingTotal = entries.reduce((sum, entry) => sum + entry.item.shipping.amount, 0);
+        baseTotal = productsTotal + shippingTotal;
+        baseTotalCents = Math.round(baseTotal * 100);
+        subtotalElement.textContent = currency.format(productsTotal);
+        shippingTotalElement.textContent = currency.format(shippingTotal);
+        deliveryForecast.textContent = `Previsão final do pedido: ${formatDateRange(earliestOrderDelivery, latestOrderDelivery)}. Considera a chegada do último item.`;
+        orderItems.innerHTML = deliveryWindows.map(({ entry, earliest, latest, totalMin, totalMax }) => `
         <article class="order-item">
           <div class="order-item-head">
             <div>
-              <h2 class="order-item-name">${entry.product.name}</h2>
+              <h2 class="order-item-name">${window.AtelieStoreCustomization.escape(entry.product.name)}</h2>
               <p class="order-item-maker">${entry.product.maker} · quantidade: ${entry.item.quantity}</p>
             </div>
             <p class="order-item-price">${currency.format(entry.product.price * entry.item.quantity)}</p>
           </div>
           <div class="item-timelines">
-            <div class="timeline-row"><span>Confecção estimada</span><strong>${entry.product.productionMin} a ${entry.product.productionMax} dias úteis</strong></div>
+            <div class="timeline-row"><span>Confecção estimada</span><strong>${entry.product.productionTime}</strong></div>
             <div class="timeline-row"><span>Entrega após confecção</span><strong>${entry.item.shipping.daysMin} a ${entry.item.shipping.daysMax} dias úteis</strong></div>
             <div class="timeline-row"><span>Frete estimado</span><strong>${currency.format(entry.item.shipping.amount)}</strong></div>
             <div class="timeline-row"><span>Previsão deste item</span><strong>${formatDateRange(earliest, latest)}</strong></div>
             <span class="visually-hidden">${totalMin} a ${totalMax} dias úteis até a entrega.</span>
           </div>
         </article>`).join("");
+        Array.from(installmentSelect.options).forEach((option) => {
+          const installments = Number(option.value);
+          const installmentCents = Math.floor(baseTotalCents * (100 + installments) / (100 * installments));
+          option.textContent = `${installments}x de ${currency.format(installmentCents / 100)}`;
+        });
+        updateTotals();
+      }
 
       function updateTotals() {
         const installments = Number(installmentSelect.value);
@@ -325,12 +340,6 @@
         totalElement.textContent = currency.format(cardPanel.hidden ? baseTotal : chargedTotal);
       }
 
-      Array.from(installmentSelect.options).forEach((option) => {
-        const installments = Number(option.value);
-        const installmentCents = Math.floor(baseTotalCents * (100 + installments) / (100 * installments));
-        option.textContent = `${installments}x de ${currency.format(installmentCents / 100)}`;
-      });
-
       document.querySelectorAll('input[name="payment-method"]').forEach((input) => {
         input.addEventListener("change", () => {
           const isPix = input.value === "pix" && input.checked;
@@ -342,7 +351,22 @@
         });
       });
       installmentSelect.addEventListener("change", updateTotals);
-      updateTotals();
+      renderOrder();
+      window.addEventListener("atelie-products-changed", () => {
+        if (!localStorage.getItem("atelie-digital-user")) {
+          window.location.replace("carrinho.html");
+          return;
+        }
+        const changes = window.AtelieProductSession.get();
+        for (const entry of entries) {
+          const custom = changes.find((item) => item.id === entry.id);
+          const base = window.AtelieCatalog.getBaseProductById(entry.id);
+          if (custom) entry.product = window.AtelieCatalog.applySessionProduct(entry.product, custom);
+          else if (base) entry.product = { ...entry.product, ...base };
+          else { window.location.replace("carrinho.html"); return; }
+        }
+        renderOrder();
+      });
 
       function finishPurchase() {
         if (purchaseFinished) return;

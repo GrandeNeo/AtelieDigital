@@ -63,6 +63,7 @@
   }
 
   if (!document.documentElement.hasAttribute("data-store-editor")
+      && !document.documentElement.hasAttribute("data-product-editor")
       && !document.documentElement.hasAttribute("data-store-no-refresh")) {
     window.addEventListener("atelie-store-customization-changed", () => window.location.reload());
   }
@@ -152,9 +153,10 @@
     },
     logout() {
       const hadCustomization = !!read();
+      const hadProducts = window.AtelieProductSession ? window.AtelieProductSession.clear() : false;
       sessionStorage.removeItem(DATA_KEY);
       localStorage.removeItem(TOKEN_KEY);
-      return hadCustomization;
+      return hadCustomization || hadProducts;
     },
     sync() {
       const sessionToken = token();

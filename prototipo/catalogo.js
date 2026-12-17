@@ -182,7 +182,13 @@
       photos: [
         { src: "https://images.pexels.com/photos/7119222/pexels-photo-7119222.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Vasos de cerâmica artesanal com textura", credit: "https://www.pexels.com/photo/ceramic-vases-on-a-white-surface-7119222/", caption: "Vasos artesanais em cerâmica" },
         { src: "https://images.pexels.com/photos/29286721/pexels-photo-29286721.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Vasos de cerâmica artesanal expostos em um ateliê", credit: "https://www.pexels.com/search/handmade%20ceramic%20vase/", caption: "Cerâmicas em um ateliê artesanal" }
-      ]
+      ],
+      dimensions: {
+        weight: "50g",
+        width: "10cm",
+        height: "5cm",
+        depth: "3cm"
+      }
     },
     {
       id: "bolsa",
@@ -205,7 +211,13 @@
       photos: [
         { src: "https://images.pexels.com/photos/30224898/pexels-photo-30224898.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Bolsa de crochê com bordado floral sobre uma manta", credit: "https://www.pexels.com/photo/handmade-crochet-bag-on-picnic-blanket-30224898/", caption: "Bolsa artesanal de crochê" },
         { src: "https://images.pexels.com/photos/10820406/pexels-photo-10820406.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Bolsa de crochê feita à mão com detalhes em couro", credit: "https://www.pexels.com/search/handmade%20crochet%20bag/", caption: "Detalhes de uma bolsa feita à mão" }
-      ]
+      ],
+      dimensions: {
+        weight: "50g",
+        width: "10cm",
+        height: "5cm",
+        depth: "3cm"
+      }
     },
     {
       id: "vela",
@@ -228,7 +240,13 @@
       photos: [
         { src: "https://images.pexels.com/photos/39277498/pexels-photo-39277498.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Velas aromáticas de lavanda com flores artificiais", credit: "https://www.pexels.com/photo/lavender-themed-aromatherapy-candle-arrangement-39277498/", caption: "Vela botânica de lavanda" },
         { src: "https://images.pexels.com/photos/16039589/pexels-photo-16039589.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Duas velas roxas sobre uma bandeja", credit: "https://www.pexels.com/search/lavender%20candle/", caption: "Velas aromáticas em tons de lavanda" }
-      ]
+      ],
+      dimensions: {
+        weight: "50g",
+        width: "10cm",
+        height: "5cm",
+        depth: "3cm"
+      }
     },
     {
       id: "brincos",
@@ -251,7 +269,13 @@
       photos: [
         { src: "https://images.pexels.com/photos/33737455/pexels-photo-33737455.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Brincos artesanais em exposição sobre tecido escuro", credit: "https://www.pexels.com/photo/handcrafted-bohemian-earrings-display-on-black-velvet-33737455/", caption: "Brincos artesanais em exposição" },
         { src: "https://images.pexels.com/photos/9704263/pexels-photo-9704263.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Close de brincos feitos à mão com contas", credit: "https://www.pexels.com/search/handmade%20earrings/", caption: "Detalhe de brincos com contas" }
-      ]
+      ],
+      dimensions: {
+        weight: "50g",
+        width: "10cm",
+        height: "5cm",
+        depth: "3cm"
+      }
     },
     {
       id: "caderno",
@@ -274,7 +298,13 @@
       photos: [
         { src: "https://images.pexels.com/photos/7657386/pexels-photo-7657386.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Caderno aberto com caneta e carimbo de madeira", credit: "https://www.pexels.com/photo/close-up-shot-of-a-ballpen-on-a-notebook-7657386/", caption: "Caderno e materiais de papelaria" },
         { src: "https://images.pexels.com/photos/5861185/pexels-photo-5861185.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Pessoa escrevendo em um caderno", credit: "https://www.pexels.com/search/handmade%20notebook/", caption: "Caderno em uso" }
-      ]
+      ],
+      dimensions: {
+        weight: "50g",
+        width: "10cm",
+        height: "5cm",
+        depth: "3cm"
+      }
     },
     {
       id: "manta",
@@ -297,7 +327,13 @@
       photos: [
         { src: "https://images.pexels.com/photos/29610590/pexels-photo-29610590.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Detalhe de tecido bege com textura e franjas", credit: "https://www.pexels.com/photo/close-up-of-soft-beige-textile-with-fringes-29610590/", caption: "Textura de tecido com franjas" },
         { src: "https://images.pexels.com/photos/16805285/pexels-photo-16805285.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Manta texturizada em uma cesta ao lado de uma planta", credit: "https://www.pexels.com/search/cotton%20throw%20blanket/", caption: "Manta de algodão em composição de decoração" }
-      ]
+      ],
+      dimensions: {
+        weight: "50g",
+        width: "10cm",
+        height: "5cm",
+        depth: "3cm"
+      }
     },
     {
       id: "sabonete",
@@ -320,7 +356,13 @@
       photos: [
         { src: "https://images.pexels.com/photos/6621470/pexels-photo-6621470.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Sabonetes artesanais alinhados sobre uma superfície clara", credit: "https://www.pexels.com/photo/photo-of-bar-soaps-on-white-surface-6621470/", caption: "Sabonetes artesanais em barra" },
         { src: "https://images.pexels.com/photos/10155373/pexels-photo-10155373.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Sabonetes e folhas de eucalipto em uma cesta", credit: "https://www.pexels.com/photo/green-leaves-and-soaps-on-brown-woven-basket-10155373/", caption: "Sabonetes artesanais com folhas de eucalipto" }
-      ]
+      ],
+      dimensions: {
+        weight: "50g",
+        width: "10cm",
+        height: "5cm",
+        depth: "3cm"
+      }
     },
     {
       id: "gravura",
@@ -343,7 +385,13 @@
       photos: [
         { src: "https://images.pexels.com/photos/39654138/pexels-photo-39654138.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Gravuras emolduradas expostas em uma feira de arte", credit: "https://www.pexels.com/photo/framed-prints-pricing-display-at-art-fair-39654138/", caption: "Gravuras autorais em exposição" },
         { src: "https://images.pexels.com/photos/11774231/pexels-photo-11774231.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Ilustrações e gravuras expostas em uma parede", credit: "https://www.pexels.com/photo/one-line-painting-and-cyanotype-photos-on-a-wall-11774231/", caption: "Ilustrações e cianotipias" }
-      ]
+      ],
+      dimensions: {
+        weight: "50g",
+        width: "10cm",
+        height: "5cm",
+        depth: "3cm"
+      }
     },
     {
       id: "brinquedo",
@@ -366,7 +414,13 @@
       photos: [
         { src: "https://images.pexels.com/photos/3663060/pexels-photo-3663060.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Pequenas figuras de animais esculpidas em madeira", credit: "https://www.pexels.com/photo/brown-wooden-animal-figurines-on-white-table-3663060/", caption: "Figuras artesanais de animais em madeira" },
         { src: "https://images.pexels.com/photos/3662942/pexels-photo-3662942.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Criança segurando um brinquedo de polvo de madeira", credit: "https://www.pexels.com/photo/girl-holding-a-wooden-octopus-3662942/", caption: "Brinquedo de madeira em uso" }
-      ]
+      ],
+      dimensions: {
+        weight: "50g",
+        width: "10cm",
+        height: "5cm",
+        depth: "3cm"
+      }
     },
     {
       id: "amigurumi",
@@ -389,7 +443,13 @@
       photos: [
         { src: "https://images.pexels.com/photos/39342612/pexels-photo-39342612.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Bichinhos coloridos feitos de crochê", credit: "https://www.pexels.com/photo/colorful-handmade-crochet-animal-toys-39342612/", caption: "Bichinhos de crochê feitos à mão" },
         { src: "https://images.pexels.com/photos/38664135/pexels-photo-38664135.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Boneca de gato feita em crochê com saia florida", credit: "https://www.pexels.com/photo/handcrafted-crocheted-cat-doll-with-flower-skirt-38664135/", caption: "Boneca artesanal de crochê" }
-      ]
+      ],
+      dimensions: {
+        weight: "50g",
+        width: "10cm",
+        height: "5cm",
+        depth: "3cm"
+      }
     },
     {
       id: "bandana",
@@ -412,7 +472,13 @@
       photos: [
         { src: "https://images.pexels.com/photos/16282805/pexels-photo-16282805.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Cachorro usando uma bandana estampada", credit: "https://www.pexels.com/photo/portrait-of-a-brown-dog-wearing-a-bandana-16282805/", caption: "Bandana para pets" },
         { src: "https://images.pexels.com/photos/31561093/pexels-photo-31561093.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Cachorro usando bandana colorida dentro de casa", credit: "https://www.pexels.com/photo/adorable-dog-with-colorful-bandana-indoors-31561093/", caption: "Bandana colorida para cachorro" }
-      ]
+      ],
+      dimensions: {
+        weight: "50g",
+        width: "10cm",
+        height: "5cm",
+        depth: "3cm"
+      }
     },
     {
       id: "geleia",
@@ -435,7 +501,13 @@
       photos: [
         { src: "https://images.pexels.com/photos/7586251/pexels-photo-7586251.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Potes de geleia artesanal cobertos com papel kraft", credit: "https://www.pexels.com/photo/stacked-jams-covered-in-kraft-paper-7586251/", caption: "Potes de geleia artesanal" },
         { src: "https://images.pexels.com/photos/9160297/pexels-photo-9160297.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Potes de geleia de frutas sobre uma mesa", credit: "https://www.pexels.com/photo/glass-jars-with-jams-on-table-9160297/", caption: "Geleias artesanais em potes de vidro" }
-      ]
+      ],
+      dimensions: {
+        weight: "50g",
+        width: "10cm",
+        height: "5cm",
+        depth: "3cm"
+      }
     },
     {
       id: "suporte-macrame",
@@ -458,7 +530,13 @@
       photos: [
         { src: "https://images.pexels.com/photos/30684650/pexels-photo-30684650.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Plantas em suportes suspensos de macramê", credit: "https://www.pexels.com/photo/hanging-potted-indoor-plants-in-macrame-holders-30684650/", caption: "Plantas suspensas em macramê" },
         { src: "https://images.pexels.com/photos/36564995/pexels-photo-36564995.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Suportes de macramê com plantas em ambiente interno", credit: "https://www.pexels.com/photo/elegant-indoor-hanging-macrame-plant-holders-36564995/", caption: "Suportes de macramê em ambiente interno" }
-      ]
+      ],
+      dimensions: {
+        weight: "50g",
+        width: "10cm",
+        height: "5cm",
+        depth: "3cm"
+      }
     },
     {
       id: "suporte-ciclocomputador",
@@ -480,12 +558,42 @@
       description: "Suporte para ciclocomputador, impresso em ABS, garantindo leveza, resistência e praticidade.",
       photos: [
         { src: "https://images.pexels.com/photos/19186643/pexels-photo-19186643.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Suporte para ciclocomputador em bicicleta", credit: "https://www.pexels.com/photo/smart-phone-on-a-bike-19186643/", caption: "Suporte para ciclocomputador" },
-        { src: "https://images.pexels.com/photos/4199964/pexels-photo-4199964.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Suporte para ciclocomputador em bicicleta", credit: "https://www.pexels.com/photo/blue-and-black-bicycle-in-close-up-shot-4199964/", caption: "Suporte para ciclocomputador" }
-      ]
+        { src: "https://images.pexels.com/photos/11037123/pexels-photo-11037123.jpeg?auto=compress&w=1000&h=900&dpr=1", alt: "Suporte para ciclocomputador em bicicleta", credit: "https://www.pexels.com/photo/a-handlebar-of-a-bicycle-11037123/", caption: "Suporte para ciclocomputador" }
+      ],
+      dimensions: {
+        weight: "50g",
+        width: "10cm",
+        height: "5cm",
+        depth: "3cm"
+      }
     }
   ];
 
-  const products = rawProducts.map((product) => {
+  function applySessionProduct(product, custom) {
+    const photo = custom.photos[0];
+    const productionTime = custom.productionMax === 0 ? "Pronta entrega"
+      : custom.productionMin === custom.productionMax ? `${custom.productionMax} dias úteis`
+      : `${custom.productionMin} a ${custom.productionMax} dias úteis`;
+    return {
+      ...product,
+      id: custom.id, storeId: "artesaos-bikeparts", name: custom.name,
+      description: custom.description, category: custom.category, price: custom.priceCents / 100,
+      productionMin: custom.productionMin, productionMax: custom.productionMax, productionTime,
+      image: photo.src, detailImage: photo.src, thumbImage: photo.src, imageAlt: photo.alt,
+      photoPage: photo.credit, photoAuthor: photo.credit ? (product.photoAuthor || "Pexels") : "",
+      photos: custom.photos, art: product.art || "art-bike", label: custom.label || product.label || "Feito à mão",
+      dimensions: custom.dimensions || product.dimensions
+    };
+  }
+  const overrides = window.AtelieProductSession ? window.AtelieProductSession.get() : [];
+  const sessionProducts = rawProducts.map((product) => {
+    const custom = overrides.find((item) => item.id === product.id);
+    return custom ? applySessionProduct(product, custom) : product;
+  });
+  const added = overrides.find((item) => item.id === "produto-temporario");
+  if (added) sessionProducts.push(applySessionProduct({}, added));
+
+  const products = sessionProducts.map((product) => {
     const store = storeMap.get(product.storeId);
     return {
       ...product,
@@ -509,6 +617,10 @@
     },
     getProductsByStoreId(storeId) {
       return products.filter((product) => product.storeId === storeId);
-    }
+    },
+    getBaseProductById(productId) {
+      return rawProducts.find((product) => product.id === productId) || null;
+    },
+    applySessionProduct
   });
 })();
