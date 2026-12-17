@@ -428,6 +428,7 @@
       ...product,
       artisan: store ? store.artisan : "",
       storeName: store ? store.name : "",
+      storeState: store ? store.state : "",
       maker: store ? `${store.artisan} · ${store.city}, ${store.state}` : ""
     };
   });

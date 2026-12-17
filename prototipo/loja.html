@@ -810,6 +810,7 @@
   </dialog>
 
   <script src="catalogo.js"></script>
+  <script src="store-theme.js"></script>
   <script>
     (() => {
       const catalog = window.AtelieCatalog;
@@ -845,26 +846,6 @@
 
       function normalizeSearchText(value) {
         return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
-      }
-
-      function applyStoreTheme(targetStore) {
-        if (!targetStore || !targetStore.theme) return;
-        const root = document.documentElement;
-        const theme = targetStore.theme;
-        root.style.setProperty("--paper", theme.paper);
-        root.style.setProperty("--paper-glow", theme.paperGlow);
-        root.style.setProperty("--surface", theme.surface);
-        root.style.setProperty("--line", theme.line);
-        root.style.setProperty("--terracotta", theme.accent);
-        root.style.setProperty("--terracotta-dark", theme.accentDark);
-        root.style.setProperty("--accent-soft", theme.accentSoft);
-        root.style.setProperty("--accent-border", theme.accentBorder);
-        root.style.setProperty("--hero-start", theme.heroStart);
-        root.style.setProperty("--hero-end", theme.heroEnd);
-        root.style.setProperty("--hero-eyebrow", theme.eyebrow);
-        root.style.setProperty("--hero-subtitle", theme.subtitle);
-        const themeMeta = document.querySelector('meta[name="theme-color"]');
-        if (themeMeta) themeMeta.setAttribute("content", theme.paper);
       }
 
       function updateCartCount() {
@@ -975,7 +956,7 @@
             <a class="back-home-link" href="index.html">← Ir para o início</a>
           </section>`;
       } else {
-        applyStoreTheme(store);
+        window.AtelieStoreTheme.apply(store);
         const storeProducts = catalog.getProductsByStoreId(store.id);
         const productGrid = document.getElementById("product-grid");
         const searchInput = document.getElementById("search");
@@ -1019,7 +1000,7 @@
               </div>
               <div class="product-info">
                 <p class="product-title">${product.name}</p>
-                <p class="product-maker">${product.maker}</p>
+                <p class="product-maker">${product.storeName} · ${product.storeState}</p>
                 <p class="product-production">Produção estimada: ${product.productionTime}</p>
                 <div class="product-bottom">
                   <span class="product-price">${currency.format(product.price)}</span>
@@ -1110,7 +1091,10 @@
           const productTarget = event.target.closest("[data-product]");
           if (productTarget) {
             const product = storeProducts.find((item) => item.id === productTarget.dataset.product);
-            if (product) window.location.href = `produto-detalhe.html?id=${encodeURIComponent(product.id)}`;
+            if (product) {
+              const returnUrl = `loja.html${window.location.search}${window.location.hash}`;
+              window.location.href = `produto-detalhe.html?id=${encodeURIComponent(product.id)}&return=${encodeURIComponent(returnUrl)}`;
+            }
           }
         });
 
