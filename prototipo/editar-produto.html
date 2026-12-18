@@ -103,7 +103,7 @@
           <div class="field"><label for="label">Rótulo</label><input id="label" maxlength="80" required></div>
           <div class="field"><label for="description">Descrição</label><textarea id="description" maxlength="600" required></textarea></div>
           <div class="field"><label for="price">Preço de venda</label><input id="price" type="text" inputmode="numeric" autocomplete="off" placeholder="R$ 0,00" required></div>
-          <div class="money" aria-live="polite"><p><span>Comissão (10%)</span><strong id="commission">R$ 0,00</strong></p><p><span>Você recebe</span><strong id="net">R$ 0,00</strong></p></div>
+          <div class="money" aria-live="polite"><p><span>Comissão (8%)</span><strong id="commission">R$ 0,00</strong></p><p><span>Você recebe</span><strong id="net">R$ 0,00</strong></p></div>
           <fieldset><legend>Prazo de produção (dias úteis)</legend><div class="field"><label for="production-min">Mínimo</label><input id="production-min" type="number" min="0" max="3650" step="1" required></div><div class="field"><label for="production-max">Máximo</label><input id="production-max" type="number" min="0" max="3650" step="1" required></div></fieldset>
           <p class="help">Para pronta entrega, informe zero nos dois campos.</p>
           <div><button class="secondary" type="button" id="open-dimensions" aria-describedby="dimensions-status">Dimensões</button><p class="help" id="dimensions-status" aria-live="polite">Preencha as dimensões do produto.</p></div>
@@ -214,7 +214,7 @@
       function showError(message) { error.textContent = message; error.hidden = !message; }
       function updateMoney() {
         price.value = currency.format(priceCents / 100);
-        const commission = Math.round(priceCents / 10);
+        const commission = Math.round(priceCents / 8);
         document.getElementById("commission").textContent = currency.format(commission / 100);
         document.getElementById("net").textContent = currency.format((priceCents - commission) / 100);
       }

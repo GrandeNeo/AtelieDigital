@@ -651,6 +651,7 @@
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
   </style>
+  <link rel="stylesheet" href="more-menu.css">
 </head>
 <body>
   <div class="app-shell">
@@ -748,6 +749,15 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6M3 10c0 3 3 3 4.5 1 1.5 2 3 2 4.5 0 1.5 2 3 2 4.5 0 1.5 2 4.5 2 4.5-1M9 20v-6h6v6"/></svg>
       <span>Minha loja</span>
     </a>
+    <button class="nav-item" id="more-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="more-menu" hidden>
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+      <span>Mais</span>
+    </button>
+    <div class="more-menu" id="more-menu" role="menu" aria-label="Mais opções" hidden>
+      <a href="selecionar-plano.html" role="menuitem">Meu Plano</a>
+      <button type="button" role="menuitem" data-more-action="sales">Minhas vendas</button>
+      <button type="button" role="menuitem" data-more-action="benefits">Benefícios</button>
+    </div>
   </nav>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -773,7 +783,7 @@
   </div>
   <dialog class="metrics-consent" id="metrics-consent-dialog" aria-labelledby="metrics-consent-title" aria-describedby="metrics-consent-description">
     <h2 id="metrics-consent-title">Sobre este teste</h2>
-    <p id="metrics-consent-description">Se permitir, registraremos ações principais das jornadas de comprador e vendedor, como buscas (sem o texto digitado), produtos visualizados, cálculo de frete (sem o CEP), etapas concluídas, plano e serviços selecionados, ações de customização da loja, cadastro e edição de produtos e se a pessoa gostaria de receber contato. Não enviaremos os dados digitados nos cadastros, as imagens, as cores escolhidas, o e-mail ou o WhatsApp. Os eventos serão vinculados a um identificador aleatório e enviados para uma planilha Google do projeto; o Google pode processar metadados técnicos da conexão. Você pode recusar e continuar usando o protótipo.</p>
+    <p id="metrics-consent-description">Se permitir, registraremos ações principais das jornadas de comprador e vendedor, como buscas (sem o texto digitado), produtos visualizados, cálculo de frete (sem o CEP), etapas concluídas, plano e serviços selecionados, ações de customização da loja, cadastro e edição de produtos, abertura, escolha e cancelamento de planos e se a pessoa gostaria de receber contato. Não enviaremos os dados digitados nos cadastros, as imagens, as cores escolhidas, o e-mail ou o WhatsApp. Os eventos serão vinculados a um identificador aleatório e enviados para uma planilha Google do projeto; o Google pode processar metadados técnicos da conexão. Você pode recusar e continuar usando o protótipo.</p>
     <div class="metrics-consent-actions">
       <button id="metrics-consent-accept" type="button">Permitir métricas e continuar</button>
       <button id="metrics-consent-decline" type="button">Continuar sem compartilhar métricas</button>
@@ -785,6 +795,7 @@
   <script src="catalogo.js"></script>
   <script src="metrics-config.js"></script>
   <script src="metrics.js"></script>
+  <script src="more-menu.js"></script>
   <script>
     (() => {
       const products = window.AtelieCatalog.products;
@@ -960,6 +971,7 @@
 
       function renderAccount() {
         document.getElementById("my-store-nav").hidden = !accountName;
+        window.AtelieMoreMenu.sync();
         document.querySelectorAll("[data-account-trigger]").forEach((trigger) => {
           if (trigger.classList.contains("icon-button")) {
             trigger.setAttribute("aria-label", accountName ? `Conta de ${accountName}` : "Minha conta");

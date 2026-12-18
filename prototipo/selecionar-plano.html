@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-store-editor>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbf8f2">
+  <title>Selecionar plano — Ateliê Digital</title>
+  <style>
+    :root { --ink:#292a25; --muted:#77776d; --paper:#fbf8f2; --paper-glow:rgba(234,215,187,.22); --surface:#fffefa; --line:#e9e4da; --terracotta:#bb6248; --terracotta-dark:#954a36; --accent-border:#e8cbbd; font-family:"Segoe UI",Arial,sans-serif; color:var(--ink); background:var(--paper); }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    body { margin:0; min-width:320px; background:radial-gradient(ellipse at 2% 2%,var(--paper-glow),transparent 30rem),var(--paper); }
+    button,input { font:inherit; }
+    a:focus-visible,button:focus-visible,input:focus-visible { outline:3px solid var(--accent-border); outline-offset:3px; }
+    .shell { max-width:980px; margin:auto; padding:0 24px 48px; }
+    .topbar { height:76px; display:flex; align-items:center; border-bottom:1px solid var(--line); }
+    .brand { display:inline-flex; gap:10px; align-items:center; color:inherit; text-decoration:none; }
+    .brand-mark { width:40px; height:40px; display:grid; place-items:center; border-radius:14px 14px 14px 5px; color:white; background:var(--terracotta); box-shadow:0 4px 12px rgba(145,75,52,.16); }
+    .brand-mark svg { width:23px; height:23px; }
+    .brand-name { font:600 19px/1 Georgia,serif; letter-spacing:-.5px; }
+    .brand-caption { display:block; margin-top:4px; color:var(--muted); font-size:10px; letter-spacing:.9px; text-transform:uppercase; }
+    main { padding-top:30px; }
+    .eyebrow { margin:0 0 10px; color:var(--terracotta-dark); font-size:10px; font-weight:700; letter-spacing:1.4px; text-transform:uppercase; }
+    h1 { margin:0; font:400 clamp(27px,4vw,37px)/1.12 Georgia,serif; letter-spacing:-.5px; }
+    .intro,.hint { color:var(--muted); font-size:12px; line-height:1.6; }
+    .intro { max-width:670px; margin:12px 0 0; }
+    fieldset { margin:22px 0 0; padding:0; border:0; }
+    legend { margin-bottom:10px; font-size:12px; font-weight:650; }
+    .plan-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+    .plan-card { position:relative; display:block; padding:18px; border:1px solid var(--line); border-radius:15px; color:var(--ink); background:var(--surface); cursor:pointer; }
+    .plan-card.is-selected { border:2px solid var(--terracotta); padding:17px; box-shadow:0 0 0 3px var(--accent-border); }
+    .plan-card input { position:absolute; top:17px; right:17px; width:18px; height:18px; accent-color:var(--terracotta); }
+    .plan-card h2 { margin:0 30px 0 0; font:600 18px/1.2 Georgia,serif; }
+    .plan-price { margin:9px 0 0; color:var(--terracotta-dark); font-size:15px; font-weight:750; }
+    .plan-price small { color:var(--muted); font-size:10px; font-weight:500; }
+    .plan-card p { margin:7px 0 0; color:var(--muted); font-size:11px; line-height:1.5; }
+    .plan-card ul { display:grid; gap:8px; margin:15px 0 0; padding:0; list-style:none; }
+    .plan-card li { display:flex; gap:8px; color:#55564f; font-size:11px; line-height:1.4; }
+    .plan-card li::before { color:var(--terracotta-dark); content:"✓"; font-weight:700; }
+    .error { color:#a12e26; font-size:12px; line-height:1.5; }
+    .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+    .actions button { min-height:44px; padding:10px 20px; border:1px solid var(--line); border-radius:10px; color:var(--ink); background:var(--surface); cursor:pointer; }
+    .actions button[type="submit"] { border-color:var(--terracotta-dark); color:white; background:var(--terracotta-dark); }
+    .actions button:disabled { opacity:.5; cursor:not-allowed; }
+    @media(max-width:700px) { .shell { max-width:560px; padding:0 18px 34px; } .topbar { height:68px; } .brand-caption { font-size:8px; letter-spacing:.45px; } main { padding-top:22px; } .plan-grid { grid-template-columns:1fr; } }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition-duration:.01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="Ateliê Digital, início">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c2.4 3.1 3.8 5.4 3.8 7.3a3.8 3.8 0 1 1-7.6 0c0-1.9 1.4-4.2 3.8-7.3Z"/><path d="M5.2 15.1c1.8-1 3.1-1 4.1-.1m5.4 0c1-.9 2.3-.9 4.1.1M7.1 19.7h9.8"/></svg></span>
+        <span><span class="brand-name">Ateliê Digital</span><span class="brand-caption">feito por mãos brasileiras</span></span>
+      </a>
+    </header>
+    <main>
+      <p class="eyebrow">Escolha seu plano</p>
+      <h1>Um plano para o seu momento</h1>
+      <p class="intro">Compare as opções demonstrativas. Os valores não serão cobrados e a escolha não será enviada para contratação. A alteração ficará disponível somente durante esta sessão.</p>
+      <form id="plan-form">
+        <fieldset id="plan-options" disabled>
+          <legend>Selecione um plano</legend>
+          <div class="plan-grid">
+            <label class="plan-card" data-plan-card="basic">
+              <input type="radio" name="plan" value="basic" required>
+              <h2>Básico</h2>
+              <div class="plan-price">R$ 30,00 <small>/ mês + 8% por venda</small></div>
+              <p>O essencial para apresentar seu ateliê e começar a vender.</p>
+              <ul><li>Loja com a sua identidade</li><li>Até 5 produtos simultâneos</li><li>PIX e cartão para compradores</li><li>Atendimento humano</li></ul>
+            </label>
+            <label class="plan-card" data-plan-card="premium">
+              <input type="radio" name="plan" value="premium" required>
+              <h2>Premium</h2>
+              <div class="plan-price">R$ 80,00 <small>/ mês + 8% por venda</small></div>
+              <p>Mais visibilidade e recursos para acompanhar o crescimento.</p>
+              <ul><li>Tudo do Básico</li><li>Produtos em destaque</li><li>Maior limite de produtos</li><li>Acesso a cursos e consultorias</li><li>E mais...</li></ul>
+            </label>
+          </div>
+        </fieldset>
+        <p class="hint" id="plan-hint" aria-live="polite"></p>
+        <p class="error" id="plan-error" role="alert" hidden></p>
+        <div class="actions"><button type="button" id="cancel">Cancelar</button><button type="submit" id="save" disabled>Salvar</button></div>
+      </form>
+    </main>
+  </div>
+  <script src="store-customization.js"></script>
+  <script src="catalogo.js"></script>
+  <script src="store-theme.js"></script>
+  <script src="metrics-config.js"></script>
+  <script src="metrics.js"></script>
+  <script>
+    (async () => {
+      const storeUrl = "loja.html?loja=artesaos-bikeparts";
+      if (!localStorage.getItem("atelie-digital-user")) { window.location.replace(storeUrl); return; }
+      const api = window.AtelieStoreCustomization;
+      const store = window.AtelieCatalog.getStoreById("artesaos-bikeparts");
+      window.AtelieStoreTheme.apply(store);
+      const form = document.getElementById("plan-form");
+      const save = document.getElementById("save");
+      const error = document.getElementById("plan-error");
+      let dirty = false;
+      let conflict = false;
+      let version = "";
+      function showError(message) { error.textContent = message; error.hidden = !message; }
+      function render(plan) {
+        form.querySelectorAll('input[name="plan"]').forEach((input) => {
+          input.checked = input.value === plan;
+          input.closest(".plan-card").classList.toggle("is-selected", input.checked);
+        });
+        document.getElementById("plan-hint").textContent = `Plano ${plan === "premium" ? "Premium" : "Básico"} selecionado.`;
+      }
+      window.AtelieMetrics.trackOnConsent("store_plan_opened", {});
+      document.getElementById("cancel").addEventListener("click", () => {
+        window.AtelieMetrics.track("store_plan_canceled", {});
+        window.location.href = storeUrl;
+      });
+      await new Promise((resolve) => window.setTimeout(resolve, 500));
+      if (!localStorage.getItem("atelie-digital-user")) { window.location.replace(storeUrl); return; }
+      version = api.planVersion();
+      render(api.getPlan() || store.plan);
+      document.getElementById("plan-options").disabled = false;
+      save.disabled = false;
+      form.addEventListener("change", (event) => {
+        if (event.target.name === "plan") { dirty = true; render(event.target.value); }
+      });
+      window.addEventListener("atelie-store-plan-changed", () => {
+        if (api.planVersion() === version) return;
+        if (dirty) {
+          conflict = true;
+          save.disabled = true;
+          showError("O plano foi alterado em outra aba. Recarregue esta página para continuar.");
+        } else {
+          version = api.planVersion();
+          render(api.getPlan() || store.plan);
+        }
+      });
+      window.addEventListener("atelie-store-customization-changed", () => {
+        if (!localStorage.getItem("atelie-digital-user")) window.location.replace(storeUrl);
+      });
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (conflict || save.disabled) return;
+        const selected = form.querySelector('input[name="plan"]:checked');
+        if (!selected) { showError("Selecione um plano."); return; }
+        save.disabled = true;
+        showError("");
+        try {
+          await api.savePlan(selected.value, version);
+          window.AtelieMetrics.track("store_plan_saved", { plan:selected.value });
+          window.location.href = storeUrl;
+        } catch (saveError) {
+          showError(`Não foi possível salvar o plano: ${saveError.message}`);
+          save.disabled = conflict;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

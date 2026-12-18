@@ -22,6 +22,8 @@ As páginas do protótipo principal usam armazenamento local do navegador para m
 
 Ao entrar, use **Minha loja** no menu inferior para abrir a loja demonstrativa Artesão's Bikeparts e **Customizar loja** no banner para editar seus textos, cor e imagem. As alterações salvas são compartilhadas entre abas abertas do protótipo no mesmo navegador e removidas ao sair da conta ou fechar todas essas abas. O navegador pode recuperar a sessão ao restaurar abas. Não há publicação no servidor nem compartilhamento entre dispositivos; o login e o acesso à edição são apenas demonstrativos.
 
+Ao entrar, use **Mais > Meu Plano** no menu inferior para comparar os planos Básico e Premium. O Básico é o padrão. Salvar mantém a escolha somente durante a sessão e a compartilha entre abas; Cancelar descarta a seleção. Os valores são ilustrativos: não há contratação ou cobrança. A sincronização de alterações de plano requer BroadcastChannel e Web Locks. Em **Mais > Benefícios**, o plano Premium permite explorar exemplos de serviços. **Mais > Minhas vendas** exibe um resumo com números ilustrativos.
+
 Na loja demonstrativa, use o lápis para editar o produto existente ou **Adicionar produto** para cadastrar outro. O limite é de dois produtos, incluindo o original. Cada produto aceita uma ou duas imagens; use a galeria para incluir, excluir e definir a capa. Todos os campos são obrigatórios, incluindo o rótulo e as dimensões: peso em gramas e altura, largura e comprimento em centímetros, como números inteiros positivos. Salvar as dimensões no diálogo apenas as aplica ao rascunho; é necessário salvar o produto para persistir as alterações. O preço inclui uma comissão demonstrativa de 10%, e o formulário mostra o valor restante para o artesão. Informe zero nos dois prazos para pronta entrega. Após a confirmação, as alterações seguem as mesmas limitações de sessão da customização da loja e aparecem nas demais telas. Ao sair ou encerrar a sessão, o produto original é restaurado e o produto temporário é removido da sacola e dos favoritos. A edição entre abas requer um navegador com suporte a BroadcastChannel e Web Locks.
 
 ## O que dá para explorar
@@ -47,6 +49,7 @@ Com um endpoint configurado, o protótipo pode registrar eventos de descoberta e
 - ações principais da jornada do vendedor, incluindo etapas concluídas, plano e serviços escolhidos e se a pessoa gostaria de receber contato; textos, imagens, e-mail e WhatsApp não são enviados.
 - abertura, salvamento e cancelamento da customização da loja, sem enviar textos, cores ou imagens.
 - visualização de lojas e abertura, salvamento e cancelamento do cadastro ou da edição de produto, sem enviar dados digitados, preços ou imagens.
+- abertura, salvamento e cancelamento da seleção de plano da loja; no salvamento, é enviado apenas o identificador do plano escolhido.
 
 A conclusão registrada é do checkout do protótipo, não de uma venda real. As métricas não medem confiança ou compreensão; continuem usando o formulário pós-teste para essas respostas.
 
@@ -57,7 +60,7 @@ A conclusão registrada é do checkout do protótipo, não de uma venda real. As
 3. Execute `setupEventSheet()` uma vez e autorize o acesso à planilha.
 4. Em **Implantar > Nova implantação**, escolha **App da Web**, execute como você e permita acesso a qualquer pessoa. Copie a URL de implantação terminada em `/exec`; abri-la no navegador deve retornar `{"ok":true,"service":"atelie-metrics"}`.
 5. Configure a URL de implantação em `metrics-config.js`. A URL fornecida para este teste já está configurada nessa branch; atualize-a se criar outra implantação.
-6. Para aceitar os eventos da jornada de vendedor, customização e produtos, atualize o projeto Apps Script com `../metrics/Code.gs` e publique uma nova versão da implantação do app da Web. A aba `Resumo` é reconstruída com as novas colunas quando um evento é recebido.
+6. Para aceitar os eventos da jornada de vendedor, customização, produtos e seleção de plano da loja, atualize o projeto Apps Script com `../metrics/Code.gs` e publique uma nova versão da implantação do app da Web. A aba `Resumo` é reconstruída com as novas colunas quando um evento é recebido.
 7. Integre a branch à `main` para publicar a atualização no GitHub Pages. Se o endpoint estiver vazio ou inválido, nenhuma métrica será enviada e o aviso de consentimento não será exibido.
 
 O endpoint do Apps Script é público. Ele valida os eventos aceitos, mas esta configuração é destinada a um teste pequeno com dados de baixo risco, não a um sistema de produção. Não inclua nomes, e-mails, senhas, CEPs ou dados de pagamento nos eventos.
