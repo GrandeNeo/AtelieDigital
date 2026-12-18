@@ -10,6 +10,10 @@ O site é público; o checkout e a customização de loja utilizam um login fict
 
 Para experimentar a jornada do vendedor, use o link **Vender na plataforma** no destaque da página principal. O fluxo percorre a recepção, cadastro demonstrativo da loja e do produto, plano, contato opcional, serviços e vitrine. É possível adicionar até duas imagens ao produto e uma imagem de banner; elas são otimizadas e mantidas apenas na sessão do navegador. Ao abrir o produto, o vendedor usa a página de detalhe existente em modo de prévia; salvar e adicionar à sacola são substituídos por uma opção de edição demonstrativa. Não há criação real de conta, cobrança ou envio de contato.
 
+### Nova jornada do artesão
+
+Acesse a nova jornada diretamente pela URL [jornada-artesao.html](jornada-artesao.html). A cor escolhida personaliza as etapas e a prévia da loja. Na jornada e na customização da loja, use o botão no canto da prévia para incluir ou trocar a imagem do banner. A sessão da jornada fica apenas na aba; o contato informado no diálogo final de agradecimento é fictício e não é armazenado nem enviado. Ao finalizar, os dados da jornada são apagados e a recepção é exibida novamente.
+
 ## Abrir os modelos
 
 Abra `modelos.html` para comparar as duas propostas alternativas:
@@ -50,6 +54,7 @@ Com um endpoint configurado, o protótipo pode registrar eventos de descoberta e
 - abertura, salvamento e cancelamento da customização da loja, sem enviar textos, cores ou imagens.
 - visualização de lojas e abertura, salvamento e cancelamento do cadastro ou da edição de produto, sem enviar dados digitados, preços ou imagens.
 - abertura, salvamento e cancelamento da seleção de plano da loja; no salvamento, é enviado apenas o identificador do plano escolhido.
+- na nova jornada do artesão, abertura e finalização, conclusão e retorno de etapas (`welcome`, `store`, `product`, `plan`, `benefits` ou `preview`) e escolha de contato no diálogo final (`wanted` ou `declined`); não são enviados dados pessoais. O retorno identifica a etapa da qual a pessoa voltou.
 
 A conclusão registrada é do checkout do protótipo, não de uma venda real. As métricas não medem confiança ou compreensão; continuem usando o formulário pós-teste para essas respostas.
 
@@ -60,7 +65,7 @@ A conclusão registrada é do checkout do protótipo, não de uma venda real. As
 3. Execute `setupEventSheet()` uma vez e autorize o acesso à planilha.
 4. Em **Implantar > Nova implantação**, escolha **App da Web**, execute como você e permita acesso a qualquer pessoa. Copie a URL de implantação terminada em `/exec`; abri-la no navegador deve retornar `{"ok":true,"service":"atelie-metrics"}`.
 5. Configure a URL de implantação em `metrics-config.js`. A URL fornecida para este teste já está configurada nessa branch; atualize-a se criar outra implantação.
-6. Para aceitar os eventos da jornada de vendedor, customização, produtos e seleção de plano da loja, atualize o projeto Apps Script com `../metrics/Code.gs` e publique uma nova versão da implantação do app da Web. A aba `Resumo` é reconstruída com as novas colunas quando um evento é recebido.
+6. Para aceitar os eventos da jornada de vendedor, da nova jornada do artesão, customização, produtos e seleção de plano da loja, atualize o projeto Apps Script com `../metrics/Code.gs` e publique uma nova versão da implantação do app da Web. A aba `Resumo` é reconstruída com as novas colunas quando um evento é recebido.
 7. Integre a branch à `main` para publicar a atualização no GitHub Pages. Se o endpoint estiver vazio ou inválido, nenhuma métrica será enviada e o aviso de consentimento não será exibido.
 
 O endpoint do Apps Script é público. Ele valida os eventos aceitos, mas esta configuração é destinada a um teste pequeno com dados de baixo risco, não a um sistema de produção. Não inclua nomes, e-mails, senhas, CEPs ou dados de pagamento nos eventos.
