@@ -119,6 +119,7 @@
     {
       id: "artesaos-bikeparts",
       name: "Artesão's Bikeparts",
+      plan: "basic",
       artisan: "Artesão de teste",
       city: "Taboão da Serra",
       state: "SP",

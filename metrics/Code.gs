@@ -41,7 +41,10 @@ const SUMMARY_HEADERS = [
   "cadastros_produto_cancelados",
   "edicoes_produto_abertas",
   "edicoes_produto_salvas",
-  "edicoes_produto_canceladas"
+  "edicoes_produto_canceladas",
+  "planos_loja_abertos",
+  "planos_loja_salvos",
+  "planos_loja_cancelados"
 ];
 const ALLOWED_PAGES = [
   "index.html",
@@ -51,7 +54,8 @@ const ALLOWED_PAGES = [
   "jornada-vendedor.html",
   "customizar-loja.html",
   "loja.html",
-  "editar-produto.html"
+  "editar-produto.html",
+  "selecionar-plano.html"
 ];
 const ALLOWED_PRODUCT_IDS = [
   "vaso",
@@ -98,7 +102,10 @@ const EVENT_DATA_KEYS = {
   store_viewed: [],
   product_editor_opened: ["mode"],
   product_editor_saved: ["mode"],
-  product_editor_canceled: ["mode"]
+  product_editor_canceled: ["mode"],
+  store_plan_opened: [],
+  store_plan_saved: ["plan"],
+  store_plan_canceled: []
 };
 const ALLOWED_SELLER_SERVICE_IDS = ["accounting", "marketing", "courses"];
 
@@ -192,7 +199,10 @@ function refreshSummary_(eventsSheet, summarySheet) {
     store_customization_opened: 21,
     store_customization_saved: 22,
     store_customization_canceled: 23,
-    store_viewed: 24
+    store_viewed: 24,
+    store_plan_opened: 31,
+    store_plan_saved: 32,
+    store_plan_canceled: 33
   };
 
   eventRows.forEach((row) => {
@@ -275,7 +285,7 @@ function validateEvent_(payload) {
   if (payload.event === "seller_product_completed" && typeof data.madeToOrder !== "boolean") {
     return { ok: false, error: "invalid_product_production_time" };
   }
-  if (payload.event === "seller_plan_selected"
+  if ((payload.event === "seller_plan_selected" || payload.event === "store_plan_saved")
       && data.plan !== "basic"
       && data.plan !== "premium") {
     return { ok: false, error: "invalid_seller_plan" };

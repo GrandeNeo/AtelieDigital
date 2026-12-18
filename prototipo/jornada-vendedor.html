@@ -243,7 +243,7 @@
           <h1>Seu trabalho merece um espaço para crescer.</h1>
           <p class="intro">Conheça como seria abrir sua loja no Ateliê Digital, apresentar suas peças e encontrar apoio para seguir criando. Este é um protótipo: nenhuma loja ou cobrança real será criada.</p>
           <div class="benefits" aria-label="Resumo das condições demonstrativas">
-            <div class="benefit"><strong>10% de comissão</strong><span>por venda concluída na plataforma.</span></div>
+            <div class="benefit"><strong>8% de comissão</strong><span>por venda concluída na plataforma.</span></div>
             <div class="benefit"><strong>PIX e cartão</strong><span>formas de pagamento demonstrativas para seus clientes.</span></div>
             <div class="benefit"><strong>Atendimento humano</strong><span>apoio próximo para quem faz acontecer.</span></div>
           </div>
@@ -369,7 +369,7 @@
             </div>
             <div class="commission-summary" aria-live="polite">
               <div class="summary-row"><span>Valor do produto</span><strong id="summary-price">R$ 0,00</strong></div>
-              <div class="summary-row"><span>Comissão demonstrativa (10%)</span><strong id="summary-fee">R$ 0,00</strong></div>
+              <div class="summary-row"><span>Comissão demonstrativa (8%)</span><strong id="summary-fee">R$ 0,00</strong></div>
               <div class="summary-row total"><span>Você receberia</span><strong id="summary-net">R$ 0,00</strong></div>
             </div>
             <p class="price-note">Simulação sem outros custos, impostos ou meios de pagamento; não representa uma oferta comercial real.</p>
@@ -390,7 +390,7 @@
             <label class="plan-card" data-plan-card="basic">
               <input type="radio" name="plan" value="basic" aria-label="Selecionar plano Básico">
               <h3>Básico</h3>
-              <div class="plan-price">R$ 30,00 <small>/ mês + 10% por venda</small></div>
+              <div class="plan-price">R$ 30,00 <small>/ mês + 8% por venda</small></div>
               <p>O essencial para apresentar seu ateliê e começar a vender.</p>
               <ul>
                 <li>Loja com a sua identidade</li>
@@ -402,7 +402,7 @@
             <label class="plan-card" data-plan-card="premium">
               <input type="radio" name="plan" value="premium" aria-label="Selecionar plano Premium">
               <h3>Premium</h3>
-              <div class="plan-price">R$ 80,00 <small>/ mês + 10% por venda</small></div>
+              <div class="plan-price">R$ 80,00 <small>/ mês + 8% por venda</small></div>
               <p>Mais visibilidade e recursos para acompanhar o crescimento.</p>
               <ul>
                 <li>Tudo do Básico</li>
@@ -565,8 +565,8 @@
     <div class="sales-grid">
       <div class="sales-metric"><span>Total em valor de vendas no mês</span><strong>R$ 1.250,00</strong></div>
       <div class="sales-metric"><span>Quantidade de itens vendidos</span><strong>8 itens</strong></div>
-      <div class="sales-metric"><span>Comissão demonstrativa paga</span><strong>R$ 125,00</strong></div>
-      <div class="sales-metric"><span>Total líquido (vendas − comissão)</span><strong>R$ 1.125,00</strong></div>
+      <div class="sales-metric"><span>Comissão demonstrativa paga</span><strong>R$ 100,00</strong></div>
+      <div class="sales-metric"><span>Total líquido (vendas − comissão)</span><strong>R$ 1.150,00</strong></div>
       <div class="sales-metric"><span>Total de visitas no mês</span><strong>1.284 visitas</strong></div>
     </div>
     <div class="dialog-actions"><button class="secondary-button" type="button" data-close-dialog="sales-dialog">Fechar painel</button></div>
@@ -759,7 +759,7 @@
       function renderProductSummary() {
         const parsedPrice = parsePrice(document.getElementById("product-price").value);
         const price = Number.isFinite(parsedPrice) ? parsedPrice : 0;
-        const fee = price * 0.1;
+        const fee = price * 0.08;
         document.getElementById("summary-price").textContent = money.format(price);
         document.getElementById("summary-fee").textContent = money.format(fee);
         document.getElementById("summary-net").textContent = money.format(price - fee);

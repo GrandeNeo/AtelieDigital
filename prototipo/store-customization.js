@@ -1,5 +1,6 @@
 (() => {
   const DATA_KEY = "atelie-store-customization";
+  const PLAN_KEY = "atelie-store-plan";
   const TOKEN_KEY = "atelie-store-session";
   const USER_KEY = "atelie-digital-user";
   const channel = typeof BroadcastChannel === "function"
@@ -45,6 +46,25 @@
     window.dispatchEvent(new CustomEvent("atelie-store-customization-changed"));
   }
 
+  function readPlan() {
+    const raw = sessionStorage.getItem(PLAN_KEY);
+    if (!raw) return null;
+    try {
+      const state = JSON.parse(raw);
+      if (state && state.token === token() && state.token && Number.isFinite(state.version)
+          && typeof state.id === "string" && state.id && ["basic", "premium"].includes(state.plan)) return state;
+      console.error("O plano salvo é inválido ou pertence a outra sessão.");
+    } catch (error) {
+      console.error("Não foi possível ler o plano da loja.", error);
+    }
+    return null;
+  }
+
+  function planVersion() {
+    const state = readPlan();
+    return state ? `${state.version}:${state.id}` : "";
+  }
+
   function reportSyncError(error) {
     console.error("Não foi possível sincronizar a customização da loja.", error);
     const show = () => {
@@ -75,6 +95,23 @@
       if (message.type === "request") {
         const state = read();
         if (state) channel.postMessage({ type: "state", token: message.token, state });
+      } else if (message.type === "plan-request") {
+        const state = readPlan();
+        if (state) channel.postMessage({ type: "plan-state", token: message.token, state });
+      } else if (message.type === "plan-state") {
+        const state = message.state;
+        if (!state || state.token !== token() || !Number.isFinite(state.version)
+            || typeof state.id !== "string" || !state.id || !["basic", "premium"].includes(state.plan)) return;
+        const current = readPlan();
+        if (!current || state.version > current.version
+            || (state.version === current.version && state.id > current.id)) {
+          try {
+            sessionStorage.setItem(PLAN_KEY, JSON.stringify(state));
+            window.dispatchEvent(new Event("atelie-store-plan-changed"));
+          } catch (error) {
+            reportSyncError(error);
+          }
+        }
       } else if (message.type === "state" && validState(message.state)) {
         const current = read();
         if (!current || message.state.version > current.version
@@ -89,12 +126,19 @@
       }
     });
     const currentToken = token();
-    if (currentToken) channel.postMessage({ type: "request", token: currentToken });
+    if (currentToken) {
+      channel.postMessage({ type: "request", token: currentToken });
+      channel.postMessage({ type: "plan-request", token: currentToken });
+    }
   }
 
   window.addEventListener("storage", (event) => {
     if (event.key === USER_KEY || (event.key === TOKEN_KEY && !event.newValue)) {
-      if (!localStorage.getItem(USER_KEY) || !localStorage.getItem(TOKEN_KEY)) sessionStorage.removeItem(DATA_KEY);
+      if (!localStorage.getItem(USER_KEY) || !localStorage.getItem(TOKEN_KEY)) {
+        sessionStorage.removeItem(DATA_KEY);
+        sessionStorage.removeItem(PLAN_KEY);
+        window.dispatchEvent(new Event("atelie-store-plan-changed"));
+      }
       notify();
     }
   });
@@ -130,6 +174,35 @@
       const state = read();
       return state ? `${state.version}:${state.id}` : "";
     },
+    getPlan() {
+      const state = readPlan();
+      return state ? state.plan : null;
+    },
+    planVersion,
+    async savePlan(plan, expectedVersion) {
+      if (!channel || !navigator.locks) throw new Error("Este navegador não permite compartilhar o plano entre abas.");
+      if (!["basic", "premium"].includes(plan)) throw new Error("Selecione um plano válido.");
+      if (!token()) throw new Error("Entre na conta antes de salvar o plano.");
+      return navigator.locks.request(PLAN_KEY, async () => {
+        const currentToken = token();
+        if (!currentToken) throw new Error("Entre na conta antes de salvar o plano.");
+        channel.postMessage({ type: "plan-request", token: currentToken });
+        await new Promise((resolve) => window.setTimeout(resolve, 200));
+        if (token() !== currentToken) throw new Error("A sessão foi encerrada.");
+        if (planVersion() !== expectedVersion) throw new Error("O plano foi alterado em outra aba. Recarregue a página.");
+        const current = readPlan();
+        const state = { token: currentToken, plan, version: Math.max(Date.now(), current ? current.version + 1 : 0), id: Math.random().toString(36).slice(2) };
+        const previous = sessionStorage.getItem(PLAN_KEY);
+        sessionStorage.setItem(PLAN_KEY, JSON.stringify(state));
+        try {
+          channel.postMessage({ type: "plan-state", token: currentToken, state });
+        } catch (error) {
+          if (previous === null) sessionStorage.removeItem(PLAN_KEY);
+          else sessionStorage.setItem(PLAN_KEY, previous);
+          throw error;
+        }
+      });
+    },
     theme,
     save(data) {
       if (!channel) throw new Error("Este navegador não permite compartilhar a sessão entre abas.");
@@ -153,10 +226,12 @@
     },
     logout() {
       const hadCustomization = !!read();
+      const hadPlan = !!readPlan();
       const hadProducts = window.AtelieProductSession ? window.AtelieProductSession.clear() : false;
       sessionStorage.removeItem(DATA_KEY);
+      sessionStorage.removeItem(PLAN_KEY);
       localStorage.removeItem(TOKEN_KEY);
-      return hadCustomization || hadProducts;
+      return hadCustomization || hadPlan || hadProducts;
     },
     sync() {
       const sessionToken = token();

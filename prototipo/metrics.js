@@ -9,7 +9,8 @@
     "jornada-vendedor.html",
     "customizar-loja.html",
     "loja.html",
-    "editar-produto.html"
+    "editar-produto.html",
+    "selecionar-plano.html"
   ]);
   const EVENT_DATA_KEYS = {
     session_started: [],
@@ -39,7 +40,10 @@
     store_viewed: [],
     product_editor_opened: ["mode"],
     product_editor_saved: ["mode"],
-    product_editor_canceled: ["mode"]
+    product_editor_canceled: ["mode"],
+    store_plan_opened: [],
+    store_plan_saved: ["plan"],
+    store_plan_canceled: []
   };
   const SELLER_SERVICE_IDS = new Set(["accounting", "marketing", "courses"]);
   const PRODUCT_IDS = new Set([
@@ -143,7 +147,7 @@
       return isIntegerInRange(data.itemCount, 1, 100);
     }
     if (eventName === "seller_product_completed") return typeof data.madeToOrder === "boolean";
-    if (eventName === "seller_plan_selected") return data.plan === "basic" || data.plan === "premium";
+    if (eventName === "seller_plan_selected" || eventName === "store_plan_saved") return data.plan === "basic" || data.plan === "premium";
     if (eventName.startsWith("product_editor_")) return data.mode === "create" || data.mode === "edit";
     if (eventName === "seller_services_selected") {
       return Array.isArray(data.serviceIds)
@@ -211,7 +215,7 @@
       dialog.setAttribute("aria-labelledby", "metrics-consent-title");
       dialog.setAttribute("aria-describedby", "metrics-consent-description");
       dialog.style.cssText = "width:min(510px,calc(100% - 32px));padding:25px;border:1px solid #e9e4da;border-radius:19px;color:#292a25;background:#fffefa;font:13px/1.6 'Segoe UI',sans-serif;box-shadow:0 18px 65px rgba(36,29,20,.2)";
-      dialog.innerHTML = '<h2 id="metrics-consent-title" style="font:400 24px Georgia,serif">Sobre este teste</h2><p id="metrics-consent-description">Se permitir, registraremos ações principais das jornadas de comprador e vendedor, como buscas (sem o texto digitado), produtos visualizados, cálculo de frete (sem o CEP), etapas concluídas, plano e serviços selecionados, ações de customização da loja e cadastro e edição de produtos. Não enviaremos os dados digitados nos cadastros, as imagens, as cores escolhidas, o e-mail ou o WhatsApp. Os eventos serão vinculados a um identificador aleatório e enviados para uma planilha Google do projeto; o Google pode processar metadados técnicos da conexão. Você pode recusar e continuar usando o protótipo.</p><button id="metrics-consent-accept" type="button" style="min-height:42px;padding:9px 12px;border:0;border-radius:9px;color:white;background:#954a36;cursor:pointer">Permitir métricas e continuar</button> <button id="metrics-consent-decline" type="button" style="min-height:42px;padding:9px 12px;border:1px solid #e9e4da;border-radius:9px;background:white;cursor:pointer">Continuar sem compartilhar métricas</button>';
+      dialog.innerHTML = '<h2 id="metrics-consent-title" style="font:400 24px Georgia,serif">Sobre este teste</h2><p id="metrics-consent-description">Se permitir, registraremos ações principais das jornadas de comprador e vendedor, como buscas (sem o texto digitado), produtos visualizados, cálculo de frete (sem o CEP), etapas concluídas, plano e serviços selecionados, ações de customização da loja, cadastro e edição de produtos e abertura, escolha e cancelamento de planos. Não enviaremos os dados digitados nos cadastros, as imagens, as cores escolhidas, o e-mail ou o WhatsApp. Os eventos serão vinculados a um identificador aleatório e enviados para uma planilha Google do projeto; o Google pode processar metadados técnicos da conexão. Você pode recusar e continuar usando o protótipo.</p><button id="metrics-consent-accept" type="button" style="min-height:42px;padding:9px 12px;border:0;border-radius:9px;color:white;background:#954a36;cursor:pointer">Permitir métricas e continuar</button> <button id="metrics-consent-decline" type="button" style="min-height:42px;padding:9px 12px;border:1px solid #e9e4da;border-radius:9px;background:white;cursor:pointer">Continuar sem compartilhar métricas</button>';
       document.body.append(dialog);
     }
     const acceptButton = document.getElementById("metrics-consent-accept");
