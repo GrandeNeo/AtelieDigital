@@ -44,7 +44,23 @@ const SUMMARY_HEADERS = [
   "edicoes_produto_canceladas",
   "planos_loja_abertos",
   "planos_loja_salvos",
-  "planos_loja_cancelados"
+  "planos_loja_cancelados",
+  "jornadas_artesao_abertas",
+  "etapas_artesao_welcome_concluidas",
+  "etapas_artesao_store_concluidas",
+  "etapas_artesao_product_concluidas",
+  "etapas_artesao_plan_concluidas",
+  "etapas_artesao_benefits_concluidas",
+  "etapas_artesao_preview_concluidas",
+  "retornos_artesao_welcome",
+  "retornos_artesao_store",
+  "retornos_artesao_product",
+  "retornos_artesao_plan",
+  "retornos_artesao_benefits",
+  "retornos_artesao_preview",
+  "jornadas_artesao_finalizadas",
+  "contato_artesao_desejado",
+  "contato_artesao_recusado"
 ];
 const ALLOWED_PAGES = [
   "index.html",
@@ -52,6 +68,7 @@ const ALLOWED_PAGES = [
   "carrinho.html",
   "checkout.html",
   "jornada-vendedor.html",
+  "jornada-artesao.html",
   "customizar-loja.html",
   "loja.html",
   "editar-produto.html",
@@ -83,6 +100,11 @@ const EVENT_DATA_KEYS = {
   checkout_requested: ["itemCount"],
   checkout_started: ["itemCount"],
   demo_checkout_completed: ["itemCount"],
+  artisan_journey_opened: [],
+  artisan_step_completed: ["step"],
+  artisan_step_returned: ["step"],
+  artisan_journey_finished: [],
+  artisan_contact_choice: ["choice"],
   seller_journey_started: [],
   seller_store_completed: [],
   seller_product_completed: ["madeToOrder"],
@@ -108,6 +130,8 @@ const EVENT_DATA_KEYS = {
   store_plan_canceled: []
 };
 const ALLOWED_SELLER_SERVICE_IDS = ["accounting", "marketing", "courses"];
+const ALLOWED_ARTISAN_STEPS = ["welcome", "store", "product", "plan", "benefits", "preview"];
+const ALLOWED_ARTISAN_CONTACT_CHOICES = ["wanted", "declined"];
 
 function setupEventSheet() {
   const spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);
@@ -202,7 +226,9 @@ function refreshSummary_(eventsSheet, summarySheet) {
     store_viewed: 24,
     store_plan_opened: 31,
     store_plan_saved: 32,
-    store_plan_canceled: 33
+    store_plan_canceled: 33,
+    artisan_journey_opened: 34,
+    artisan_journey_finished: 47
   };
 
   eventRows.forEach((row) => {
@@ -223,6 +249,23 @@ function refreshSummary_(eventsSheet, summarySheet) {
       const offset = eventName === "product_editor_opened" ? 0 : eventName === "product_editor_saved" ? 1 : 2;
       if (data.mode === "create") countColumn = 25 + offset;
       else if (data.mode === "edit") countColumn = 28 + offset;
+    }
+    if (eventName === "artisan_step_completed" || eventName === "artisan_step_returned" || eventName === "artisan_contact_choice") {
+      let data;
+      try {
+        data = JSON.parse(row[6]);
+      } catch (error) {
+        console.warn("Invalid artisan event data in summary:", error);
+        return;
+      }
+      if (!data || typeof data !== "object") return;
+      if (eventName === "artisan_contact_choice") {
+        const choiceIndex = ALLOWED_ARTISAN_CONTACT_CHOICES.indexOf(data.choice);
+        if (choiceIndex !== -1) countColumn = 48 + choiceIndex;
+      } else {
+        const stepIndex = ALLOWED_ARTISAN_STEPS.indexOf(data.step);
+        if (stepIndex !== -1) countColumn = (eventName === "artisan_step_completed" ? 35 : 41) + stepIndex;
+      }
     }
     if (countColumn !== undefined) sessions.get(sessionId)[countColumn] += 1;
   });
@@ -284,6 +327,14 @@ function validateEvent_(payload) {
   }
   if (payload.event === "seller_product_completed" && typeof data.madeToOrder !== "boolean") {
     return { ok: false, error: "invalid_product_production_time" };
+  }
+  if ((payload.event === "artisan_step_completed" || payload.event === "artisan_step_returned")
+      && ALLOWED_ARTISAN_STEPS.indexOf(data.step) === -1) {
+    return { ok: false, error: "invalid_artisan_step" };
+  }
+  if (payload.event === "artisan_contact_choice"
+      && ALLOWED_ARTISAN_CONTACT_CHOICES.indexOf(data.choice) === -1) {
+    return { ok: false, error: "invalid_artisan_contact_choice" };
   }
   if ((payload.event === "seller_plan_selected" || payload.event === "store_plan_saved")
       && data.plan !== "basic"

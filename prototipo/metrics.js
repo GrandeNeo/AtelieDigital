@@ -7,6 +7,7 @@
     "carrinho.html",
     "checkout.html",
     "jornada-vendedor.html",
+    "jornada-artesao.html",
     "customizar-loja.html",
     "loja.html",
     "editar-produto.html",
@@ -21,6 +22,11 @@
     checkout_requested: ["itemCount"],
     checkout_started: ["itemCount"],
     demo_checkout_completed: ["itemCount"],
+    artisan_journey_opened: [],
+    artisan_step_completed: ["step"],
+    artisan_step_returned: ["step"],
+    artisan_journey_finished: [],
+    artisan_contact_choice: ["choice"],
     seller_journey_started: [],
     seller_store_completed: [],
     seller_product_completed: ["madeToOrder"],
@@ -46,6 +52,8 @@
     store_plan_canceled: []
   };
   const SELLER_SERVICE_IDS = new Set(["accounting", "marketing", "courses"]);
+  const ARTISAN_STEPS = new Set(["welcome", "store", "product", "plan", "benefits", "preview"]);
+  const ARTISAN_CONTACT_CHOICES = new Set(["wanted", "declined"]);
   const PRODUCT_IDS = new Set([
     "vaso",
     "bolsa",
@@ -147,6 +155,10 @@
       return isIntegerInRange(data.itemCount, 1, 100);
     }
     if (eventName === "seller_product_completed") return typeof data.madeToOrder === "boolean";
+    if (eventName === "artisan_step_completed" || eventName === "artisan_step_returned") {
+      return ARTISAN_STEPS.has(data.step);
+    }
+    if (eventName === "artisan_contact_choice") return ARTISAN_CONTACT_CHOICES.has(data.choice);
     if (eventName === "seller_plan_selected" || eventName === "store_plan_saved") return data.plan === "basic" || data.plan === "premium";
     if (eventName.startsWith("product_editor_")) return data.mode === "create" || data.mode === "edit";
     if (eventName === "seller_services_selected") {

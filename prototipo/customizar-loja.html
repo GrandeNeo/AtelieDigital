@@ -24,6 +24,10 @@
     .hero::after { position: absolute; z-index: -1; inset: 0; background: linear-gradient(96deg, rgba(24,22,20,.82), rgba(24,22,20,.28)), linear-gradient(111deg, var(--hero-start), transparent 78%); content: ""; }
     .hero h2 { margin: 0; font: 400 clamp(27px, 4vw, 37px)/1.1 Georgia, serif; overflow-wrap: anywhere; }
     .hero p { max-width: 540px; margin: 10px 0 0; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+    .hero.hero-editable { padding-top: 65px; }
+    .banner-action { position: absolute; top: 12px; right: 12px; min-height: 36px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: rgba(255,254,250,.94); cursor: pointer; font-size: 11px; }
+    .banner-action:disabled { opacity: .5; cursor: not-allowed; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
     .form { display: grid; gap: 16px; max-width: 680px; }
     .field { display: grid; gap: 6px; }
     label { font-size: 12px; font-weight: 650; }
@@ -52,21 +56,19 @@
       <a class="back" href="loja.html?loja=artesaos-bikeparts">← Voltar à loja</a>
       <h1>Customizar loja</h1>
       <p class="intro">Personalize sua loja. As alterações ficam disponíveis apenas durante esta sessão do navegador.</p>
-      <section class="hero" aria-label="Prévia da loja">
+      <section class="hero hero-editable" aria-label="Prévia da loja">
         <img id="preview-banner" alt="">
+        <button class="banner-action" id="banner-action" type="button" aria-label="Incluir imagem do banner" aria-describedby="banner-help">Incluir</button>
+        <input class="visually-hidden" id="store-banner" type="file" accept="image/*" tabindex="-1" aria-label="Selecionar imagem do banner">
         <div><h2 id="preview-name"></h2><p id="preview-description"></p></div>
       </section>
+      <p class="help" id="banner-help">A imagem será otimizada e armazenada somente durante esta sessão.</p>
+      <p class="error" id="form-error" role="alert" hidden></p>
       <form class="form" id="customization-form">
         <div class="field"><label for="store-name">Nome da loja</label><input id="store-name" maxlength="60" required></div>
         <div class="field"><label for="store-description">Descrição curta</label><input id="store-description" maxlength="120" required></div>
         <div class="field"><label for="store-story">História da loja</label><textarea id="store-story" maxlength="800" required></textarea></div>
         <div class="field"><label for="store-color">Cor da página</label><input id="store-color" type="color"></div>
-        <div class="field">
-          <label for="store-banner">Imagem do banner</label>
-          <input id="store-banner" type="file" accept="image/*" aria-describedby="banner-help">
-          <p class="help" id="banner-help">A imagem será otimizada e armazenada somente durante esta sessão.</p>
-        </div>
-        <p class="error" id="form-error" role="alert" hidden></p>
         <div class="actions"><button type="button" id="cancel">Cancelar</button><button type="submit" id="save">Salvar</button></div>
       </form>
     </main>
@@ -82,10 +84,10 @@
     <button id="metrics-consent-accept" type="button">Permitir métricas e continuar</button>
     <button id="metrics-consent-decline" type="button">Continuar sem compartilhar métricas</button>
   </dialog>
+  <script src="store-theme.js"></script>
   <script src="store-customization.js"></script>
   <script src="product-session.js"></script>
   <script src="catalogo.js"></script>
-  <script src="store-theme.js"></script>
   <script src="image-utils.js"></script>
   <script src="metrics-config.js"></script>
   <script src="metrics.js"></script>
@@ -103,6 +105,7 @@
       const story = document.getElementById("store-story");
       const color = document.getElementById("store-color");
       const imageInput = document.getElementById("store-banner");
+      const bannerAction = document.getElementById("banner-action");
       const save = document.getElementById("save");
       const saveNotice = document.getElementById("save-notice");
       const error = document.getElementById("form-error");
@@ -121,7 +124,13 @@
       function preview() {
         document.getElementById("preview-name").textContent = name.value;
         document.getElementById("preview-description").textContent = description.value;
-        document.getElementById("preview-banner").src = banner || store.banner.src;
+        const image = banner || (store.banner && store.banner.src);
+        const previewBanner = document.getElementById("preview-banner");
+        previewBanner.hidden = !image;
+        if (image) previewBanner.src = image;
+        else previewBanner.removeAttribute("src");
+        bannerAction.textContent = image ? "Trocar" : "Incluir";
+        bannerAction.setAttribute("aria-label", `${image ? "Trocar" : "Incluir"} imagem do banner`);
         window.AtelieStoreTheme.apply({ theme: chosenColor ? window.AtelieStoreCustomization.theme(chosenColor) : store.theme });
       }
       function populate() {
@@ -144,11 +153,11 @@
       populate();
       form.addEventListener("focusin", () => { dirty = true; });
       form.addEventListener("input", (event) => {
-        if (event.target === imageInput) return;
         dirty = true;
         if (event.target === color) chosenColor = color.value;
         preview();
       });
+      bannerAction.addEventListener("click", () => imageInput.click());
       imageInput.addEventListener("change", async () => {
         const file = imageInput.files[0];
         if (!file) return;
@@ -156,6 +165,7 @@
         dirty = true;
         processing = true;
         save.disabled = true;
+        bannerAction.disabled = true;
         showError("");
         try {
           if (!file.type.startsWith("image/")) throw new Error("Escolha um arquivo de imagem válido.");
@@ -169,8 +179,10 @@
           showError(imageError.message);
         } finally {
           if (sequence === imageSequence) {
+            imageInput.value = "";
             processing = false;
             save.disabled = conflict;
+            bannerAction.disabled = false;
           }
         }
       });

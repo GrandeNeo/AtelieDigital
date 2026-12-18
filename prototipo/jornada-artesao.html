@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbf8f2">
+  <title>Jornada do artesão — Ateliê Digital</title>
+  <link rel="stylesheet" href="jornada-artesao.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span><span class="brand-name">Ateliê Digital</span><span class="brand-caption">feito por mãos brasileiras</span></span>
+      </a>
+    </header>
+    <main>
+      <div class="progress" aria-live="polite"><span id="progress-label"></span><div class="progress-track"><div id="progress-fill"></div></div></div>
+      <p class="error" id="journey-error" role="alert" hidden></p>
+
+      <section data-step="welcome">
+        <div class="surface welcome">
+          <p class="eyebrow">Bem-vindo à jornada do artesão</p>
+          <h1>Seu trabalho merece um espaço para crescer.</h1>
+          <p class="intro">Conheça como será fácil abrir sua loja no Ateliê Digital. Este é um protótipo: nenhuma loja ou cobrança real será criada.</p>
+          <div class="highlights">
+            <div><strong>Personalização da loja</strong><span>Uma vitrine com a identidade do seu trabalho.</span></div>
+            <div><strong>Taxas justas</strong><span>Condições demonstrativas para suas vendas.</span></div>
+            <div><strong>Atendimento humano</strong><span>Apoio próximo para quem faz acontecer.</span></div>
+          </div>
+          <div class="actions"><button type="button" class="primary" data-next>Começar minha jornada</button></div>
+        </div>
+      </section>
+
+      <section data-step="store" hidden>
+        <p class="eyebrow">Sua identidade</p><h1>Vamos conhecer sua loja</h1>
+        <p class="intro">Crie uma prévia da sua loja. Os dados ficam somente nesta aba.</p>
+        <div class="hero hero-editable" id="store-preview">
+          <img id="store-preview-image" alt="" hidden>
+          <button type="button" class="banner-action" id="banner-action" aria-label="Incluir imagem do banner" aria-describedby="banner-help">Incluir</button>
+          <input id="store-banner" class="visually-hidden" type="file" accept="image/*" tabindex="-1" aria-label="Selecionar imagem do banner">
+          <div><h2 id="store-preview-name">Sua loja</h2><p id="store-preview-description">Seu trabalho em destaque</p></div>
+        </div>
+        <p class="help" id="banner-help">A imagem será otimizada e armazenada somente durante esta sessão.</p>
+        <form id="store-form" class="form">
+          <div class="field"><label for="store-name">Nome da loja</label><input id="store-name" maxlength="60" required></div>
+          <div class="field"><label for="store-description">Descrição curta</label><input id="store-description" maxlength="120" required></div>
+          <div class="field"><label for="store-story">História da loja</label><textarea id="store-story" maxlength="800" required></textarea></div>
+          <div class="field"><label for="store-color">Cor da página</label><input id="store-color" type="color" value="#bb6248"></div>
+          <div class="actions"><button type="button" data-back>Voltar</button><button type="submit" class="primary">Próxima etapa</button></div>
+        </form>
+      </section>
+
+      <section data-step="product" hidden>
+        <p class="eyebrow">Sua primeira peça</p><h1>Cadastrar produto</h1>
+        <p class="intro">Apresente sua peça. Todos os campos são obrigatórios.</p>
+        <form id="product-form" class="product-layout">
+          <div>
+            <div class="gallery">
+              <img id="photo-preview" alt="" hidden><span id="photo-empty">Escolha uma imagem para a capa</span>
+              <div class="photo-actions"><button type="button" id="photo-add">Incluir</button><button type="button" id="photo-remove" hidden>Excluir</button><button type="button" id="photo-cover" hidden>Definir capa</button></div>
+              <button type="button" class="gallery-arrow previous" id="photo-previous" aria-label="Foto anterior" hidden>‹</button>
+              <button type="button" class="gallery-arrow next" id="photo-next" aria-label="Próxima foto" hidden>›</button>
+            </div>
+            <input id="product-images" class="visually-hidden" type="file" accept="image/*" multiple tabindex="-1">
+            <p class="help" id="photo-status" aria-live="polite">Inclua uma ou duas imagens.</p>
+          </div>
+          <div class="form">
+            <div class="field"><label for="product-category">Categoria</label><select id="product-category" required><option value="">Selecione</option></select></div>
+            <div class="field"><label for="product-name">Nome do produto</label><input id="product-name" maxlength="80" required></div>
+            <div class="field"><label for="product-label">Rótulo</label><input id="product-label" maxlength="80" required></div>
+            <div class="field"><label for="product-description">Descrição</label><textarea id="product-description" maxlength="600" required></textarea></div>
+            <div class="field"><label for="product-price">Preço de venda</label><input id="product-price" type="text" inputmode="numeric" autocomplete="off" placeholder="R$ 0,00" required></div>
+            <div class="money" aria-live="polite"><p><span>Comissão (8%)</span><strong id="commission">R$ 0,00</strong></p><p><span>Você recebe</span><strong id="net">R$ 0,00</strong></p></div>
+            <fieldset><legend>Prazo de produção (dias úteis)</legend><div class="field"><label for="production-min">Mínimo</label><input id="production-min" type="number" min="0" max="3650" step="1" value="0" required></div><div class="field"><label for="production-max">Máximo</label><input id="production-max" type="number" min="0" max="3650" step="1" value="0" required></div></fieldset>
+            <p class="help">Para pronta entrega, informe zero nos dois campos.</p>
+            <div><button type="button" id="dimensions-open">Dimensões</button><p class="help" id="dimensions-status">Preencha as dimensões do produto.</p></div>
+            <div class="actions"><button type="button" data-back>Voltar</button><button type="submit" class="primary">Próxima etapa</button></div>
+          </div>
+        </form>
+      </section>
+
+      <section data-step="plan" hidden>
+        <p class="eyebrow">Escolha seu plano</p><h1>Um plano para o seu momento</h1>
+        <p class="intro">Compare as opções demonstrativas. Os valores não serão cobrados e a escolha não será enviada para contratação.</p>
+        <form id="plan-form">
+          <fieldset><legend>Selecione um plano</legend><div class="plan-grid">
+            <label class="plan-card"><input type="radio" name="plan" value="basic" required><h2>Básico</h2><div class="plan-price">R$ 30,00 <small>/ mês + 8% por venda</small></div><p>O essencial para apresentar seu ateliê e começar a vender.</p><ul><li>Loja com a sua identidade</li><li>Até 5 produtos simultâneos</li><li>PIX e cartão para compradores</li><li>Atendimento humano</li></ul></label>
+            <label class="plan-card"><input type="radio" name="plan" value="premium" required checked><h2>Premium</h2><div class="plan-price">R$ 80,00 <small>/ mês + 8% por venda</small></div><p>Mais visibilidade e recursos para acompanhar o crescimento.</p><ul><li>Tudo do Básico</li><li>Produtos em destaque</li><li>Maior limite de produtos</li><li>Acesso a cursos e consultorias</li><li>E mais...</li></ul></label>
+          </div></fieldset>
+          <div class="actions"><button type="button" data-back>Voltar</button><button type="submit" class="primary">Próxima etapa</button></div>
+        </form>
+      </section>
+
+      <section data-step="benefits" hidden>
+        <p class="eyebrow">Benefícios</p><h1>Você não precisa fazer tudo sozinho</h1>
+        <p class="intro">Explore os exemplos. O acesso aos benefícios estará disponível somente no plano Premium.</p>
+        <div class="groups">
+          <details name="beneficios"><summary>Ajuda Contábil</summary><ul class="benefit-list"><li><button type="button" data-benefit>Dúvidas comuns</button></li><li><button type="button" data-benefit>Fale com o Contador</button></li></ul></details>
+          <details name="beneficios"><summary>Comunidades</summary><ul class="benefit-list"><li><button type="button" data-benefit>Crochê e tricô</button></li><li><button type="button" data-benefit>Cerâmica e barro</button></li><li><button type="button" data-benefit>Bordado e rendas</button></li><li><button type="button" data-benefit>Cestaria e trançados em fibras naturais</button></li><li><button type="button" data-benefit>Madeira</button></li></ul></details>
+          <details name="beneficios"><summary>Consultoria de Marketing</summary><ul class="benefit-list"><li><button type="button" data-benefit>Como tirar fotos mais atrativas</button></li><li><button type="button" data-benefit>Como descrever meu produto com qualidade</button></li><li><button type="button" data-benefit>Fale com um especialista</button></li></ul></details>
+          <details name="beneficios"><summary>Cursos e Capacitação</summary><ul class="benefit-list"><li><button type="button" data-benefit>Amigurumi e Crochê</button></li><li><button type="button" data-benefit>Saboaria e Velas Artesanais</button></li><li><button type="button" data-benefit>Costura Criativa e Patchwork</button></li><li><button type="button" data-benefit>Papelaria Personalizada e Cartonagem</button></li></ul></details>
+        </div>
+        <div class="actions"><button type="button" data-back>Voltar</button><button type="button" class="primary" data-next>Próxima etapa</button></div>
+      </section>
+
+      <section data-step="preview" hidden>
+        <p class="eyebrow">Sua loja demonstrativa</p><h1>Veja como ficou sua loja</h1>
+        <p class="intro">Esta é uma prévia. Nenhuma loja ou produto será publicado.</p>
+        <div class="hero" id="final-hero"><img id="final-banner" alt="" hidden><div><h2 id="final-name"></h2><p id="final-description"></p><button type="button" class="story-button" id="story-open">Conheça nossa história</button></div></div>
+        <h2 class="section-title">Peças da loja</h2><p class="help">1 peça disponível neste ateliê.</p>
+        <article class="product-card"><img id="final-photo" alt=""><div><span class="eyebrow" id="final-label"></span><h3 id="final-product"></h3><p id="final-category"></p><p id="final-production"></p><strong id="final-price"></strong></div></article>
+        <div class="actions"><button type="button" data-back>Voltar</button><button type="button" class="primary" id="finish">Finalizar</button></div>
+      </section>
+    </main>
+  </div>
+  <dialog id="dimensions-dialog" aria-labelledby="dimensions-title">
+    <h2 id="dimensions-title">Dimensões do produto</h2>
+    <form id="dimensions-form" class="form">
+      <div class="field"><label for="dimension-weight">Peso (g)</label><input id="dimension-weight" type="number" min="1" max="999999999" step="1" required></div>
+      <div class="field"><label for="dimension-height">Altura (cm)</label><input id="dimension-height" type="number" min="1" max="999999999" step="1" required></div>
+      <div class="field"><label for="dimension-width">Largura (cm)</label><input id="dimension-width" type="number" min="1" max="999999999" step="1" required></div>
+      <div class="field"><label for="dimension-depth">Comprimento (cm)</label><input id="dimension-depth" type="number" min="1" max="999999999" step="1" required></div>
+      <div class="actions"><button type="button" id="dimensions-cancel">Cancelar</button><button type="submit" class="primary">Salvar</button></div>
+    </form>
+  </dialog>
+  <dialog id="benefit-dialog" aria-labelledby="benefit-title"><h2 id="benefit-title"></h2><p>Este benefício é um exemplo e não está disponível no protótipo.</p><div class="actions"><button type="button" data-close="benefit-dialog">Fechar</button></div></dialog>
+  <dialog id="story-dialog" aria-labelledby="story-title"><h2 id="story-title"></h2><p id="story-copy"></p><div class="actions"><button type="button" data-close="story-dialog">Fechar</button></div></dialog>
+  <dialog id="finish-dialog" aria-labelledby="finish-title">
+    <h2 id="finish-title">Obrigado pela participação!</h2>
+    <p>O Ateliê Digital ainda está em processo de lançamento. Se quiser, informe um WhatsApp ou e-mail fictício para indicar que gostaria de receber novidades.</p>
+    <p>Este protótipo não envia nem guarda seu contato. Nenhuma comunicação será enviada.</p>
+    <form id="contact-form">
+      <div class="field"><label for="contact-value">WhatsApp ou e-mail fictício</label><input id="contact-value" maxlength="120" autocomplete="off" placeholder="(11) 99999-9999 ou voce@exemplo.com"></div>
+      <div class="actions"><button type="button" id="contact-decline">Não quero ser contatado(a)</button><button type="submit" class="primary">Quero ser contatado(a)</button></div>
+    </form>
+    <div class="actions"><button type="button" data-close="finish-dialog">Voltar à prévia</button></div>
+  </dialog>
+  <dialog id="metrics-consent-dialog" aria-labelledby="metrics-consent-title" aria-describedby="metrics-consent-description">
+    <h2 id="metrics-consent-title">Sobre este teste</h2>
+    <p id="metrics-consent-description">Se permitir, registraremos as etapas concluídas, os retornos e se você gostaria de receber contato. Os dados digitados, as imagens, as cores, o e-mail e o WhatsApp não serão enviados. Os eventos serão vinculados a um identificador aleatório e enviados para uma planilha Google do projeto; o Google pode processar metadados técnicos da conexão. Você pode recusar e continuar usando o protótipo.</p>
+    <div class="actions"><button class="primary" id="metrics-consent-accept" type="button">Permitir métricas e continuar</button><button id="metrics-consent-decline" type="button">Continuar sem compartilhar métricas</button></div>
+  </dialog>
+  <script src="store-theme.js"></script>
+  <script src="image-utils.js"></script>
+  <script src="metrics-config.js"></script>
+  <script src="metrics.js"></script>
+  <script src="jornada-artesao.js"></script>
+</body>
+</html>
