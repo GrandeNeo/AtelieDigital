@@ -14,6 +14,8 @@ Para experimentar a jornada do vendedor, use o link **Vender na plataforma** no 
 
 Acesse a nova jornada diretamente pela URL [jornada-artesao.html](jornada-artesao.html). A cor escolhida personaliza as etapas e a prévia da loja. Na jornada e na customização da loja, use o botão no canto da prévia para incluir ou trocar a imagem do banner. A sessão da jornada fica apenas na aba; o contato informado no diálogo final de agradecimento é fictício e não é armazenado nem enviado. Ao finalizar, os dados da jornada são apagados e a recepção é exibida novamente.
 
+Na primeira visita às etapas de loja e produto, um guia destaca os campos e apresenta dicas flutuantes com botões de navegação, sem deslocar o formulário. Nas imagens, a dica fica dentro da prévia; nas demais etapas, fica preferencialmente acima do campo, com rolagem para acompanhar o destaque. Ele também avança ao usar os botões destacados, escolher uma opção ou cor, ou sair de um campo válido para outro campo. Nos seletores de imagem e cor, o avanço aguarda o retorno ao aplicativo. O destaque é animado, respeitando a preferência de movimento reduzido do dispositivo. O guia pode ser fechado a qualquer momento e não reaparece ao voltar ou recarregar a etapa durante a mesma jornada. As dicas dos campos de dimensões aparecem quando o artesão abre o diálogo; os valores devem ser preenchidos e salvos normalmente.
+
 ## Abrir os modelos
 
 Abra `modelos.html` para comparar as duas propostas alternativas:
