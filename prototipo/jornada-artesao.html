@@ -59,7 +59,7 @@
           <div>
             <div class="gallery">
               <img id="photo-preview" alt="" hidden><span id="photo-empty">Escolha uma imagem para a capa</span>
-              <div class="photo-actions"><button type="button" id="photo-add">Incluir</button><button type="button" id="photo-remove" hidden>Excluir</button><button type="button" id="photo-cover" hidden>Definir capa</button></div>
+              <div class="photo-actions" id="photo-actions"><button type="button" id="photo-add">Incluir</button><button type="button" id="photo-remove" hidden>Excluir</button><button type="button" id="photo-cover" hidden>Definir capa</button></div>
               <button type="button" class="gallery-arrow previous" id="photo-previous" aria-label="Foto anterior" hidden>‹</button>
               <button type="button" class="gallery-arrow next" id="photo-next" aria-label="Próxima foto" hidden>›</button>
             </div>
@@ -115,6 +115,18 @@
       </section>
     </main>
   </div>
+  <aside class="field-guide" id="field-guide" aria-label="Guia de preenchimento" tabindex="-1" hidden>
+    <div class="field-guide-header">
+      <strong id="field-guide-title"></strong>
+      <button type="button" id="field-guide-close" aria-label="Fechar guia de preenchimento">×</button>
+    </div>
+    <p id="field-guide-message" aria-live="polite" aria-atomic="true"></p>
+    <div class="field-guide-actions">
+      <span id="field-guide-progress"></span>
+      <button type="button" id="field-guide-previous" aria-label="Dica anterior" title="Dica anterior">←</button>
+      <button type="button" class="primary" id="field-guide-next" aria-label="Próxima dica" title="Próxima dica">→</button>
+    </div>
+  </aside>
   <dialog id="dimensions-dialog" aria-labelledby="dimensions-title">
     <h2 id="dimensions-title">Dimensões do produto</h2>
     <form id="dimensions-form" class="form">

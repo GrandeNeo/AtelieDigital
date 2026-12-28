@@ -10,7 +10,8 @@
     step: "welcome",
     store: { name: "", description: "", story: "", color: "#bb6248", banner: "" },
     product: { category: "", name: "", label: "", description: "", priceCents: 0, min: "0", max: "0", dimensions: null, photos: [] },
-    plan: "premium"
+    plan: "premium",
+    guideSeen: []
   });
   const $ = (id) => document.getElementById(id);
   const error = $("journey-error");
@@ -33,6 +34,7 @@
         throw new Error("Os dados temporários da jornada estão inválidos.");
       }
       state = saved;
+      if (!Array.isArray(state.guideSeen)) state.guideSeen = [];
     }
   } catch (loadError) {
     storageBlocked = true;
@@ -64,9 +66,10 @@
       state.step = previous;
       return;
     }
+    stopGuide(false);
     track(direction === "back" ? "artisan_step_returned" : "artisan_step_completed", { step: previous });
-    renderStep();
     window.scrollTo(0, 0);
+    renderStep();
   }
   function renderStep() {
     document.querySelectorAll("[data-step]").forEach((section) => { section.hidden = section.dataset.step !== state.step; });
@@ -75,7 +78,279 @@
     $("progress-fill").style.width = `${(index + 1) / steps.length * 100}%`;
     if (state.step !== "welcome") applyStoreTheme();
     if (state.step === "preview") renderStore();
+    startGuide();
   }
+  const dimensionKeys = ["weight", "height", "width", "depth"];
+  const guideSteps = {
+    store: [
+      { target: "banner-action", image: "store-preview", title: "Imagem da loja", message: "Use Incluir para escolher uma imagem para o banner. Você poderá trocá-la depois." },
+      { target: "store-name", title: "Nome da loja", message: "Informe o nome pelo qual seus clientes conhecerão seu ateliê." },
+      { target: "store-description", title: "Descrição curta", message: "Resuma o que sua loja oferece em uma frase." },
+      { target: "store-story", title: "História da loja", message: "Conte sobre sua trajetória, seu trabalho e o que torna suas peças especiais." },
+      { target: "store-color", title: "Cor da página", message: "Escolha uma cor para personalizar a loja e a apresentação do produto." }
+    ],
+    product: [
+      { target: "photo-actions", image: "photo-actions", title: "Fotos do produto", message: "Inclua uma ou duas imagens. A primeira será a capa; você poderá escolher outra." },
+      { target: "product-category", title: "Categoria", message: "Selecione a categoria que melhor descreve sua peça." },
+      { target: "product-name", title: "Nome do produto", message: "Escolha um nome que ajude o comprador a identificar sua peça." },
+      { target: "product-label", title: "Rótulo", message: "Informe um destaque curto para apresentar o produto na vitrine." },
+      { target: "product-description", title: "Descrição", message: "Descreva materiais, características e outros detalhes importantes para a compra." },
+      { target: "product-price", title: "Preço de venda", message: "Informe o preço da peça. A comissão e o valor que você recebe aparecem abaixo." },
+      { target: "production-min", title: "Prazo mínimo", message: "Informe o menor prazo de produção em dias úteis. Para pronta entrega, use zero nos dois prazos." },
+      { target: "production-max", title: "Prazo máximo", message: "Informe o maior prazo em dias úteis; ele deve ser igual ou maior que o mínimo." },
+      { target: "dimensions-open", title: "Dimensões", message: "Abra Dimensões para receber dicas sobre peso, altura, largura e comprimento." },
+      { target: "dimension-weight", title: "Peso", message: "Informe o peso do produto em gramas, com um número inteiro maior que zero.", dimension: true },
+      { target: "dimension-height", title: "Altura", message: "Informe a altura do produto em centímetros, com um número inteiro maior que zero.", dimension: true },
+      { target: "dimension-width", title: "Largura", message: "Informe a largura do produto em centímetros, com um número inteiro maior que zero.", dimension: true },
+      { target: "dimension-depth", title: "Comprimento", message: "Informe o comprimento em centímetros. Depois, salve as dimensões no formulário.", dimension: true }
+    ]
+  };
+  let guideStep = null;
+  let guideIndex = 0;
+  let highlightedField = null;
+  let guideDimensionDraft = null;
+  let guideClosingDimensions = false;
+  let pendingNativeChoice = null;
+  let pointerDown = false;
+  let guideScrollPending = false;
+
+  function positionGuide() {
+    if (!guideStep || !highlightedField) return;
+    const guide = $("field-guide");
+    if (!guide.classList.contains("field-guide-floating")) return;
+    const dialog = highlightedField.closest("dialog");
+    const boundary = dialog ? dialog.getBoundingClientRect() : null;
+    const bounds = {
+      top: Math.max(8, boundary ? boundary.top + 8 : 8),
+      right: Math.min(window.innerWidth - 8, boundary ? boundary.right - 8 : window.innerWidth - 8),
+      bottom: Math.min(window.innerHeight - 8, boundary ? boundary.bottom - 8 : window.innerHeight - 8),
+      left: Math.max(8, boundary ? boundary.left + 8 : 8)
+    };
+    const target = highlightedField.getBoundingClientRect();
+    const anchor = (highlightedField.closest(".field") || highlightedField).getBoundingClientRect();
+    guide.style.visibility = target.bottom <= bounds.top || target.top >= bounds.bottom ? "hidden" : "";
+    guide.style.maxWidth = `${bounds.right - bounds.left}px`;
+    guide.style.maxHeight = `${bounds.bottom - bounds.top}px`;
+    const size = guide.getBoundingClientRect();
+    const gap = 8;
+    const above = anchor.top - gap - size.height;
+    const below = target.bottom + gap;
+    const top = above >= bounds.top ? above
+      : below + size.height <= bounds.bottom ? below
+      : Math.max(bounds.top, Math.min(above, bounds.bottom - size.height));
+    const left = dialog ? bounds.right - size.width : Math.min(target.left, bounds.right - size.width);
+    guide.style.left = `${Math.max(bounds.left, left)}px`;
+    guide.style.top = `${top}px`;
+  }
+  window.addEventListener("scroll", positionGuide, true);
+  window.addEventListener("resize", positionGuide);
+  function scrollGuideIntoView() {
+    if (!guideStep || !highlightedField) return;
+    highlightedField.scrollIntoView({ block: "nearest" });
+    if ($("field-guide").classList.contains("field-guide-image")) {
+      $("field-guide").scrollIntoView({ block: "nearest" });
+    } else positionGuide();
+  }
+  function scheduleGuideScroll() {
+    if (pointerDown) {
+      guideScrollPending = true;
+      return;
+    }
+    const step = guideStep;
+    const index = guideIndex;
+    requestAnimationFrame(() => {
+      if (guideStep === step && guideIndex === index) scrollGuideIntoView();
+    });
+  }
+  document.addEventListener("pointerdown", () => { pointerDown = true; }, true);
+  ["pointerup", "pointercancel"].forEach((type) => document.addEventListener(type, () => {
+    pointerDown = false;
+    if (guideScrollPending) {
+      guideScrollPending = false;
+      setTimeout(scheduleGuideScroll, 0);
+    }
+  }, true));
+
+  function stopGuide(restoreFocus = true) {
+    if (!guideStep) return;
+    const target = highlightedField;
+    if (target) target.classList.remove("guide-highlight");
+    highlightedField = null;
+    guideStep = null;
+    guideDimensionDraft = null;
+    pendingNativeChoice = null;
+    $("field-guide").hidden = true;
+    if (restoreFocus && target && target.getClientRects().length) {
+      const focusTarget = target.matches("button, input, select, textarea")
+        ? target : target.querySelector("button:not([hidden])");
+      if (focusTarget) focusTarget.focus({ preventScroll: true });
+    }
+  }
+  function renderGuide(focusButton, automatic = false) {
+    if (pendingNativeChoice && (pendingNativeChoice.step !== guideStep || pendingNativeChoice.index !== guideIndex)) {
+      pendingNativeChoice = null;
+    }
+    const current = guideSteps[guideStep][guideIndex];
+    const dimensions = $("dimensions-dialog");
+    if (!current.dimension && dimensions.open) {
+      guideDimensionDraft = Object.fromEntries(dimensionKeys.map((key) => [key, $(`dimension-${key}`).value]));
+      guideClosingDimensions = true;
+      dimensions.close();
+    }
+    if (highlightedField) highlightedField.classList.remove("guide-highlight");
+    highlightedField = $(current.target);
+    highlightedField.classList.add("guide-highlight");
+    const guide = $("field-guide");
+    guide.classList.toggle("field-guide-image", Boolean(current.image));
+    guide.classList.toggle("field-guide-floating", !current.image);
+    guide.style.removeProperty("top");
+    guide.style.removeProperty("left");
+    guide.style.removeProperty("max-width");
+    guide.style.removeProperty("max-height");
+    guide.style.removeProperty("visibility");
+    if (current.image) {
+      const container = $(current.image);
+      (container.id === "photo-actions" ? container.parentElement : container).append(guide);
+    } else {
+      const anchor = highlightedField.closest(".field") || highlightedField.parentElement;
+      anchor.before(guide);
+    }
+    $("field-guide-title").textContent = current.title;
+    $("field-guide-message").textContent = current.message;
+    $("field-guide-progress").textContent = `${guideIndex + 1} de ${guideSteps[guideStep].length}`;
+    $("field-guide-previous").disabled = guideIndex === 0;
+    const lastTip = guideIndex === guideSteps[guideStep].length - 1;
+    const nextButton = $("field-guide-next");
+    nextButton.disabled = current.target === "dimensions-open";
+    nextButton.textContent = lastTip ? "✓" : "→";
+    nextButton.setAttribute("aria-label", lastTip ? "Concluir guia de preenchimento" : "Próxima dica");
+    nextButton.title = lastTip ? "Concluir guia" : "Próxima dica";
+    $("field-guide").hidden = false;
+    positionGuide();
+    if (automatic) {
+      scheduleGuideScroll();
+      return;
+    }
+    scrollGuideIntoView();
+    if (focusButton) {
+      const button = $(focusButton);
+      (button.disabled ? highlightedField : button).focus({ preventScroll: true });
+    } else $("field-guide").focus({ preventScroll: true });
+  }
+  function startGuide() {
+    if (!guideSteps[state.step] || state.guideSeen.includes(state.step)) return;
+    state.guideSeen.push(state.step);
+    if (!save()) {
+      state.guideSeen.pop();
+      return;
+    }
+    guideStep = state.step;
+    guideIndex = 0;
+    renderGuide();
+  }
+  $("field-guide-close").addEventListener("click", () => stopGuide());
+  $("field-guide-previous").addEventListener("click", () => {
+    if (guideIndex > 0) { guideIndex -= 1; renderGuide("field-guide-previous"); }
+  });
+  $("field-guide-next").addEventListener("click", () => {
+    if (guideIndex === guideSteps[guideStep].length - 1) stopGuide();
+    else { guideIndex += 1; renderGuide("field-guide-next"); }
+  });
+  function advanceGuideAutomatically() {
+    if (guideIndex === guideSteps[guideStep].length - 1) stopGuide(false);
+    else { guideIndex += 1; renderGuide(null, true); }
+  }
+  function finishNativeChoice() {
+    const pending = pendingNativeChoice;
+    if (!pending || !pending.completed || !document.hasFocus()) return;
+    pendingNativeChoice = null;
+    if (guideStep === pending.step && guideIndex === pending.index) advanceGuideAutomatically();
+  }
+  document.addEventListener("click", (event) => {
+    if (!guideStep || !highlightedField) return;
+    const button = event.target.closest("button");
+    if (highlightedField.id === "banner-action" && button === highlightedField
+        || highlightedField.id === "photo-actions" && button && highlightedField.contains(button)
+        || highlightedField.id === "store-color" && event.target === highlightedField) {
+      const input = button === $("banner-action") ? $("store-banner")
+        : button === $("photo-add") ? $("product-images")
+        : event.target === $("store-color") ? $("store-color") : null;
+      if (input) {
+        pendingNativeChoice = { input, step: guideStep, index: guideIndex, completed: false, lostFocus: false };
+      }
+    }
+  }, true);
+  document.addEventListener("click", (event) => {
+    if (!guideStep || !highlightedField) return;
+    const button = event.target.closest("button");
+    if (highlightedField.id === "photo-actions" && button && button !== $("photo-add")
+        && highlightedField.contains(button)) {
+      advanceGuideAutomatically();
+    }
+  });
+  window.addEventListener("blur", () => {
+    pointerDown = false;
+    if (guideScrollPending) {
+      guideScrollPending = false;
+      scheduleGuideScroll();
+    }
+    if (pendingNativeChoice) pendingNativeChoice.lostFocus = true;
+  });
+  window.addEventListener("focus", () => {
+    if (pendingNativeChoice && pendingNativeChoice.input.type === "color" && pendingNativeChoice.lostFocus) {
+      pendingNativeChoice.completed = true;
+    }
+    finishNativeChoice();
+  });
+  [$("store-banner"), $("product-images")].forEach((input) => {
+    input.addEventListener("cancel", () => {
+      if (pendingNativeChoice && pendingNativeChoice.input === input) {
+        pendingNativeChoice.completed = true;
+        finishNativeChoice();
+      }
+    });
+  });
+  document.addEventListener("change", (event) => {
+    const field = event.target;
+    if (pendingNativeChoice && pendingNativeChoice.input === field) {
+      pendingNativeChoice.completed = true;
+      finishNativeChoice();
+      return;
+    }
+    if (!guideStep || field !== highlightedField) return;
+    if ((field.matches("select") || field.type === "color") && field.value && field.checkValidity()) {
+      advanceGuideAutomatically();
+    }
+  });
+  function canAdvanceFromField(field) {
+    if (!guideStep || field !== highlightedField || !field.matches("input:not([type=color]), textarea")) return false;
+    if (!field.value.trim() || !field.checkValidity()) return false;
+    if (field.id === "product-price" && !state.product.priceCents) return false;
+    if (field.id === "production-max" && Number(field.value) < Number($("production-min").value)) return false;
+    return true;
+  }
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Tab" && !event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey
+        && canAdvanceFromField(event.target)) {
+      advanceGuideAutomatically();
+      if (highlightedField && highlightedField.matches("button, input, select, textarea")) {
+        event.preventDefault();
+        highlightedField.focus();
+      }
+    }
+  });
+  document.addEventListener("focusout", (event) => {
+    if (!canAdvanceFromField(event.target)) return;
+    if (event.relatedTarget && (event.relatedTarget.closest("#field-guide") || event.relatedTarget.closest("button, a"))) return;
+    advanceGuideAutomatically();
+  });
+  $("dimensions-dialog").addEventListener("close", () => {
+    if (guideClosingDimensions) {
+      guideClosingDimensions = false;
+      return;
+    }
+    if (guideStep && guideSteps[guideStep][guideIndex].dimension) stopGuide(false);
+  });
   function applyStoreTheme() {
     window.AtelieStoreTheme.apply({ theme: window.AtelieStoreTheme.fromColor(state.store.color) });
   }
@@ -261,10 +536,16 @@
       setImageProcessing(false);
     }
   });
-  const dimensionKeys = ["weight", "height", "width", "depth"];
   $("dimensions-open").addEventListener("click", () => {
     dimensionKeys.forEach((key) => { $(`dimension-${key}`).value = state.product.dimensions ? state.product.dimensions[key] : ""; });
+    if (guideStep === "product" && guideDimensionDraft) {
+      dimensionKeys.forEach((key) => { $(`dimension-${key}`).value = guideDimensionDraft[key]; });
+    }
     $("dimensions-dialog").showModal();
+    if (guideStep === "product") {
+      guideIndex = guideSteps.product.findIndex((step) => step.dimension);
+      renderGuide("field-guide-next");
+    }
   });
   $("dimensions-cancel").addEventListener("click", () => $("dimensions-dialog").close());
   $("dimensions-form").addEventListener("submit", (event) => {
