@@ -553,6 +553,25 @@
     .nav-cart-icon { display: grid; position: relative; place-items: center; }
     .nav-item[aria-current="page"] { color: var(--terracotta-dark); font-weight: 700; }
 
+    .whatsapp-link {
+      display: grid;
+      position: fixed;
+      z-index: 9;
+      right: 112px;
+      bottom: 24px;
+      width: 52px;
+      height: 52px;
+      place-items: center;
+      border-radius: 50%;
+      color: white;
+      background: #198b45;
+      box-shadow: 0 5px 16px rgba(0, 0, 0, .2);
+    }
+
+    .whatsapp-link[hidden] { display: none; }
+    .whatsapp-link:hover { background: #15753a; }
+    .whatsapp-link svg { width: 28px; height: 28px; }
+
     .toast {
       position: fixed;
       z-index: 30;
@@ -662,6 +681,7 @@
       .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
       .product-art { height: clamp(135px, 41vw, 190px); }
       .bottom-nav { display: flex; }
+      .whatsapp-link { right: 20px; bottom: calc(80px + env(safe-area-inset-bottom)); }
       .toast { bottom: 82px; }
     }
 
@@ -789,6 +809,12 @@
     </div>
   </nav>
 
+  <a class="whatsapp-link" id="whatsapp-link" href="https://wa.me/5511966665045?text=Olá!%20Preciso%20de%20suporte%20no%20Ateliê%20Digital" target="_blank" rel="noopener noreferrer" title="Chamar suporte" aria-label="Chamar suporte pelo WhatsApp (abre em outra aba)" hidden>
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12.04 2a9.9 9.9 0 0 0-8.55 14.88L2 22l5.25-1.38A9.93 9.93 0 1 0 12.04 2Zm0 18.18a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.1.82.83-3.02-.2-.31a8.22 8.22 0 1 1 6.95 3.83Zm4.51-6.15c-.25-.12-1.47-.72-1.7-.81-.22-.08-.39-.12-.55.13-.16.24-.63.8-.77.96-.14.17-.29.19-.53.07-.25-.12-1.05-.39-2-1.23a7.48 7.48 0 0 1-1.38-1.72c-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.14.17-.24.25-.41.08-.16.04-.3-.02-.43-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47c-.17 0-.43.06-.66.31-.23.24-.87.84-.87 2.04 0 1.2.89 2.36 1.01 2.52.12.16 1.75 2.67 4.24 3.74.59.26 1.05.4 1.41.51.6.19 1.14.16 1.57.1.48-.08 1.47-.6 1.67-1.18.21-.58.21-1.08.15-1.18-.06-.1-.22-.16-.47-.28Z"/>
+    </svg>
+  </a>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="account-menu" id="account-menu" role="menu" aria-label="Opções da conta" hidden>
     <button type="button" id="account-menu-action" role="menuitem" data-account-command="login">Entrar</button>
@@ -914,6 +940,7 @@
 
       function renderAccount() {
         document.getElementById("my-store-nav").hidden = !accountName;
+        document.getElementById("whatsapp-link").hidden = !accountName;
         window.AtelieMoreMenu.sync();
         const customizeLink = document.getElementById("customize-store");
         if (customizeLink) customizeLink.hidden = !accountName || !store || store.id !== "artesaos-bikeparts";
@@ -1223,6 +1250,12 @@
 
       modalBackdrop.addEventListener("click", (event) => {
         if (event.target === modalBackdrop) closeModal();
+      });
+
+      window.addEventListener("storage", (event) => {
+        if (event.key !== "atelie-digital-user" && event.key !== null) return;
+        accountName = localStorage.getItem("atelie-digital-user") || "";
+        renderAccount();
       });
 
       renderAccount();
